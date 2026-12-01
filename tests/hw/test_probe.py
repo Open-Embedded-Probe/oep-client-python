@@ -910,10 +910,11 @@ def test_pwm_counter(run: record.Run):
     rec = run.record("pwm_counter", channel=ch, declared={"pwm_max_hz": pwm.max_clock_hz, "counter_max_hz": cnt.max_clock_hz,
                                                           "duty_bits": pwm.duty_bits, "max_gate_us": cnt.max_gate_us})
     core.plan_apply(hst, pwm.assignments(ch) + cnt.assignments(ch))
+    runs = []
     try:
-        runs = []
         for hz in (1000, min(20000, cnt.max_clock_hz or 20000)):
             made = pwm.start(0, hz, 32768)
+            time.sleep(0.005)   # a new frequency may start at the end of the period under way (1 ms at 1 kHz)
             got = cnt.measure(200000, fixture.Counter.RISING)
             expected = made.hz * got.window_ns / 1e9
             runs.append({"hz": made.hz, "duty": made.duty, "window_ns": got.window_ns, "count": got.counts[0],
@@ -923,8 +924,8 @@ def test_pwm_counter(run: record.Run):
         got = cnt.measure(50000, fixture.Counter.BOTH)
         runs.append({"stopped": got.counts[0]})
         assert got.counts[0] == 0, f"edges after the stop: {got.counts[0]}"
-        rec["runs"] = runs
     finally:
+        rec["runs"] = runs
         core.plan_release(hst, [pwm.fn, cnt.fn])
 
 
@@ -1007,7 +1008,8 @@ def test_capture_external_clock(run: record.Run):
 
 def test_capture_glitch_filter(run: record.Run):
     """oep-if-capture §3.8's glitch filter with nothing wired: a PWM of short high pulses on a free channel, captured on
-    it (the logic only listens) - seen without the filter, not one sample high with a filter longer than the pulse."""
+    it (the logic only listens) - seen without the filter, not one sample high with a filter longer than the pulse (when the
+    longest declared filter is shorter than the pulse: still seen through it)."""
     hst = run.take()
     if not (_listed(hst, capture.LogicCapture.NAME) and _listed(hst, fixture.Pwm.NAME)):
         pytest.skip("the probe does not list oep.fixture.logic and oep.fixture.pwm")
@@ -1029,7 +1031,10 @@ def test_capture_glitch_filter(run: record.Run):
     try:
         made = pwm.start(0, hz, duty)
         pulse_ns = made.duty / 65536 * 1e9 / made.hz                # the high pulse as made
-        for ns in (0, max(lo, int(pulse_ns * 2) // step * step)):
+        # a filter longer than the pulse removes it; a probe whose longest filter is shorter than the pulse (an ESP32-P4's
+        # pin filter) is checked the other way: its longest filter keeps the pulse
+        longer = hi >= pulse_ns * 2
+        for ns in (0, max(lo, int(pulse_ns * 2) // step * step) if longer else hi):
             cfg = lc.configure(rate=rate, samples=8192, options={"glitch_filter": {group: ns}})
             lc.start()
             (seg,) = lc.wait(timeout=5.0)
@@ -1037,7 +1042,10 @@ def test_capture_glitch_filter(run: record.Run):
             runs.append({"filter_ns": cfg.used.get("glitch_used", {}).get(group), "pulse_ns": round(pulse_ns),
                          "rate": float(cfg.rate), "ones": sum(bits), "samples": seg.samples})
         assert runs[0]["ones"] > 0, f"no pulse seen without the filter: {runs}"
-        assert runs[1]["ones"] == 0, f"pulses seen through a {runs[1]['filter_ns']} ns filter: {runs}"
+        if longer:
+            assert runs[1]["ones"] == 0, f"pulses seen through a {runs[1]['filter_ns']} ns filter: {runs}"
+        else:
+            assert runs[1]["ones"] > 0, f"{runs[0]['pulse_ns']} ns pulses lost through a {runs[1]['filter_ns']} ns filter: {runs}"
     finally:
         try:
             pwm.stop(0)
