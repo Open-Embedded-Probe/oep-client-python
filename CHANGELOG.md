@@ -1,6 +1,11 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) Synced to oep-spec 72d74e3 (registry and vectors unchanged; debug §4 "other harts" and dmseq's not-known state in the
+  docs). The host-request and example checks' review of oep-if-debug moves to it: the new rule is the probe's, the requests
+  are the same.
+- (JA) oep-spec 72d74e3 に合わせた（registry とベクタは変わらない。文書に debug §4「ほかの hart」と dmseq の「分からない」状態）。
+  host の要求と例の検査がレビューした oep-if-debug をそれに上げた。新しい規則は probe のもので、要求は変わらない。
 - (EN) dmseq follows oep-spec a950206 (the target never waits; status bit6 is D): the registry's `mark_detail_lost` 0x40 is
   `target_discard` (was `target_timeout`); the probe-side dmseq checks speak of D; the target-side checks
   (`TargetDmseqChecks`, `TargetDmseqModel`) check the new target rules - an empty SYN frame at begin(), a frame always placed, no
