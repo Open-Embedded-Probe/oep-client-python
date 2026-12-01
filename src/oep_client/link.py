@@ -821,7 +821,7 @@ class SerialLink:
         """Pipelined: keep up to max_inflight requests and window_bytes outstanding, results in order.
 
         The probe answers in the order it received; each reply is still matched by correlation id. Frames admitted
-        together go out in one write (E160). After a broken or missing reply the link resyncs and the requests not yet
+        together go out in one write. After a broken or missing reply the link resyncs and the requests not yet
         answered go again with the same corr (oep-core §5.1: the probe answers a repeat from what it kept) - after a
         broken frame on a held serial port up to BROKEN_RESENDS times, after a wait with nothing once (host guide §8);
         a failure past that is raised.

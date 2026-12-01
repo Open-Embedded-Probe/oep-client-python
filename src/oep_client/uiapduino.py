@@ -1,11 +1,10 @@
 """UIAPduino (CH32V003) bootloader entry and return to user mode, from the host with v1 draft parts only.
 
-The knowledge that used to sit in the v0 probe (target.control reset modes 1 and 2) lives here now: two RAM
-payloads (wch-protocols E129 / E130, assembled for the V003) that the V003's own CPU runs, because the same
-registers written from a halted debug session do not take (E127). The probe only moves a gpio line, writes RAM and
-walks DMI steps (oep-spec capability-name-hierarchy.ja.md: NRST is a labelled gpio channel, not a capability).
+The knowledge lives on the host: two RAM payloads (assembled for the V003) that the V003's own CPU runs, because the
+same registers written from a halted debug session do not take. The probe only moves a gpio line, writes RAM and walks
+DMI steps (NRST is a labelled gpio channel).
 
-  enter_bootloader: the bootloader stays only when RCC_RSTSCKR.PINRSTF is set (E161). Read it first: if a pin
+  enter_bootloader: the bootloader stays only when RCC_RSTSCKR.PINRSTF is set. Read it first: if a pin
                     reset's flag is still there (nobody wrote RMVF since), go in over SWIO alone; otherwise pulse
                     NRST when the jig has it wired, or say what is needed. Then attach halted, place PREPARE_BOOT and
                     resume into it with mstatus = 0 -> HID 1209:b803 in about a second.
@@ -78,7 +77,7 @@ def run_payload(hst: h.Host, wire: riscv.Wire, payload: list[int]) -> None:
             raise RuntimeError(f"the payload's registers did not take (mstatus {mstatus:#x}, dpc {dpc:#x})")
         # DATA0 the register accesses changed goes back first: the host writes it back before the hart runs (debug §4)
         dm.restore_data()
-        # resumereq twice, then drop haltreq so the payload's own system reset is not halted again (E129). Not held:
+        # resumereq twice, then drop haltreq so the payload's own system reset is not halted again. Not held:
         # the resume changes the hart's state, so the link may drop at it and no look after it could pass.
         dm.dmi(dm.step_write(DMCONTROL, 0x40000001) + dm.step_write(DMCONTROL, 0x40000001)
                + dm.step_write(DMCONTROL, 0x00000001))

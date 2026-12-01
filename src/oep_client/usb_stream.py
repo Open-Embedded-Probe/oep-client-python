@@ -2,7 +2,7 @@
 in_waiting, write, reset_input_buffer), so length-prefixed frames run over it unchanged. pyusb is imported only here.
 
 IN is drained on a thread: a bulk write blocks until the device takes the data, and the device stops taking data
-once its answers fill its FIFO and nobody reads them (E160).
+once its answers fill its FIFO and nobody reads them.
 
 Each IN read asks for READ_SIZE bytes. A read completes when that much has arrived or a short packet ends the
 transfer; if its timeout hits first, pyusb raises and the bytes already received are lost. Under a continuous stream
@@ -111,8 +111,8 @@ class UsbBulkStream:
 
 class UsbAsyncStream:
     """The same shape as UsbBulkStream on python-libusb1 (`usb1`): IN runs as DEPTH asynchronous transfers of URB_SIZE
-    kept queued by an event thread, so a continuous stream near the HS ceiling (wch-protocols E116: 1 MiB x 8 reaches
-    ~47 MB/s over usbipd; 64 KiB x 32 carried 2 x 160 Msps here, x 128 40 MB/s for 30 s with no loss) is taken without gaps. A transfer completes when full or on a short packet; the probe ends a
+    kept queued by an event thread, so a continuous stream near the HS ceiling (1 MiB x 8 reaches ~47 MB/s over usbipd;
+    64 KiB x 32 carried 2 x 160 Msps here, x 128 40 MB/s for 30 s with no loss) is taken without gaps. A transfer completes when full or on a short packet; the probe ends a
     transfer whose length is a whole number of packets with a zero-length packet, so small answers never wait."""
     READER = "usb-async"     # queued asynchronous IN transfers: a host's pause is taken by the kernel (link.reader)
 
