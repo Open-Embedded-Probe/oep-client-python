@@ -1,6 +1,16 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) dmseq follows oep-spec a950206 (the target never waits; status bit6 is D): the registry's `mark_detail_lost` 0x40 is
+  `target_discard` (was `target_timeout`); the probe-side dmseq checks speak of D; the target-side checks
+  (`TargetDmseqChecks`, `TargetDmseqModel`) check the new target rules - an empty SYN frame at begin(), a frame always placed, no
+  waiting, a host taken as there for 100 ms after its last valid answer, writes discarded while none is, D on the first data frame
+  after a discard - in place of the 20 ms / 1 s waits and the timeout. `target_begin(s, a)` no longer takes a payload.
+- (JA) dmseq を oep-spec a950206 に合わせた（target は待たない。status の bit6 は D）。registry の `mark_detail_lost` 0x40 は
+  `target_discard`（前は `target_timeout`）。プローブ側の dmseq の検査は D で語る。target 側の検査（`TargetDmseqChecks`、
+  `TargetDmseqModel`）は、20 ms / 1 s の待ちとタイムアウトに代えて、新しい target の規則を検査する: begin() で SYN 付きの空フレーム、
+  いつもフレームを置く、待たない、最後の有効な答えから 100 ms は host が居るとする、居ない間の書込みは捨てる、捨てた後の最初の
+  データのフレームに D。`target_begin(s, a)` は payload を取らなくなった。
 
 ## 0.0.66
 - (EN) USB vendor streams: a frame half read in the stream's process is no longer cut at a quiet spell. On a busy host

@@ -122,9 +122,9 @@ corrは循環する（core §4.1、§5.1）。corrの循環・半周・記録の
 
 [標準consoleのSDI/DMDATA mailbox](mailbox-conformance.ja.md)。枠の境界、DATA0/DATA1の順序、sender queue、SDIゼロ長write、halt/debug中停止を第三段階で確認する。dmseq・実debug要求との調停・物理配送は未検査。
 
-[probe側dmseq framing](dmseq-conformance.ja.md)。CRC・通番・SYN/TO・pendingの再送とack、検出済みtarget reset、connection間の独立性とcloseを第三段階で確認する。target側timeoutや物理配送は未検査。
+[probe側dmseq framing](dmseq-conformance.ja.md)。CRC・通番・SYN/D・pendingの再送とack、検出済みtarget reset、connection間の独立性とcloseを第三段階で確認する。target側timeoutや物理配送は未検査。
 
-[target側dmseq](dmseq-target-conformance.ja.md)。再送、入力Hの重複抑止/空き不足、timeoutと遅いackを論理時計で確認する。独立probeとのmailbox往復も検査し、実時間下限・firmware統合とは分ける。
+[target側dmseq](dmseq-target-conformance.ja.md)。置き直し、入力Hの重複抑止/空き不足、待たないこと、hostの有無（100 ms）とDを論理時計で確認する。独立probeとのmailbox往復も検査し、実時間下限・firmware統合とは分ける。
 
 [riscv-dmのdmiとconsole調停](debug-conformance.ja.md)。dmiの構文・進捗・poll、任意のhalt/resume、同じconnectionのmailbox停止/復帰を第三段階で確認する。追加fnを含む全5 fnの共通宣言は第二段階で別に検査する。
 
@@ -177,7 +177,7 @@ set/read、再送とidle復元を第三段階で確認する。物理pin/他fixt
 configure、受信/送信、TX idle、再送、plan再作成とend/expiry/forceを確認する。
 [UARTへの共通stream適用](uart-stream-conformance.ja.md)は、streamの検査のassertをplan所有の寿命に合わせて使う。
 
-console §2に従うresync/TO/CRCのmarkと無効flagの誤通知も検出する。繰り返し観測のmark数は固定しない。
+console §2に従うresync/D/CRCのmarkと無効flagの誤通知も検出する。繰り返し観測のmark数は固定しない。
 
 [I2C targetの固有検査](i2c-conformance.ja.md)。
 RX/TX FIFO、ACK、overflow、stretch/configure、再送の非重複、plan寿命を4構成で確認する。

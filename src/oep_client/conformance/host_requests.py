@@ -16,7 +16,7 @@ REVIEWED = {
     'interfaces/oep-if-debug.ja.md': '6f21171b494e67d50bfc78b4da9e16949033c9e24d960efb42887335da021681',
     'interfaces/oep-if-capture.ja.md': '9d4e7c28467f00871e9be4a46903d385ae1179dc4dbd6ff9b3b2d449167394d5',
 }
-REVIEWED_REGISTRY_SHA256='63fde8f5b5602dacf8797df68a0bab35804df35a188ed624609a426a8b6b62b2'
+REVIEWED_REGISTRY_SHA256='ef667d69698a785ee52d4e9532eca31f4ddd6c54a5f49aacdc6f12e8bdccb235'
 
 
 def reviewed_identity(spec):

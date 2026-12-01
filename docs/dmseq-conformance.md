@@ -17,7 +17,7 @@ It assumes the selected console declares mechanism 2.
 - For N=7 and all-ones words, an 8-bit corruption of each CRC byte, and all 128 state bytes with T=0, there is no response, no change of synchronization and no queue consumption.
 - It checks the 4 combinations of unsynchronized S/A, does not fix the unused state while unsynchronized to 0, and checks separately the first SYN, a normal duplicate and a SYN duplicate.
   Even with the same S, if the previous acceptance was non-SYN, a new SYN resynchronizes. A new SYN drops the old pending.
-- Even with the same payload, if S flips it is accepted as new output. TO alone does not resynchronize, and the sequence rules apply.
+- Even with the same payload, if S flips it is accepted as new output. D alone does not resynchronize, and the sequence rules apply.
 - pending is resent until ack and is not taken from the queue twice. Even on a duplicate target frame, if A acks the pending H,
   H flips and the next up to 2 bytes are loaded. It checks an empty queue and refilling, and writes of 0 to 5 bytes with a 4-byte capacity.
 - During halt/debug execution, the mailbox is not touched, and on resume DMSTATUS is read first. clear does not drop pending/queue/synchronization.
@@ -42,9 +42,9 @@ The probe-side framing checks alone are not treated as conformance of the target
 
 
 The mark conditions of console §2 are also checked.
-A new SYN after synchronization (same S / different S) requires restart/detail 2, a valid TO (new/duplicate) lost/detail 0x40 (target_timeout),
+A new SYN after synchronization (same S / different S) requires restart/detail 2, a valid D (new/duplicate) lost/detail 0x40 (target_discard),
 and a CRC mismatch lost/detail 2 (framing); they are read back with the marks op.
-It detects faults that emit restart/resync or lost/TO from a CRC mismatch, N=7, or SYN/TO in host-owned words.
+It detects faults that emit restart/resync or lost/D from a CRC mismatch, N=7, or SYN/D in host-owned words.
 A restart for the first synchronization is not required, and the number of marks for repeated observations is not fixed.
 The unit tests also check models with missing marks, false notices of invalid flags, and aggregating marks of the same frame.
 The virtual model adds a mark for each observation. No aggregation history or wire change is needed.

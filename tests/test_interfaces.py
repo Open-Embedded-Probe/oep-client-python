@@ -271,7 +271,7 @@ def test_console_marks_follow_serials_and_more(dm):
     assert [mk.serial for mk in marks] == list(range(7))          # no mark at open; 7 host marks, over 3 answers
     assert [mk.kind for mk in marks] == [3] * 7 and [mk.detail for mk in marks] == list(range(7))
     assert console.MARK_NAMES == {1: "lost", 2: "clear", 3: "host", 0x40: "reset", 0x41: "restart"}
-    assert console.MARK_DETAIL["lost"]["target_timeout"] == 0x40 and console.MARK_DETAIL["restart"]["resync"] == 2
+    assert console.MARK_DETAIL["lost"]["target_discard"] == 0x40 and console.MARK_DETAIL["restart"]["resync"] == 2
     page, more = con.marks_page(5)
     assert [mk.serial for mk in page] == [5, 6] and not more
 

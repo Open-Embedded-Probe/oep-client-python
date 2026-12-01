@@ -37,5 +37,5 @@ uv run --project tests --with-editable /path/to/oep-client-python pytest -c test
 ```
 
 It does not prove waveforms, electrical characteristics or the real clock. Broken-wire judgment and the release order after the response, console link-lost,
-resync/TO/framing, packet failures inside poll/wait, internal writes that cause store, other retry budgets and
+resync/D/framing, packet failures inside poll/wait, internal writes that cause store, other retry budgets and
 production Host integration are not checked. Logical checks and hardware conformance are recorded separately.

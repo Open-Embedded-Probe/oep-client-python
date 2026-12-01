@@ -6,13 +6,12 @@ from .dmseq_sample import SampleDmseqAdapter
 class SampleTargetDmseqAdapter(SampleRouteAdapter):
     reset_scope='logical-model'
     reference='docs/dmseq-target-conformance.ja.md target-side logical contract'
-    short_ms=20
-    long_ms=1000
+    presence_ms=100
     input_capacity=2
     output_capacity=6
     def __init__(self,source):
         super().__init__(source);self.probe=SampleDmseqAdapter(source)
-    def begin(self,s=0,a=1,data=b''):return self.call('target_begin',s,a,data)
+    def begin(self,s=0,a=1):return self.call('target_begin',s,a)
     def state(self):return self.call('target_state')
     def host_word(self,word):return self.call('target_host_word',word)
     def service(self,advance=0):return self.call('target_service',advance)

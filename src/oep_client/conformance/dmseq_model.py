@@ -41,7 +41,7 @@ class Dmseq(Mailboxes):
         if checksum(raw[:1+n])!=raw[1+n]:
             stream.mark(1,2);return                   # lost, a broken frame
         s=(d0>>5)&1;a=(d0>>4)&1;syn=bool(d0&8)
-        if d0&64:stream.mark(1,0x40)               # lost, target_timeout (console's detail)
+        if d0&64:stream.mark(1,0x40)               # lost, target_discard (console's detail): before the payload
         duplicate=p['synced'] and s==p['last_s'] and (not syn or p['last_syn'])
         if not duplicate:
             if p['synced'] and syn:stream.mark(0x41,2)   # restart (console's), resync

@@ -313,8 +313,8 @@
     "tests/test_interfaces.py::test_console_marks_follow_serials_and_more"
    ],
    "mutants": [
-    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-TO-NEW]",
-    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-TO-DUP]"
+    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-D-NEW]",
+    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-D-DUP]"
    ],
    "note": "lost 0x01 with detail 0x40: the target's TO"
   },
@@ -347,9 +347,9 @@
     "tests/test_conformance_dmseq.py::test_logical_probe_dmseq_contracts_pass"
    ],
    "mutants": [
-    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-TO-NEW]",
-    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-TO-DUP]",
-    "tests/test_conformance_dmseq.py::test_dmseq_checker_detects_independent_faults[to_resync-DUP-TO]"
+    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-D-NEW]",
+    "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-D-DUP]",
+    "tests/test_conformance_dmseq.py::test_dmseq_checker_detects_independent_faults[d_resync-DUP-D]"
    ],
    "note": "a valid target frame with TO 1: lost detail 0x40, also when its payload is a duplicate"
   },

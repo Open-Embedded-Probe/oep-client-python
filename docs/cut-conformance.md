@@ -40,7 +40,7 @@ uv run --project tests --with-editable /path/to/oep-client-python pytest -c test
 ```
 
 The response-write here is the handoff to a logical writer and does not prove real USB/TCP delivery or physical pins.
-SWIO/SWD-specific disconnect paths, writer concurrency, lease expiry while waiting for the writer, other thresholds/budgets, resync/TO/framing, packet failures inside poll/wait,
+SWIO/SWD-specific disconnect paths, writer concurrency, lease expiry while waiting for the writer, other thresholds/budgets, resync/D/framing, packet failures inside poll/wait,
 internal writes that cause store, and production Host integration are not checked.
 
 The lease boundary while waiting for the writer is handled by the additional [explicit logical clock checks](writer-lease-conformance.md).

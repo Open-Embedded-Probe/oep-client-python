@@ -14,9 +14,9 @@ def crc_reference(data):
     return remainder
 
 
-def target_frame(s=0,a=1,syn=False,to=False,data=b''):
+def target_frame(s=0,a=1,syn=False,d=False,data=b''):
     require(len(data)<=6,'finite dmseq target payload')
-    prefix=bytes((128|(s<<5)|(a<<4)|(int(syn)<<3)|(int(to)<<6)|len(data),))+data
+    prefix=bytes((128|(s<<5)|(a<<4)|(int(syn)<<3)|(int(d)<<6)|len(data),))+data
     raw=(prefix+bytes((crc_reference(prefix),))).ljust(8,b'\xa5')
     return int.from_bytes(raw[:4],'little'),int.from_bytes(raw[4:],'little')
 
@@ -90,7 +90,7 @@ class DmseqChecks(MailboxChecks):
         with self.c.holding(3000) as sid:
             rid=self.opened(sid,'dmseq');self.write(sid,rid,b'abcd',0,4)
             syn=kind!='PLAIN';self.step(rid,target_frame(syn=syn,data=b'x'),b'x',reply_word(0,0,b'ab'),b'cd',self.protocol(syn=syn,pending=b'ab'))
-            frame=target_frame(syn=syn,to=kind=='TO',data=b'x')
+            frame=target_frame(syn=syn,d=kind=='D',data=b'x')
             self.step(rid,frame,b'',reply_word(0,0,b'ab'),b'cd',self.protocol(syn=syn,pending=b'ab'))
     def transitions(self,kind):
         self.fresh()
@@ -99,7 +99,7 @@ class DmseqChecks(MailboxChecks):
             self.step(rid,target_frame(data=b'x'),b'x',reply_word(0,0,b'ab'),b'cd',self.protocol(pending=b'ab'))
             if kind=='SAME-S-SYN':self.step(rid,target_frame(a=0,syn=True,data=b'y'),b'y',reply_word(0,1,b'cd'),b'',self.protocol(syn=True,h=1,pending=b'cd'))
             elif kind=='NEW-S-SYN':self.step(rid,target_frame(1,0,True,data=b'y'),b'y',reply_word(1,1,b'cd'),b'',self.protocol(1,True,1,b'cd'))
-            elif kind=='TO-NEW':self.step(rid,target_frame(1,to=True,data=b'y'),b'y',reply_word(1,0,b'ab'),b'cd',self.protocol(1,pending=b'ab'))
+            elif kind=='D-NEW':self.step(rid,target_frame(1,d=True,data=b'y'),b'y',reply_word(1,0,b'ab'),b'cd',self.protocol(1,pending=b'ab'))
             elif kind=='IDENTICAL-NEW':self.step(rid,target_frame(1,data=b'x'),b'x',reply_word(1,0,b'ab'),b'cd',self.protocol(1,pending=b'ab'))
             elif kind=='DUP-ACK':self.step(rid,target_frame(a=0,data=b'x'),b'',reply_word(0,1,b'cd'),b'',self.protocol(h=1,pending=b'cd'))
             else:
@@ -168,23 +168,23 @@ class DmseqChecks(MailboxChecks):
             if kind in ('RESYNC-SAME','RESYNC-NEW'):
                 bit=int(kind=='RESYNC-NEW');frame=target_frame(bit,syn=True,data=b'y');expected=(0x41,2)
                 received=b'y';answer=reply_word(bit,0)
-            elif kind in ('TO-NEW','TO-DUP'):
-                bit=int(kind=='TO-NEW');frame=target_frame(bit,to=True,data=b'y' if bit else b'x');expected=(1,0x40)
+            elif kind in ('D-NEW','D-DUP'):
+                bit=int(kind=='D-NEW');frame=target_frame(bit,d=True,data=b'y' if bit else b'x');expected=(1,0x40)
                 received=b'y' if bit else b'';answer=reply_word(bit,0)
             else:
-                valid=target_frame(1,syn=True,to=True,data=b'y');frame=(valid[0]^(1<<16),valid[1]);expected=(1,2)
+                valid=target_frame(1,syn=True,d=True,data=b'y');frame=(valid[0]^(1<<16),valid[1]);expected=(1,2)
                 received=b'';answer=None
             before=self.a.state()['streams'][rid];self.step(rid,frame,received,answer,b'')
             marks=self.a.state()['streams'][rid]['marks'];new=[m for m in marks if m not in before['marks']]
             require(any((m[2],m[4])==expected for m in new),'dmseq required event mark missing/wrong detail')
-            if kind=='CRC-FLAGS':require(not any((m[2],m[4]) in ((0x41,2),(1,0x40)) for m in new),'invalid CRC SYN/TO emitted valid-frame mark')
+            if kind=='CRC-FLAGS':require(not any((m[2],m[4]) in ((0x41,2),(1,0x40)) for m in new),'invalid CRC SYN/D emitted valid-frame mark')
             for m in new:
                 page=self.c.success(self.request(4,'marks',0,struct.pack('<II',rid,m[0])))
                 require(page[1]>=1 and struct.unpack_from('<IQBQB',page,2)==m,'dmseq event mark wire readback');tlvs(page[2+22*page[1]:])
             # A repeated observation may coalesce or append; payload/queue must not repeat.
             self.step(rid,frame,b'',answer,b'')
             after=self.a.state()['streams'][rid]['marks']
-            if kind=='CRC-FLAGS':require(not any((m[2],m[4]) in ((0x41,2),(1,0x40)) for m in after),'invalid repeated CRC SYN/TO mark')
+            if kind=='CRC-FLAGS':require(not any((m[2],m[4]) in ((0x41,2),(1,0x40)) for m in after),'invalid repeated CRC SYN/D mark')
     def invalid_flags(self):
         self.fresh()
         with self.c.holding(3000) as sid:
@@ -193,7 +193,7 @@ class DmseqChecks(MailboxChecks):
             for frame in ((0xff,0xffffffff),(0x78,0xffffffff)):
                 before=self.a.state()['streams'][rid]['marks'];self.step(rid,frame,b'',None,b'')
                 new=[m for m in self.a.state()['streams'][rid]['marks'] if m not in before]
-                require(not any((m[2],m[4]) in ((0x41,2),(1,0x40)) for m in new),'invalid N/host word SYN/TO emitted valid-frame mark')
+                require(not any((m[2],m[4]) in ((0x41,2),(1,0x40)) for m in new),'invalid N/host word SYN/D emitted valid-frame mark')
     def run(self):
         start=len(self.c.results)
         def context():
@@ -203,7 +203,7 @@ class DmseqChecks(MailboxChecks):
             require('dmseq' in self.specs[4]['names']['mechanism'] and 'dmseq' in self.a.mechanisms,'selected SPEC/mechanism mismatch')
             console=self.specs[4]['enum'];common=self.c.reg['common']['enum']
             require(console['mark_kind']['restart']==0x41 and console['mark_detail_restart']=={'havereset':1,'resync':2},'reset mark SPEC mismatch')
-            require(common['mark_kind']['lost']==1 and console['mark_detail_lost']['target_timeout']==0x40,'dmseq event mark SPEC mismatch')
+            require(common['mark_kind']['lost']==1 and console['mark_detail_lost']['target_discard']==0x40,'dmseq event mark SPEC mismatch')
             self.c.confirm();self.c.identity();self.c.declarations()
             listed=[v.decode() for tag,v in self.c.describe(4) if tag==self.specs[4]['tlv']['describe']['mechanism']]   # a named list (core §7.7)
             require('dmseq' in listed,'probe did not declare dmseq');self.mech={name:i+1 for i,name in enumerate(listed)}
@@ -211,12 +211,12 @@ class DmseqChecks(MailboxChecks):
         if self.c.results[-1]['status']!='passed':self.c.abort=True
         cases=[(k,lambda k=k:self.first(k)) for k in ('VECTOR','SYN','UNSYNCED')]+[('LENGTHS',self.lengths)]
         cases += [(k,lambda k=k:self.invalid(k)) for k in ('HOST-TURN','N7','CRC')]
-        cases += [('DUP-'+k,lambda k=k:self.duplicate(k)) for k in ('PLAIN','SYN','TO')]
-        cases += [(k,lambda k=k:self.transitions(k)) for k in ('SAME-S-SYN','NEW-S-SYN','TO-NEW','IDENTICAL-NEW','DUP-ACK','ACK-EMPTY')]
+        cases += [('DUP-'+k,lambda k=k:self.duplicate(k)) for k in ('PLAIN','SYN','D')]
+        cases += [(k,lambda k=k:self.transitions(k)) for k in ('SAME-S-SYN','NEW-S-SYN','D-NEW','IDENTICAL-NEW','DUP-ACK','ACK-EMPTY')]
         cases += [('QUEUE-'+str(n),lambda n=n:self.queue(n)) for n in range(6)]
         cases += [('HALTED',lambda:self.stopped(False)),('DEBUG',lambda:self.stopped(True)),('RESET',self.reset),('CLEAR',self.clear)]
         cases += [('INDEPENDENT',self.independent),('CLOSE-REPLAY',self.close_replay)]
-        cases += [('MARK-'+k,lambda k=k:self.mark_event(k)) for k in ('RESYNC-SAME','RESYNC-NEW','TO-NEW','TO-DUP','CRC-FLAGS')]
+        cases += [('MARK-'+k,lambda k=k:self.mark_event(k)) for k in ('RESYNC-SAME','RESYNC-NEW','D-NEW','D-DUP','CRC-FLAGS')]
         cases += [('MARK-INVALID-FLAGS',self.invalid_flags)]
         for name,case in cases:
             first=len(self.a.trace);self.c.check('OEP-DMSEQ-'+name,'dmseq host rules 1..5; debug §4.6',case);self.c.results[-1]['adapter_trace']=self.a.trace[first:]

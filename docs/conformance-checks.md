@@ -122,9 +122,9 @@ corr wraps (core §4.1, §5.1). Wrapping, half cycles and dropping records of co
 
 [SDI/DMDATA mailbox of the standard console](mailbox-conformance.md). It checks frame boundaries, DATA0/DATA1 order, the sender queue, zero-length SDI write and stopping during halt/debug in the third stage. dmseq, arbitration with real debug requests and physical delivery are not checked.
 
-[Probe-side dmseq framing](dmseq-conformance.md). It checks CRC, sequence numbers, SYN/TO, pending resend and ack, detected target reset, independence between connections and close in the third stage. Target-side timeout and physical delivery are not checked.
+[Probe-side dmseq framing](dmseq-conformance.md). It checks CRC, sequence numbers, SYN/D, pending resend and ack, detected target reset, independence between connections and close in the third stage. Target-side timeout and physical delivery are not checked.
 
-[Target-side dmseq](dmseq-target-conformance.md). It checks resend, duplicate suppression of input H / lack of space, timeout and late acks with a logical clock. It also checks a mailbox round trip with an independent probe, kept apart from real-time lower bounds and firmware integration.
+[Target-side dmseq](dmseq-target-conformance.md). It checks placing again, duplicate suppression of input H / lack of space, never waiting, whether a host is there (100 ms) and D with a logical clock. It also checks a mailbox round trip with an independent probe, kept apart from real-time lower bounds and firmware integration.
 
 [riscv-dm dmi and console arbitration](debug-conformance.md). It checks dmi syntax, progress and poll, optional halt/resume, and mailbox stop/return on the same connection in the third stage. The common declarations of all 5 fns including the added fn are checked separately in the second stage.
 
@@ -177,7 +177,7 @@ With an explicit clock, it checks expiry, force, open with the same ID, resend h
 It checks configure, receive/send, TX idle, resend, plan re-creation and end/expiry/force.
 [Applying the common stream to UART](uart-stream-conformance.md) uses the stream checks' asserts fitted to the plan-owned lifetime.
 
-It also detects resync/TO/CRC marks per console §2 and false notices of invalid flags. The number of marks for repeated observations is not fixed.
+It also detects resync/D/CRC marks per console §2 and false notices of invalid flags. The number of marks for repeated observations is not fixed.
 
 [I2C target specific checks](i2c-conformance.md).
 It checks RX/TX FIFO, ACK, overflow, stretch/configure, no duplicates on resend and plan lifetime with 4 configurations.

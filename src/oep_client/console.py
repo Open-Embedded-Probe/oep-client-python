@@ -37,7 +37,7 @@ MARK_BYTES = 22          # serial u32, position u64, kind u8, time_ns u64, detai
 MARK_KIND = {**_COMMON["mark_kind"], **_CON.enum["mark_kind"]}
 MARK_NAMES = {v: k.replace("_", "-") for k, v in MARK_KIND.items()}
 MARK_DETAIL = {k[len("mark_detail_"):]: dict(v) for k, v in _COMMON.items() if k.startswith("mark_detail_")}
-for _k, _v in _CON.enum.items():                     # the console's details: reset, restart, lost's target_timeout
+for _k, _v in _CON.enum.items():                     # the console's details: reset, restart, lost's target_discard
     if _k.startswith("mark_detail_"):
         MARK_DETAIL.setdefault(_k[len("mark_detail_"):], {}).update(_v)
 READ_FLAGS = _COMMON["read_flags"]

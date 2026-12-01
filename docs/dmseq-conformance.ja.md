@@ -17,7 +17,7 @@ adapterのmailbox word・poll・reset刺激と状態、各検査のraw交換を�
 - N=7と全1 word、各CRC byteの8 bit破損、T=0の全128状態byteでは応答・同期変更・queue消費をしない。
 - 未同期のS/Aの4組合せ、未同期時の未使用状態を0に固定せず、最初のSYN、通常の重複、SYNの重複を分けて検査する。
   同じSでも前の受理が非SYNなら新しいSYNで再同期する。新しいSYNは古いpendingを捨てる。
-- 同じpayloadでもSが反転すれば新しい出力として受理する。TOのみでは再同期せず、通番の規則を適用する。
+- 同じpayloadでもSが反転すれば新しい出力として受理する。Dのみでは再同期せず、通番の規則を適用する。
 - pendingはackまで再送し、queueから二度取り出さない。重複target frameでもAがpendingのHをackすれば
   Hを反転して次の最大2 byteを載せる。空queueと再補充、容量4 byteの0〜5 byte writeを確認する。
 - halt/debug実行中はmailboxへ触れず、再開時はDMSTATUSを先に読む。clearはpending/queue/同期を捨てない。
@@ -42,9 +42,9 @@ probe側のframing検査だけでtarget側や全consoleの適合とは扱わな�
 
 
 console §2のmark条件も確認する。
-同期後の新しいSYN（同じS/異なるS）はrestart/detail 2、有効TO（新規/重複）はlost/detail 0x40（target_timeout）、
+同期後の新しいSYN（同じS/異なるS）はrestart/detail 2、有効D（新規/重複）はlost/detail 0x40（target_discard）、
 CRC不一致はlost/detail 2（framing）を要求し、marks opで読み返す。
-CRC不一致やN=7、host所有wordのSYN/TOからrestart/resync・lost/TOを出す誤動作を検出する。
+CRC不一致やN=7、host所有wordのSYN/Dからrestart/resync・lost/Dを出す誤動作を検出する。
 初回同期のrestartは要求せず、繰り返し観測のmark数も固定しない。
 単体ではmark欠落、無効flagの誤通知、同じフレームのmarkを集約するモデルも確認する。
 仮想モデルは各観測でmarkを追加する。集約用の履歴やwireの変更は必要ない。

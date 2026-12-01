@@ -262,7 +262,7 @@ def test_a_fn_without_marks_still_synchronises_and_drops_duplicates_on_dmseq():
         return handle(b, *rest)
     r = DmseqChecks(Checks(without_marks, c.reg, "virtual-resource-1"), a).run()
     rows = {x["id"]: x["status"] for x in r["checks"]}
-    kept = ["SYN", "UNSYNCED", "LENGTHS", "CRC", "DUP-PLAIN", "DUP-SYN", "DUP-TO", "SAME-S-SYN", "NEW-S-SYN",
+    kept = ["SYN", "UNSYNCED", "LENGTHS", "CRC", "DUP-PLAIN", "DUP-SYN", "DUP-D", "SAME-S-SYN", "NEW-S-SYN",
             "IDENTICAL-NEW", "DUP-ACK", "ACK-EMPTY"]
     assert all(rows["OEP-DMSEQ-" + k] == "passed" for k in kept), rows
     assert rows["OEP-DMSEQ-MARK-RESYNC-NEW"] == "failed"                    # the marks really are gone

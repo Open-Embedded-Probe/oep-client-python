@@ -46,7 +46,7 @@ def test_unsynced_unused_fields_need_no_zero_seed():
 
 @pytest.mark.parametrize('fault,case',[
     ('wrong_crc','VECTOR'),('skip_data1','LENGTHS'),('duplicate_delivery','DUP-SYN'),
-    ('same_s_syn_lost','SAME-S-SYN'),('to_resync','DUP-TO'),
+    ('same_s_syn_lost','SAME-S-SYN'),('d_resync','DUP-D'),
     ('duplicate_ack_ignored','DUP-ACK'),('pop_twice','DUP-PLAIN'),
     ('new_payload_lost','IDENTICAL-NEW'),('invalid_answer','N7'),
     ('host_turn_write','HOST-TURN'),('wrong_h','SYN'),('halt_access','HALTED'),
@@ -60,7 +60,7 @@ def test_dmseq_checker_detects_independent_faults(fault,case):
             import copy
             m=e.mailboxes[rid];p=e.protocols[rid];stream=e.streams[rid][1]
             before=copy.deepcopy(p);old_data=bytes(stream.data);old_pos=stream.position;old_tx=bytes(stream.tx);d0=m['data0'];s=(d0>>5)&1;syn=bool(d0&8)
-            if fault=='to_resync' and d0&64:p.update(synced=False)
+            if fault=='d_resync' and d0&64:p.update(synced=False)
             poll(rid)
             if fault=='wrong_crc' and m['events'] and m['events'][-1][:2]==('write',4):
                 m['data0']^=256;m['events'][-1]=('write',4,m['data0'])
@@ -101,7 +101,7 @@ def test_dmseq_preflight_blocks(invalid):
     assert not a.trace
 
 
-@pytest.mark.parametrize('kind,detail,case',[(0x41,2,'RESYNC-SAME'),(0x41,2,'RESYNC-NEW'),(1,0x40,'TO-NEW'),(1,0x40,'TO-DUP'),(1,2,'CRC-FLAGS')])
+@pytest.mark.parametrize('kind,detail,case',[(0x41,2,'RESYNC-SAME'),(0x41,2,'RESYNC-NEW'),(1,0x40,'D-NEW'),(1,0x40,'D-DUP'),(1,2,'CRC-FLAGS')])
 def test_event_checker_detects_missing_mark(kind,detail,case):
     model,c,a=setup();install=model.install
     def faulty_install():

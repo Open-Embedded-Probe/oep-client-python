@@ -37,5 +37,5 @@ uv run --project tests --with-editable /path/to/oep-client-python pytest -c test
 ```
 
 波形・電気特性・実時計は証明しない。線切れの判定と応答後の解放順、console link-lost、
-resync/TO/framing、poll/wait内のpacket失敗、storeを起こす内部書き込み、他の再試行予算、
+resync/D/framing、poll/wait内のpacket失敗、storeを起こす内部書き込み、他の再試行予算、
 production Host統合は未検査。論理検査と実機適合を分けて記録する。
