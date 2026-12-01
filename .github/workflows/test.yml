@@ -12,15 +12,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version-file: ".python-version"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.4.0
 
       - name: Run tests
         run: uv run --locked --extra acquire pytest tests -n auto --dist loadfile   # files run side by side; most tests wait on real timeouts
@@ -35,7 +35,7 @@ jobs:
       - name: Upload equipment evidence
         # only when the equipment step ran (a failed test step above skips it: nothing to upload)
         if: always() && steps.equipment.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: virtual-equipment-evidence
           path: .pytest-results/
