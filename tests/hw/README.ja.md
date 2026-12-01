@@ -37,7 +37,7 @@ OEP_HW_BOARDS=virtual-esp32-v003 uv run pytest tests/hw -m hw
 | `test_probe.py` | 試験。この順に回る |
 | `test_harness.py` | ハーネス自身の後始末を、プロセス内の仮想ベンチで確かめる（`hw` の印が無いので普段の `uv run pytest` で回る）: 失敗した試験の後と、probe が無くなった後に設定を元に戻す |
 | `conftest.py` | `hw` マーカーと `OEP_HW_BOARDS` 無しの skip、ボードごとのまとめ、1 画面の要約 |
-| `results/` | `<board>-<firmware>-<client>-<started>.json`。1 巡に 1 つ。名前に巡の開始時刻（`20261006T203121`）を入れ、後の巡が前の巡のファイルを上書きしない（小さな要約だけ。それ以外は `.gitignore` で入れない） |
+| `results/` | `<board>-<firmware>-<client>-<started>.json`。1 巡に 1 つ。名前に巡の開始時刻（`20261006T203121`）を入れ、後の巡が前の巡のファイルを上書きしない（小さな要約だけ。それ以外は `.gitignore` で入れない）。コミットするのは台ごとの最新の巡だけで、古い巡のファイルは消す |
 
 ## 各試験が確かめること
 

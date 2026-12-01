@@ -37,7 +37,7 @@ Several boards, `OEP_HW_BOARDS=a,b`, are processed one board at a time in order.
 | `test_probe.py` | The tests. They run in this order |
 | `test_harness.py` | Checks the harness's own cleanup on the in-process virtual bench (it has no `hw` mark, so it runs in the normal `uv run pytest`): settings are put back after a failed test and after the probe went away |
 | `conftest.py` | The `hw` marker and the skip without `OEP_HW_BOARDS`, grouping per board, the one-screen summary |
-| `results/` | `<board>-<firmware>-<client>-<started>.json`. One per run. The name has the run's start time (`20261006T203121`), so a later run does not overwrite an earlier run's file (small summaries only; everything else is kept out by `.gitignore`) |
+| `results/` | `<board>-<firmware>-<client>-<started>.json`. One per run. The name has the run's start time (`20261006T203121`), so a later run does not overwrite an earlier run's file (small summaries only; everything else is kept out by `.gitignore`). Only each board's latest runs are committed; older runs' files are removed |
 
 ## What each test checks
 
