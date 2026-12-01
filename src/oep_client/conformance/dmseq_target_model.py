@@ -5,27 +5,43 @@ from .dmseq_model import DmseqModel, checksum
 
 class Target:
     """A dmseq target as target-console-dmseq's target rules describe it: it never waits, always has a frame placed
-    (data or empty), takes a host as there for presence_ms after its last valid answer, discards writes while none is
-    and sets D on the first data frame after a discard."""
+    (data or empty) and decides whether a host is there - there for presence_ms after its last valid answer; not known
+    after begin() and after it was itself away (a service advance over presence_ms while there) until a valid answer or
+    grace_ms; else not there. Writes are discarded while not there, queued while not known (what does not fit
+    discarded); D goes on the first data frame after a discard, frames end at the discard."""
     presence_ms=100
+    grace_ms=1000
     input_capacity=2
     output_capacity=6
     def __init__(self,s,a):
-        self.s=s;self.a=a;self.syn=True;self.d=False;self.discarded=False;self.payload=b''
-        self.now=0;self.last_answer=None;self.data0=0;self.data1=0xdeadbeef
+        self.s=s;self.a=a;self.syn=True;self.d=False;self.gaps=[];self.payload=b''
+        self.now=0;self.last_answer=None;self.unsure_until=self.grace_ms;self.data0=0;self.data1=0xdeadbeef
         self.input=bytearray();self.output=bytearray();self.events=[];self.publish()
-    def present(self):
-        return self.last_answer is not None and self.now-self.last_answer<self.presence_ms
+    def mode(self):
+        if self.unsure_until is not None:return 'unsure' if self.now<self.unsure_until else 'absent'
+        return 'present' if self.last_answer is not None and self.now-self.last_answer<self.presence_ms else 'absent'
+    def present(self):return self.mode()=='present'
+    @property
+    def discarded(self):return bool(self.gaps)
     def publish(self):
         head=bytes((128|(self.s<<5)|(self.a<<4)|(int(self.syn)<<3)|(int(self.d)<<6)|len(self.payload),))+self.payload
         raw=(head+bytes((checksum(head),))).ljust(8,b'\0')
         if len(self.payload)>=3:self.data1=int.from_bytes(raw[4:],'little');self.events.append(('write',5,self.data1))
         self.word=int.from_bytes(raw[:4],'little');self.data0=self.word;self.events.append(('write',4,self.word))
+    def note_gap(self):
+        if not self.gaps or self.gaps[-1]!=len(self.output):self.gaps.append(len(self.output))
     def discard_queue(self):
-        if self.output:self.output.clear();self.discarded=True
+        if self.output:self.output.clear();self.gaps=[0]
+    def next_payload(self):
+        """The queue's head up to 6 bytes, ending at the next discard; D when a discard comes right before it."""
+        d=bool(self.gaps) and self.gaps[0]==0 and bool(self.output)
+        if d:self.gaps.pop(0)
+        end=min(6,len(self.output),self.gaps[0] if self.gaps else 6)
+        self.payload=bytes(self.output[:end]);del self.output[:end];self.gaps=[g-end for g in self.gaps];self.d=d
     def service(self,advance):
+        if advance>self.presence_ms and self.present():self.unsure_until=self.now+advance+self.grace_ms   # away: not known
         self.now+=advance;self.events=[('read',4,self.data0)];word=self.data0
-        if not self.present():self.discard_queue()          # the host went away while bytes waited: discarded (D)
+        if self.mode()=='absent':self.discard_queue()         # the host went away, or the grace ran out: discarded (D)
         if word&128:
             if word!=self.word:self.publish()                # rule 0: a word of the host's turn that is not ours
             return
@@ -34,22 +50,23 @@ class Target:
             if n<=2 and checksum(raw[:1+n])==raw[1+n] and (word>>5)&1==self.s:
                 h=(word>>4)&1
                 if n and h!=self.a and len(self.input)+n<=self.input_capacity:self.input.extend(raw[1:1+n]);self.a=h
-                self.s^=1;self.syn=False;self.last_answer=self.now
-                self.payload=bytes(self.output[:6]);del self.output[:len(self.payload)]
-                self.d=bool(self.payload) and self.discarded
-                if self.payload:self.discarded=False
-                self.publish();return
+                self.s^=1;self.syn=False;self.last_answer=self.now;self.unsure_until=None
+                self.next_payload();self.publish();return
         self.publish()                                       # 0 is no answer; an invalid answer or K != S: the same frame
     def write_output(self,data):
-        if not self.present():
-            if data:self.discarded=True
+        mode=self.mode()
+        if mode=='absent':
+            self.discard_queue()
+            if data:self.note_gap()
             return 0
-        count=min(len(data),self.output_capacity-len(self.output));self.output.extend(data[:count]);return count
+        count=min(len(data),self.output_capacity-len(self.output));self.output.extend(data[:count])
+        if mode=='unsure' and count<len(data):self.note_gap()   # not known: never waits, what does not fit is discarded
+        return count
     def read_input(self,count):
         value=bytes(self.input[:count]);del self.input[:len(value)];return value
     def state(self):
         state={key:bytes(value) if isinstance(value,bytearray) else copy.deepcopy(value) for key,value in vars(self).items()}
-        state['present']=self.present();return state
+        state['present']=self.present();state['mode']=self.mode();state['discarded']=self.discarded;return state
 
 
 class TargetDmseqModel(DmseqModel):

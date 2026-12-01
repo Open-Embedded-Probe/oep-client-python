@@ -13,7 +13,7 @@ def setup():
 def test_target_dmseq_logical_contracts_pass():
     _,c,a=setup();r=TargetDmseqChecks(c,a).run()
     assert r['status']=='passed',[(x['id'],x.get('error')) for x in r['checks'] if x['status']!='passed']
-    assert len(r['checks'])==20 and not r['full_conformance']
+    assert len(r['checks'])==24 and not r['full_conformance']
     assert all(x['level']=='oep-interface' for x in r['checks'])
 
 
@@ -27,6 +27,8 @@ import pytest
     ('d_on_empty','EMPTY-KEEPS-D'),('queue_kept','GONE-WHILE-QUEUED'),('unplaced','NO-WAIT'),
     ('duplicate_input','DUPLICATE-INPUT'),('full_input_ack','BACKPRESSURE'),('empty_changes_a','EMPTY-ACK'),
     ('syn_retained','SEEDS'),('output_reverse','OUTPUT-ORDER'),('linked_input_reverse','LINKED'),
+    ('unsure_discard','UNSURE-QUEUE'),('grace_short','UNSURE-EXPIRY'),('grace_long','UNSURE-EXPIRY'),
+    ('d_before_gap','UNSURE-OVERFLOW'),('no_away','AWAY'),
 ])
 def test_target_checker_detects_independent_faults(fault,case):
     model,c,a=setup();begin=model.target_begin;link=model.target_link_poll
@@ -35,6 +37,8 @@ def test_target_checker_detects_independent_faults(fault,case):
         present=target.present;discard=target.discard_queue
         if fault=='presence_early':target.presence_ms=99
         if fault=='presence_late':target.presence_ms=101
+        if fault=='grace_short':target.unsure_until=target.grace_ms-1
+        if fault=='grace_long':target.unsure_until=target.grace_ms+1
         def broken_publish():
             if fault=='syn_retained' and not target.syn:target.syn=True
             if fault=='d_on_empty' and target.discarded and not target.payload:target.d=True
@@ -49,6 +53,7 @@ def test_target_checker_detects_independent_faults(fault,case):
                 target.now+=advance;target.events=[('read',4,word)];publish();return
             if fault=='zero_ack' and not word:target.data0=0x00f3_00|(target.s<<5)
             service(advance)
+            if fault=='no_away' and advance>target.presence_ms:target.unsure_until=None
             ok=word and not word&128
             if fault=='invalid_m_ack' and ok and word&7>=3:target.s^=1
             elif fault=='invalid_presence' and ok and target.last_answer==old_answer:target.last_answer=target.now
@@ -59,7 +64,9 @@ def test_target_checker_detects_independent_faults(fault,case):
             elif fault=='output_reverse' and target.payload==b'123456':target.payload=target.payload[::-1];publish()
         def broken_write(data):
             if fault=='absent_kept' and not present():target.output.extend(data);return len(data)
+            if fault=='unsure_discard' and target.mode()=='unsure':target.note_gap();return 0
             value=write(data)
+            if fault=='d_before_gap' and target.gaps and target.gaps[-1]==len(target.output)>0:target.gaps=[0]+target.gaps
             if fault=='unplaced' and not present():target.data0=0;target.events.append(('write',4,0))
             return value
         def broken_discard():
@@ -76,11 +83,12 @@ def test_target_checker_detects_independent_faults(fault,case):
     assert row['status']=='failed',r['checks']
 
 
-@pytest.mark.parametrize('invalid',['scope','presence','capacity','registry'])
+@pytest.mark.parametrize('invalid',['scope','presence','grace','capacity','registry'])
 def test_target_preflight_blocks(invalid):
     _,c,a=setup()
     if invalid=='scope':a.reset_scope='physical'
     elif invalid=='presence':a.presence_ms=99
+    elif invalid=='grace':a.grace_ms=999
     elif invalid=='capacity':a.input_capacity=3
     else:c.reg['interface'][3]['names']['mechanism'].pop('dmseq')   # a SPEC without dmseq
     r=TargetDmseqChecks(c,a).run();assert r['checks'][0]['status']=='failed'

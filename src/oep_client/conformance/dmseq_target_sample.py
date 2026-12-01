@@ -7,6 +7,7 @@ class SampleTargetDmseqAdapter(SampleRouteAdapter):
     reset_scope='logical-model'
     reference='docs/dmseq-target-conformance.ja.md target-side logical contract'
     presence_ms=100
+    grace_ms=1000
     input_capacity=2
     output_capacity=6
     def __init__(self,source):

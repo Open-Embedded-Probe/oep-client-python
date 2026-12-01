@@ -1,4 +1,4 @@
-"""Independent target-side dmseq conformance: the target never waits; presence by logical time."""
+"""Independent target-side dmseq conformance: the target never waits; presence (there / not known / not there) by logical time."""
 from . import require
 from .dmseq import crc_reference, reply_word, DmseqChecks
 
@@ -27,7 +27,7 @@ class TargetDmseqChecks:
     def begin_empty(self):
         for s,a in ((0,0),(0,1),(1,0),(1,1)):
             self.a.begin(s,a);state=self.emitted(s,a,True,False,b'')
-            require(not state['present'],'a host taken as there before any answer')
+            require(not state['present'] and state['mode']=='unsure','begin() not leaving it not known')
     def lengths(self):
         for n in range(7):
             data=bytes(range(n));self.present()
@@ -55,8 +55,13 @@ class TargetDmseqChecks:
     def own_word(self):
         self.present();before=self.a.state();self.a.service(5);after=self.a.state()
         require(after['events']==[('read',4,before['data0'])],'target placed its frame again over its own word')
+    def absent(self,s=0,a=1):
+        """begin(s, a) and the grace run out unanswered, the target looking all along: no host there."""
+        self.a.begin(s,a)
+        for _ in range(self.a.grace_ms//50):self.a.service(50)
+        require(self.a.state()['mode']=='absent','not known past the grace')
     def absent_discard(self):
-        self.a.begin(0,1);require(self.a.write_output(b'lost')==0,'a write kept while no host is there')
+        self.absent();require(self.a.write_output(b'lost')==0,'a write kept while no host is there')
         state=self.a.state();require(state['output']==b'' and state['payload']==b'' and state['discarded'],'discard not noted')
         self.answer(reply_word(0,0),1,1,False,False,b'')
         require(self.a.write_output(b'abc')==3,'write after the host came')
@@ -64,7 +69,7 @@ class TargetDmseqChecks:
         require(self.a.write_output(b'de')==2,'second write')
         self.answer(reply_word(0,0),1,1,False,False,b'de')          # D once only
     def empty_keeps_d(self):
-        self.a.begin(0,1);self.a.write_output(b'x')                 # discarded
+        self.absent();self.a.write_output(b'x')                     # discarded
         self.answer(reply_word(0,0),1,1,False,False,b'')            # an empty frame does not carry D
         self.answer(reply_word(1,0),0,1,False,False,b'')
         self.a.write_output(b'y');self.answer(reply_word(0,0),1,1,False,True,b'y')
@@ -81,10 +86,34 @@ class TargetDmseqChecks:
         self.answer(reply_word(0,0),1,1,False,False,b'')            # a later host: the placed frame got through
         self.a.write_output(b'j');self.answer(reply_word(1,0),0,1,False,True,b'j')
     def no_wait(self):
-        self.a.begin(0,1)
+        self.absent()
         for _ in range(3):
             require(self.a.write_output(b'zz')==0,'absent write');state=self.a.state()
-            require(state['events'][-1]==('write',4,state['data0']) and state['data0']==self.frame(0,1,True,False,b'')[0],'frame left unplaced')
+            require(state['data0']==self.frame(0,1,True,False,b'')[0],'frame left unplaced')
+    def unsure_queue(self):
+        self.a.begin(0,1);require(self.a.write_output(b'abc')==3,'a write not queued while not known')
+        state=self.a.state();require(state['output']==b'abc' and not state['discarded'],'queued bytes while not known')
+        self.answer(reply_word(0,0),1,1,False,False,b'abc')         # the host came: queued bytes go, no D
+    def unsure_expiry(self):
+        self.a.begin(0,1);self.a.write_output(b'abc')
+        for _ in range(self.a.grace_ms//50-1):self.a.service(50)
+        self.a.service(49);state=self.a.state()
+        require(state['mode']=='unsure' and state['output']==b'abc','grace ended early')
+        self.a.service(1);state=self.a.state()
+        require(state['mode']=='absent' and state['output']==b'' and state['discarded'],'queued bytes kept past the grace')
+        self.answer(reply_word(0,0),1,1,False,False,b'')
+        self.a.write_output(b'd');self.answer(reply_word(1,0),0,1,False,True,b'd')
+    def unsure_overflow(self):
+        self.a.begin(0,1);require(self.a.write_output(b'12345678')==6,'what does not fit not discarded while not known')
+        self.answer(reply_word(0,0),1,1,False,False,b'123456')      # before the discard: no D
+        self.answer(reply_word(1,0),0,1,False,False,b'')
+        self.a.write_output(b'x');self.answer(reply_word(0,0),1,1,False,True,b'x')   # D on the first byte after it
+    def away(self):
+        self.present();self.a.service(self.a.presence_ms+1);state=self.a.state()
+        require(state['mode']=='unsure' and self.a.write_output(b'ab')==2,'a target back from away took the host as gone')
+        self.answer(reply_word(1,0),0,1,False,False,b'ab')
+        self.a.service(self.a.presence_ms)
+        require(self.a.state()['mode']=='absent','away of exactly presence_ms taken as away (the host went)')
     def duplicate_input(self):
         self.present()
         self.answer(reply_word(1,0,b'ab'),0,0,False,False,b'');require(self.a.read_input(2)==b'ab','first target input')
@@ -128,20 +157,20 @@ class TargetDmseqChecks:
     def run(self):
         start=len(self.c.results)
         def context():
-            require(self.a.reset_scope=='logical-model' and self.a.reference and self.a.presence_ms==100 and self.a.input_capacity==2 and self.a.output_capacity==6,'explicit logical target presence/capacity contract')
+            require(self.a.reset_scope=='logical-model' and self.a.reference and self.a.presence_ms==100 and self.a.grace_ms==1000 and self.a.input_capacity==2 and self.a.output_capacity==6,'explicit logical target presence/capacity contract')
             spec=next(s for s in self.c.reg['interface'] if s['name']=='oep.target.console' and s['revision']==1)
             require('dmseq' in spec['names']['mechanism'],'selected SPEC lacks dmseq');self.c.confirm();self.c.identity()
         self.c.check('OEP-DMSEQ-TARGET-CONTEXT','dmseq target rules and presence; explicit logical fixture',context)
         if self.c.results[-1]['status']!='passed':self.c.abort=True
         cases=[('BEGIN',self.begin_empty),('LENGTHS',self.lengths),('SEEDS',self.seeds)]
         cases += [(kind,lambda kind=kind:self.invalid(kind)) for kind in ('FOREIGN','M','K','CRC','ZERO')]
-        cases += [('OWN-WORD',self.own_word),('ABSENT-DISCARD',self.absent_discard),('EMPTY-KEEPS-D',self.empty_keeps_d),('PRESENCE-BOUNDARY',self.presence_boundary),('GONE-WHILE-QUEUED',self.gone_while_queued),('NO-WAIT',self.no_wait),('DUPLICATE-INPUT',self.duplicate_input),('BACKPRESSURE',self.backpressure),('EMPTY-ACK',self.empty_ack),('OUTPUT-ORDER',self.output_order)]
+        cases += [('OWN-WORD',self.own_word),('ABSENT-DISCARD',self.absent_discard),('EMPTY-KEEPS-D',self.empty_keeps_d),('PRESENCE-BOUNDARY',self.presence_boundary),('GONE-WHILE-QUEUED',self.gone_while_queued),('NO-WAIT',self.no_wait),('UNSURE-QUEUE',self.unsure_queue),('UNSURE-EXPIRY',self.unsure_expiry),('UNSURE-OVERFLOW',self.unsure_overflow),('AWAY',self.away),('DUPLICATE-INPUT',self.duplicate_input),('BACKPRESSURE',self.backpressure),('EMPTY-ACK',self.empty_ack),('OUTPUT-ORDER',self.output_order)]
         cases += [('LINKED',self.linked)]
         for name,case in cases:
             first=len(self.a.trace);self.c.check('OEP-DMSEQ-TARGET-'+name,'dmseq target rules 0..3 and presence',case);self.c.results[-1]['adapter_trace']=self.a.trace[first:]
         rows=self.c.results[start:]
         return {'status':'passed' if all(r['status']=='passed' for r in rows) else 'failed','checks':rows,'adapter_trace':self.a.trace,'observed':self.c.observed,'full_conformance':False,
-                'scope':'logical target-side dmseq with 100 ms presence and two-byte input capacity',
+                'scope':'logical target-side dmseq with 100 ms presence, 1 s grace and two-byte input capacity',
                 'clock':'explicit logical milliseconds; no physical timing claim',
                 'probe_adapter_trace':self.a.probe.trace,
                 'unchecked':['physical elapsed time and interrupt-disabled clock','target firmware integration','other queue capacities','waiting at the host pace when the queue is full','resync/D/framing OEP marks']}

@@ -6,11 +6,19 @@
   (`TargetDmseqChecks`, `TargetDmseqModel`) check the new target rules - an empty SYN frame at begin(), a frame always placed, no
   waiting, a host taken as there for 100 ms after its last valid answer, writes discarded while none is, D on the first data frame
   after a discard - in place of the 20 ms / 1 s waits and the timeout. `target_begin(s, a)` no longer takes a payload.
+- (EN) The target-side dmseq checks follow oep-spec 15cb51b (not known): after begin() and after the target was itself away (over
+  100 ms between looks) whether a host is there is not known until a valid answer or 1 s; writes meanwhile are queued without waiting,
+  what does not fit is discarded with D on the first byte after it. Checks UNSURE-QUEUE, UNSURE-EXPIRY, UNSURE-OVERFLOW and AWAY
+  (24 in all); the adapter states `grace_ms`.
 - (JA) dmseq を oep-spec a950206 に合わせた（target は待たない。status の bit6 は D）。registry の `mark_detail_lost` 0x40 は
   `target_discard`（前は `target_timeout`）。プローブ側の dmseq の検査は D で語る。target 側の検査（`TargetDmseqChecks`、
   `TargetDmseqModel`）は、20 ms / 1 s の待ちとタイムアウトに代えて、新しい target の規則を検査する: begin() で SYN 付きの空フレーム、
   いつもフレームを置く、待たない、最後の有効な答えから 100 ms は host が居るとする、居ない間の書込みは捨てる、捨てた後の最初の
   データのフレームに D。`target_begin(s, a)` は payload を取らなくなった。
+- (JA) target 側の dmseq の検査を oep-spec 15cb51b（分からない）に合わせた。begin() の後と target 自身が止まっていた後（見回りの
+  間が 100 ms を超えた）は、有効な答えか 1 秒まで host の有無を決めず、その間の書込みは待たずに置き場に入れ、入らない分は捨てて、
+  捨てた後の最初の byte に D を付ける。検査 UNSURE-QUEUE、UNSURE-EXPIRY、UNSURE-OVERFLOW、AWAY を足した（全部で 24）。adapter は
+  `grace_ms` を示す。
 
 ## 0.0.66
 - (EN) USB vendor streams: a frame half read in the stream's process is no longer cut at a quiet spell. On a busy host
