@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "board": {
+    "id": "30eda0e343c6",
+    "kind": "esp32p4",
+    "profile": "esp32p4",
+    "model": "esp32p4",
+    "port": "oep://30eda0e343c6?via=usb",
+    "unit_id": "30eda0e343c6",
+    "gpio": [
+      33,
+      42
+    ],
+    "disable": 34,
+    "uart": [
+      36,
+      39
+    ],
+    "analog": 17,
+    "notes": "resident 7-4: a CH32V006K8U6 board on nearly every pin"
+  },
+  "client": {
+    "version": "0.0.66",
+    "python": "3.13.16",
+    "commit": "a267751",
+    "dirty": false
+  },
+  "firmware": {
+    "before": {
+      "boot_id": 2230945153,
+      "revision": 1,
+      "max_frame": 27136,
+      "max_inflight": 8,
+      "window": 108544,
+      "firmware": "0.0.67+9f7e40b",
+      "model": "esp32p4",
+      "unit_id": "30eda0e343c6",
+      "chip": "esp32p4 v1.3",
+      "transports": [
+        {
+          "index": 0,
+          "kind": 4
+        },
+        {
+          "index": 1,
+          "kind": 3
+        },
+        {
+          "index": 2,
+          "kind": 5
+        },
+        {
+          "index": 3,
+          "kind": 2
+        },
+        {
+          "index": 4,
+          "kind": 1
+        }
+      ],
+      "max_op_ms": 10000,
+      "link_fn": 13,
+      "plan_fn": 21,
+      "restart_fn": 22,
+      "restart_max_ms": 3000
+    },
+    "source": {
+      "kind": "on-board",
+      "why": "OEP_HW_NOFLASH"
+    },
+    "expected": null,
+    "flashed": false,
+    "after": {
+      "boot_id": 2230945153,
+      "revision": 1,
+      "max_frame": 27136,
+      "max_inflight": 8,
+      "window": 108544,
+      "firmware": "0.0.67+9f7e40b",
+      "model": "esp32p4",
+      "unit_id": "30eda0e343c6",
+      "chip": "esp32p4 v1.3",
+      "transports": [
+        {
+          "index": 0,
+          "kind": 4
+        },
+        {
+          "index": 1,
+          "kind": 3
+        },
+        {
+          "index": 2,
+          "kind": 5
+        },
+        {
+          "index": 3,
+          "kind": 2
+        },
+        {
+          "index": 4,
+          "kind": 1
+        }
+      ],
+      "max_op_ms": 10000,
+      "link_fn": 13,
+      "plan_fn": 21,
+      "restart_fn": 22,
+      "restart_max_ms": 3000
+    }
+  },
+  "started": "2026-12-01T17:00:38+09:00",
+  "seconds": 4.8,
+  "host": {
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+    "python": "3.13.16"
+  },
+  "environment": {
+    "OEP_HW_BOARDS": "30eda0e343c6",
+    "OEP_HW_NOFLASH": "1",
+    "OEP_HW_TARGET": "v006k8u6@31"
+  },
+  "tests": {
+    "flash": {
+      "port": "oep://30eda0e343c6?via=usb",
+      "skipped": "nothing flashed: OEP_HW_NOFLASH",
+      "boot_seconds": 0.5,
+      "firmware_after": "0.0.67+9f7e40b",
+      "verdict": "passed"
+    },
+    "wire": {
+      "target": "v006k8u6",
+      "wire": "oep.wire.swio",
+      "pairs_asked": [
+        [
+          31,
+          65535
+        ]
+      ],
+      "scan_tries": 1,
+      "scan": [
+        {
+          "kind": 1,
+          "pins": [
+            31,
+            65535
+          ],
+          "dmstatus": "0x00430c82"
+        }
+      ],
+      "scan_seconds": 0.0,
+      "rest": null,
+      "connection": 1,
+      "dmstatus": "0x00430382",
+      "attach_flags": 8,
+      "speed_hz": 888888,
+      "halted": true,
+      "dpc": "0x00001768",
+      "target_id": "20066000",
+      "reset": null,
+      "loops": 50,
+      "loop_seconds": 1.93,
+      "registers_changed": [],
+      "block_address": "0x20000000",
+      "verdict": "passed"
+    },
+    "console": {
+      "target": "v006k8u6",
+      "wire": "oep.wire.swio",
+      "scan_tries": 1,
+      "connection": 2,
+      "dmstatus": "0x00430c82",
+      "console_fn": 3,
+      "mechanisms": [
+        "sdi",
+        "dmdata",
+        "dmseq"
+      ],
+      "mechanism": "dmseq",
+      "stream": 3,
+      "backlog_bytes": 0,
+      "bytes_seen": 0,
+      "lost": 0,
+      "marks": 0,
+      "streams": [
+        {
+          "stream": 3,
+          "connection": 2,
+          "mechanism": "dmseq"
+        }
+      ],
+      "sample": "",
+      "verdict": "passed"
+    }
+  }
+}

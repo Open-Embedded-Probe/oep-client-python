@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "board": {
+    "id": "esp32-series-30eda0ea068b",
+    "kind": "esp32p4-usj",
+    "profile": "esp32p4",
+    "model": "esp32p4",
+    "port": "oep://30eda0ea068b?via=usb",
+    "unit_id": "30eda0ea068b",
+    "flash_port": "/run/board-identify/by-id/esp32-series-30eda0ea068b",
+    "gpio": [
+      32,
+      33
+    ],
+    "disable": 34,
+    "uart": [
+      36,
+      39
+    ],
+    "analog": 17,
+    "notes": "resident 9-1 (ESP32-P4, FS USB-Serial/JTAG port only): a CH32V407WEU6 board; 4 / 5 / 19 / 21-23 / 31 are another bench's lines: the tests never drive them nor turn them into ADC inputs"
+  },
+  "client": {
+    "version": "0.0.66",
+    "python": "3.13.16",
+    "commit": "a267751",
+    "dirty": false
+  },
+  "firmware": {
+    "before": {
+      "boot_id": 437412193,
+      "revision": 1,
+      "max_frame": 27136,
+      "max_inflight": 8,
+      "window": 108544,
+      "firmware": "0.0.67+9f7e40b",
+      "model": "esp32p4",
+      "unit_id": "30eda0ea068b",
+      "chip": "esp32p4 v1.3",
+      "transports": [
+        {
+          "index": 0,
+          "kind": 4
+        },
+        {
+          "index": 1,
+          "kind": 3
+        },
+        {
+          "index": 2,
+          "kind": 5
+        },
+        {
+          "index": 3,
+          "kind": 2
+        },
+        {
+          "index": 4,
+          "kind": 1
+        }
+      ],
+      "max_op_ms": 10000,
+      "link_fn": 13,
+      "plan_fn": 21,
+      "restart_fn": 22,
+      "restart_max_ms": 3000
+    },
+    "source": {
+      "kind": "on-board",
+      "why": "OEP_HW_NOFLASH"
+    },
+    "expected": null,
+    "flashed": false,
+    "after": {
+      "boot_id": 437412193,
+      "revision": 1,
+      "max_frame": 27136,
+      "max_inflight": 8,
+      "window": 108544,
+      "firmware": "0.0.67+9f7e40b",
+      "model": "esp32p4",
+      "unit_id": "30eda0ea068b",
+      "chip": "esp32p4 v1.3",
+      "transports": [
+        {
+          "index": 0,
+          "kind": 4
+        },
+        {
+          "index": 1,
+          "kind": 3
+        },
+        {
+          "index": 2,
+          "kind": 5
+        },
+        {
+          "index": 3,
+          "kind": 2
+        },
+        {
+          "index": 4,
+          "kind": 1
+        }
+      ],
+      "max_op_ms": 10000,
+      "link_fn": 13,
+      "plan_fn": 21,
+      "restart_fn": 22,
+      "restart_max_ms": 3000
+    }
+  },
+  "started": "2026-12-01T17:00:56+09:00",
+  "seconds": 4.9,
+  "host": {
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+    "python": "3.13.16"
+  },
+  "environment": {
+    "OEP_HW_BOARDS": "esp32-series-30eda0ea068b",
+    "OEP_HW_NOFLASH": "1",
+    "OEP_HW_TARGET": "v407weu6-yd-p4@15"
+  },
+  "tests": {
+    "flash": {
+      "port": "oep://30eda0ea068b?via=usb",
+      "skipped": "nothing flashed: OEP_HW_NOFLASH",
+      "boot_seconds": 0.7,
+      "firmware_after": "0.0.67+9f7e40b",
+      "verdict": "passed"
+    },
+    "wire": {
+      "target": "v407weu6-yd-p4",
+      "wire": "oep.wire.swio",
+      "pairs_asked": [
+        [
+          15,
+          65535
+        ]
+      ],
+      "scan_tries": 1,
+      "scan": [
+        {
+          "kind": 1,
+          "pins": [
+            15,
+            65535
+          ],
+          "dmstatus": "0x00430c82"
+        }
+      ],
+      "scan_seconds": 0.0,
+      "rest": null,
+      "connection": 1,
+      "dmstatus": "0x00430382",
+      "attach_flags": 8,
+      "speed_hz": 888888,
+      "halted": true,
+      "dpc": "0x0000435c",
+      "target_id": "11007146",
+      "reset": null,
+      "loops": 50,
+      "loop_seconds": 1.88,
+      "registers_changed": [],
+      "block_address": "0x20000000",
+      "verdict": "passed"
+    },
+    "console": {
+      "target": "v407weu6-yd-p4",
+      "wire": "oep.wire.swio",
+      "scan_tries": 1,
+      "connection": 2,
+      "dmstatus": "0x00430c82",
+      "console_fn": 3,
+      "mechanisms": [
+        "sdi",
+        "dmdata",
+        "dmseq"
+      ],
+      "mechanism": "dmseq",
+      "stream": 3,
+      "backlog_bytes": 0,
+      "bytes_seen": 0,
+      "lost": 0,
+      "marks": 0,
+      "streams": [
+        {
+          "stream": 3,
+          "connection": 2,
+          "mechanism": "dmseq"
+        }
+      ],
+      "sample": "",
+      "verdict": "passed"
+    }
+  }
+}
