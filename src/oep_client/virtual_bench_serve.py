@@ -133,8 +133,8 @@ import select
 import socket
 import struct
 import sys
+import threading
 import time
-import tty
 
 from . import catalog, endpoint, virtual_bench, virtual_bench_capture, virtual_bench_serial, message as m, registry as reg
 
@@ -274,6 +274,17 @@ class Console:
         self.count += 1
 
 
+def _copy_stdin(fd: int, feed: socket.socket) -> None:
+    """Windows: stdin's bytes into the socket `Commands` watches; closing it is stdin's end."""
+    try:
+        while data := os.read(fd, 4096):
+            feed.sendall(data)
+    except OSError:
+        pass
+    finally:
+        feed.close()
+
+
 class Commands:
     """The command lines on stdin (see the module's doc), read without blocking: `watch()` is what select waits on,
     `poll(readable)` reads what came and runs every whole line; True = stdin ended and the program ends with it (not
@@ -285,10 +296,16 @@ class Commands:
         self.responder = None                             # --announce's mDNS responder: served in the same select
         self.port: virtual_bench_serial.VirtualSerialPort | None = None
         self.buf = b""
+        self.sock = None                                  # Windows: stdin comes through this socket (below)
         try:
             self.fd = None if sys.stdin is None or sys.stdin.closed else sys.stdin.fileno()
         except (OSError, ValueError):
             self.fd = None
+        if self.fd is not None and sys.platform == "win32":
+            # Windows' select waits on sockets only: a thread copies stdin into a socket pair, select waits on its end
+            self.sock, feed = socket.socketpair()
+            threading.Thread(target=_copy_stdin, args=(self.fd, feed), name="oep-serve-stdin", daemon=True).start()
+            self.fd = self.sock
 
     def watch(self) -> list:
         return ([] if self.fd is None else [self.fd]) + (self.responder.watch() if self.responder else [])
@@ -299,7 +316,7 @@ class Commands:
         if self.fd is None or self.fd not in readable:
             return False
         try:
-            data = os.read(self.fd, 4096)
+            data = self.sock.recv(4096) if self.sock is not None else os.read(self.fd, 4096)
         except OSError:
             data = b""
         if data:
@@ -312,6 +329,9 @@ class Commands:
             self.run(self.buf)                           # a last line without its newline
             self.buf = b""
         self.fd = None
+        if self.sock is not None:
+            self.sock.close()
+            self.sock = None
         return not self.keep_on_eof
 
     def run(self, line: bytes) -> None:
@@ -407,6 +427,9 @@ class _Openers:
 
 
 def serve_pty(a, ep, console, commands: Commands) -> None:
+    if sys.platform == "win32":
+        raise SystemExit("the pty needs Linux or macOS; on Windows serve over TCP (--tcp)")
+    import tty
     master, slave = os.openpty()
     tty.setraw(slave)                                    # no echo, no line discipline between host and probe
     path = os.ttyname(slave)

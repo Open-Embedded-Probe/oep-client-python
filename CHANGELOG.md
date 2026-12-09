@@ -1,6 +1,11 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) `virtual_bench_serve` works on Windows over TCP: it no longer imports `tty` at the top (the pty path imports it, and
+  on Windows that path says to use `--tcp`), and stdin's command lines come through a socket pair, since Windows' select
+  waits on sockets only.
+- (JA) `virtual_bench_serve` が Windows の TCP で動く。先頭で `tty` を import しなくなった（pty の道の中で import し、Windows では
+  `--tcp` を使うよう言う）。Windows の select はソケットしか待てないので、stdin の命令の行はソケットの対を通して読む。
 - (EN) Synced to oep-spec 72d74e3 (registry and vectors unchanged; debug §4 "other harts" and dmseq's not-known state in the
   docs). The host-request and example checks' review of oep-if-debug moves to it: the new rule is the probe's, the requests
   are the same.
