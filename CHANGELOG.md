@@ -1,6 +1,8 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+
+## 0.0.67
 - (EN) `virtual_bench_serve` works on Windows over TCP: it no longer imports `tty` at the top (the pty path imports it, and
   on Windows that path says to use `--tcp`), and stdin's command lines come through a socket pair, since Windows' select
   waits on sockets only.

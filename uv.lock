@@ -412,7 +412,7 @@ wheels = [
 
 [[package]]
 name = "oep-client-python"
-version = "0.0.66"
+version = "0.0.67"
 source = { editable = "." }
 dependencies = [
     { name = "hidapi" },
