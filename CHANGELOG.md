@@ -1,6 +1,14 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) `acquire` streams faster on the host. A spooled format 0 stream is written as its samples came and made into
+  its channels' files once the stream is in (one file a part while it runs, not one a channel), the channels' bits
+  taken out by an 8 x 8 bit transpose (16-bit samples about 10 times faster, 8-bit about 1.4), and the stream is
+  handed to its spool every 0.02 s (was 0.2 s: 40 MB at a time at 200 MB/s).
+- (JA) `acquire` の stream の host 側を速くした。spool する形式 0 の stream は、サンプルを来たまま書き、stream が終わってから
+  チャネルのファイルにする（取り込み中は区切りごとに 1 ファイルで、チャネルごとではない）。チャネルのビットは 8 x 8 のビットの転置で
+  取り出す（16 ビットのサンプルで約 10 倍、8 ビットで約 1.4 倍）。stream を spool に渡す間隔は 0.02 秒（前は 0.2 秒で、200 MB/s では
+  一度に 40 MB）。
 - (EN) A stream's spool directory (`.oep-acquire-stream-*`, `Result.temp_dir`) is removed once nothing holds the result's
   on-disk channels, or when the program ends; a caller that never removed it left every stream's files behind.
 - (JA) stream の spool のディレクトリ（`.oep-acquire-stream-*`、`Result.temp_dir`）を、結果のディスク上のチャネルを誰も持たなく

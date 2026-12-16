@@ -46,6 +46,7 @@ as its raw values (`Analog`). numpy is used to put streams and format 1 blocks t
 from __future__ import annotations
 
 import array
+import functools
 import math
 import struct
 import sys
@@ -1195,7 +1196,8 @@ def _repeat_result(cap, hst, cfg, req: Request, names, ids, probe, fast, open_s,
     return Result(rate, parts[0].channels, meta, parts, [], "segments" if req.trigger else "timeline")
 
 
-STREAM_POLL_S = 0.2       # how often a stream looks for a loss while collecting
+STREAM_POLL_S = 0.02      # how often a stream hands what came to its spool and looks for a loss: at 200 MB/s every
+                          # 0.2 s grew the stream's buffer to 40 MB a time, copied as it grew
 STREAM_MIN_BYTES = 16384  # a stream's notifications (core §10.3): at least this much a frame ...
 STREAM_MAX_DELAY_MS = 20  # ... or after this long. With (0, 0) the P4X sent each format 1 block (tens of bytes on
                           # quiet lines) as a transfer of its own, 2000 a second, and dropped 35 % it could not send
@@ -1664,6 +1666,7 @@ class _Spool:
         self._queue, self._error = queue.Queue(), None
         self._queued, self._room = 0, threading.Condition()   # bytes in the queue (the worker takes them off)
         self._host_gaps = set()         # stream positions where take() dropped what arrived (the queue was full)
+        self._deferred = []             # format 0: (samples file, the channels' files, samples) to make at the end
         self._worker = threading.Thread(target=self._drain, name="oep-acquire-spool", daemon=True)
         self._worker.start()
 
@@ -1725,6 +1728,7 @@ class _Spool:
                 if item[0] == "final":
                     self._work(True, item[1])
                     self._close()
+                    self._convert()
                     return
                 segs, start, data, gaps = item
                 self.segs.update(segs)
@@ -1786,9 +1790,7 @@ class _Spool:
         if not n:
             return
         self._open(self.at)
-        chans = _samples_at_once(memoryview(self.pending), self.names, self.ids, self.cfg, n)
-        for c, f in zip(chans, self.cur["files"]):
-            f.write(c.bits)
+        self.cur["raw"].write(memoryview(self.pending)[:n * b])   # as they came: the channels once the stream is in
         self.cur["samples"] += n
         del self.pending[:n * b]
         self.at += n * b
@@ -1852,8 +1854,12 @@ class _Spool:
             tick0 = (self.parts[-1].tick0 + self._last_samples if self.parts else 0) + \
                 (position - (self._last_end or 0)) * 8 // self.cfg.width
         k = len(self.parts)
-        files = [open(os.path.join(self.dir, f"p{k}-{j}.bits"), "wb") for j in range(len(self.names))]
-        self.cur = {"tick0": tick0, "meta": _seg_meta(seg) if seg is not None else {}, "samples": 0, "files": files,
+        bits = [os.path.join(self.dir, f"p{k}-{j}.bits") for j in range(len(self.names))]
+        # format 0: one file of the samples as they came (the channels' files made once the stream is in, _convert);
+        # format 1: each channel's file as its blocks come
+        raw = None if self.blocks else open(os.path.join(self.dir, f"p{k}.raw"), "wb")
+        self.cur = {"tick0": tick0, "meta": _seg_meta(seg) if seg is not None else {}, "samples": 0,
+                    "files": [open(f, "wb") for f in bits] if self.blocks else None, "bits": bits, "raw": raw,
                     "events": [[None, 0, None] for _ in self.names], "carry": [None] * len(self.names)}
         self._follows = False
 
@@ -1865,7 +1871,18 @@ class _Spool:
         import os
         cur, n = self.cur, self.cur["samples"]
         chans = []
-        for role, (name, ch, f, red) in enumerate(zip(self.names, self.ids, cur["files"], cur["events"])):
+        if cur["raw"] is not None:                   # format 0: the channels' files are made by _convert
+            cur["raw"].close()
+            if n:
+                self._deferred.append((cur["raw"].name, cur["bits"], n))
+            else:
+                os.unlink(cur["raw"].name)
+            for f in cur["bits"]:                    # their size now (the bits written over it by _convert)
+                with open(f, "wb") as out:
+                    out.truncate((n + 7) // 8)
+            chans = [Bits(name, OnDisk(f, self.temp), n, 1, 0, {"pin": ch})
+                     for name, ch, f in zip(self.names, self.ids, cur["bits"])]
+        for role, (name, ch, f, red) in enumerate(zip(self.names, self.ids, cur["files"] or (), cur["events"])):
             _flush_bits(f, cur["carry"][role])
             f.close()
             if red[2] is not None:                   # reduced: sample as bits at D, the others as Reduced
@@ -1893,6 +1910,27 @@ class _Spool:
                 if gap > 0:
                     x["ticks"] = int(gap)
                 x.pop("_next")
+
+    CONVERT_AT_ONCE = 1 << 23   # bytes of samples read at a time when the channels are made
+
+    def _convert(self) -> None:
+        """The stream is in: each part's samples, kept as they came, become its channels' files. Done after the
+        stream, not while it runs: beside the link's reading, even the fast bit planes fell behind at 200 MB/s."""
+        import os
+        if not self._deferred:                   # format 1: its files made as it came
+            return
+        b = self.cfg.width // 8
+        step = self.CONVERT_AT_ONCE // (8 * b) * (8 * b)
+        for raw, bits, n in self._deferred:
+            outs = [open(f, "r+b") for f in bits]
+            with open(raw, "rb") as src:
+                while chunk := src.read(step):
+                    for c, f in zip(_samples_at_once(chunk, self.names, self.ids, self.cfg, len(chunk) // b), outs):
+                        f.write(c.bits)
+            for f in outs:
+                f.close()
+            os.unlink(raw)
+        self._deferred = []
 
     @property
     def done_lost(self):
@@ -2013,48 +2051,61 @@ def _seg_meta(x) -> dict:
     return {"start_ns": x.start_ns, "start_uncertainty_ns": x.start_uncertainty_ns}
 
 
-AT_ONCE = 1 << 22         # samples unpacked at a time (a sample's byte per channel would be GBs for a long stream)
 WORDS_AT_ONCE = 1 << 15   # 64-bit words of samples worked on at a time (256 KiB: stays in the cache)
 
 
+def _bit_planes(run, b: int, positions, samples: int) -> list:
+    """Format 0 with `b` whole bytes a sample (little-endian), `samples` a multiple of 8: for each bit position, that
+    bit of every sample packed 8 a byte (sample i at bit i % 8 of byte i // 8) - numpy arrays. Each byte column is
+    taken 8 samples a 64-bit word and the word's 8 x 8 bits transposed in place (three delta swaps), so a byte of the
+    result is one bit position of 8 samples; a cache-sized run of words at a time."""
+    import numpy as np
+    n = samples // 8
+    a = np.frombuffer(run, np.uint8, samples * b).reshape(samples, b)
+    out = {p: np.empty(n, np.uint8) for p in positions}
+    x, t = np.empty(WORDS_AT_ONCE, np.uint64), np.empty(WORDS_AT_ONCE, np.uint64)
+    for col in sorted({p // 8 for p in positions}):
+        want = [p for p in positions if p // 8 == col]
+        for at in range(0, n, WORDS_AT_ONCE):
+            k = min(WORDS_AT_ONCE, n - at)
+            xs, ts = x[:k], t[:k]
+            xs.view(np.uint8)[:] = a[at * 8:(at + k) * 8, col]
+            for m, s in _transpose_steps():
+                np.right_shift(xs, s, out=ts)
+                np.bitwise_xor(ts, xs, out=ts)
+                np.bitwise_and(ts, m, out=ts)
+                np.bitwise_xor(xs, ts, out=xs)
+                np.left_shift(ts, s, out=ts)
+                np.bitwise_xor(xs, ts, out=xs)
+            rows = xs.view(np.uint8).reshape(k, 8).T     # row j: bit j of each word's 8 samples
+            for p in want:
+                out[p][at:at + k] = rows[p % 8]
+    return [out[p] for p in positions]
+
+
+@functools.cache
+def _transpose_steps():
+    """The 8 x 8 bit transpose's three delta swaps: (mask, shift)."""
+    import numpy as np
+    return tuple((np.uint64(m), np.uint64(s)) for m, s in ((0x00AA00AA00AA00AA, 7), (0x0000CCCC0000CCCC, 14),
+                                                             (0x00000000F0F0F0F0, 28)))
+
+
 def _samples_at_once(run, names, ids, cfg, samples: int) -> list:
-    """Format 0 with whole bytes a sample: channel k is bit pos[k] of each little-endian sample, packed a chunk of
-    AT_ONCE samples at a time (a multiple of 8, so the chunks' bytes join as they are)."""
+    """Format 0 with whole bytes a sample: channel k is bit pos[k] of each little-endian sample (_bit_planes; the last
+    few samples, past a multiple of 8, packed on their own)."""
     import numpy as np
     b = cfg.width // 8
-    if b == 1:                   # 8 samples a 64-bit word: each channel's bits gathered into a byte by one multiply
-        whole = samples // 8 * 8
-        words = np.frombuffer(run, "<u8", whole // 8)
-        planes = np.empty((len(names), whole // 8), np.uint8)
-        lo, mul, sh = np.uint64(0x0101010101010101), np.uint64(0x0102040810204080), np.uint64(56)
-        tmp = np.empty(WORDS_AT_ONCE, np.uint64)
-        for at in range(0, len(words), WORDS_AT_ONCE):       # a cache-sized run of words at a time
-            w = words[at:at + WORDS_AT_ONCE]
-            t = tmp[:len(w)]
-            for k, pos in enumerate(cfg.positions):
-                np.right_shift(w, np.uint64(pos), out=t)
-                np.bitwise_and(t, lo, out=t)
-                np.multiply(t, mul, out=t)
-                np.right_shift(t, sh, out=t)
-                planes[k, at:at + len(w)] = t
-        out = []
-        for k, (name, ch, pos) in enumerate(zip(names, ids, cfg.positions)):
-            bits = planes[k].tobytes()
-            if whole < samples:              # the last few samples
-                tail = np.frombuffer(run, np.uint8, samples - whole, whole)
-                bits += np.packbits((tail >> pos) & 1, bitorder="little").tobytes()
-            out.append(Bits(name, bits, samples, 1, 0, {"pin": ch}))
-        return out
-    a = np.frombuffer(run, np.uint8, samples * b).reshape(samples, b)
-    pos = np.array(cfg.positions)
-    packed = [bytearray() for _ in names]
-    for at in range(0, samples, AT_ONCE):
-        bits = np.unpackbits(a[at:at + AT_ONCE], axis=1, bitorder="little")   # (samples, w): bit j of each sample
-        planes = np.packbits(np.ascontiguousarray(bits[:, pos].T), axis=1, bitorder="little")   # (channels, bytes)
-        for k in range(len(names)):
-            packed[k] += planes[k].tobytes()
-    return [Bits(name, bytes(bits), samples, 1, 0, {"pin": ch})
-            for name, ch, bits in zip(names, ids, packed)]
+    whole = samples // 8 * 8
+    planes = _bit_planes(run, b, list(cfg.positions), whole) if whole else [np.empty(0, np.uint8)] * len(names)
+    out = []
+    for name, ch, pos, plane in zip(names, ids, cfg.positions, planes):
+        bits = plane.tobytes()
+        if whole < samples:                      # the last few samples
+            tail = np.frombuffer(run, np.uint8, (samples - whole) * b, whole * b).reshape(-1, b)[:, pos // 8]
+            bits += np.packbits((tail >> (pos % 8)) & 1, bitorder="little").tobytes()
+        out.append(Bits(name, bits, samples, 1, 0, {"pin": ch}))
+    return out
 
 
 def _write_bits(f, carry, col: bytes, samples: int):

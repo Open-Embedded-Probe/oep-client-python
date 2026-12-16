@@ -154,3 +154,20 @@ def test_a_loss_says_the_host_too_when_its_usb_reader_dropped_frames():
                                       "not pass on in time")
     assert lost[1]["reason"] == "the probe stopped in error (x)"
     _host_split({}, lost)                                    # no USB stream's counts: as it is
+
+
+def test_bit_planes_match_each_bit_taken_out_on_its_own():
+    # _samples_at_once's 8 x 8 bit transpose against packing each line's bit plainly: 1-4 bytes a sample, every line or
+    # a few out of order, sample counts on and off a multiple of 8, and past one cache-sized run of words
+    np = pytest.importorskip("numpy")
+    from oep_client import acquire
+    rng = np.random.default_rng(1)
+    for b in (1, 2, 3, 4):
+        for n in (0, 5, 8, 13, 1000, 8 * acquire.WORDS_AT_ONCE + 19):
+            raw = rng.integers(0, 256, n * b, dtype=np.uint8).tobytes()
+            a = np.frombuffer(raw, np.uint8).reshape(n, b)
+            for pos in (list(range(8 * b)), [3], [8 * b - 1, 0, 5]):
+                cfg = SimpleNamespace(width=8 * b, positions=pos)
+                got = acquire._samples_at_once(raw, [f"c{k}" for k in pos], list(pos), cfg, n)
+                want = [np.packbits((a[:, p // 8] >> (p % 8)) & 1, bitorder="little").tobytes() for p in pos]
+                assert [c.bits for c in got] == want, (b, n, pos)
