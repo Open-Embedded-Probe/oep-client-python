@@ -629,6 +629,34 @@ def _describe(core, hst, fn: int) -> list[tuple[int, bytes]]:
         return []
 
 
+def _logic(core, oc, hst, req: Request, ids: list[int]):
+    """The probe's oep.fixture.logic for this request: of several (a CH32H417's GPIO one and its UHSIF), the first whose
+    describe declares the mode, the rate (rate_range), as many channels and each line among its role's candidates
+    (role_channels); none that does: the first, whose configure says what it refuses (capture §3.5: the declarations a
+    guide, the answer the truth)."""
+    name = oc.LogicCapture.NAME
+    fns = core.find_all(hst, name)
+    if len(fns) > 1:
+        from . import catalog
+        tags = oc._CAP.tlv["describe"]
+        mode = {"oneshot": oc.ONE_SHOT, "stream": oc.STREAMING, "repeat": oc.REPEAT}[req.mode]
+        for fn in fns:
+            decl = _describe(core, hst, fn)
+            modes = {v[0] for t, v in decl if t == tags["mode"] and v}
+            rates = [struct.unpack_from("<II", v) for t, v in decl if t == tags["rate_range"] and len(v) >= 8]
+            most = [v[0] for t, v in decl if t == tags["channels"] and v]
+            roles = {}
+            for t, v in decl:
+                if t == catalog.ROLE_CHANNELS and len(v) >= 3:
+                    roles.setdefault(v[0], set()).update(
+                        catalog.bitmap_to_channels(struct.unpack_from("<H", v, 1)[0], v[3:]))
+            if (mode in modes and any(lo <= req.rate_hz <= hi for lo, hi in rates)
+                    and all(len(ids) <= m for m in most)
+                    and all(ch in roles.get(k, {ch}) for k, ch in enumerate(ids))):
+                return oc.LogicCapture(hst, fn=fn)
+    return oc.LogicCapture(hst)
+
+
 def _channels(core, hst, lines: list[str]) -> list[int]:
     """The probe's channel numbers (valid for this boot) of lines named as kept in scripts: a channel name (fn 0's
     channel_name, core §7.5; GPIO47) or a port's line label (host guide §5.3: S.N by its role, x035.swdio; S@P by the target pin, x035@pb9). ASCII
@@ -779,7 +807,7 @@ def _capture(link, core, oc, oh, message, target: str, req: Request, ids: list[i
             boot_id = clock_before.boot_id
         probe = _probe_info(core, hst, boot_id)
         ids, aids = _channels(core, hst, [c for _, c in req.channels]), _channels(core, hst, [c for _, c, _ in req.analog])
-        cap = oc.LogicCapture(hst) if ids else None
+        cap = _logic(core, oc, hst, req, ids) if ids else None
         an = oc.AnalogCapture(hst) if aids else None
         plan = [(cap.fn, k, ch) for k, ch in enumerate(ids)] if cap else []
         plan += [(an.fn, k, ch) for k, ch in enumerate(aids)] if an else []

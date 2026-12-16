@@ -1,6 +1,12 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) `acquire` picks the logic capture for the request when the probe has several (a CH32H417's GPIO one and its UHSIF):
+  the first whose describe declares the mode, the rate, as many channels and each line among its candidates, or the first
+  as before when none does. It took the first always, so the UHSIF's rates were refused as unsupported.
+- (JA) probe に logic の取り込みが複数ある（CH32H417 の GPIO のものと UHSIF）とき、`acquire` が要求に合うものを選ぶ。describe で
+  mode・rate・チャネルの数を宣言し、各線が候補にある最初のもの。どれも合わなければ前と同じく最初のもの。いつも最初のものを使って
+  いたので、UHSIF の rate が unsupported で断られていた。
 
 ## 0.0.67
 - (EN) `virtual_bench_serve` works on Windows over TCP: it no longer imports `tty` at the top (the pty path imports it, and

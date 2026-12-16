@@ -1,12 +1,13 @@
 """acquire's own steps without a probe: the capture group's trigger caps checked before bind, a trigger that never
 comes named in the timeout, a stream's parts cut at a loss (stopped there by default), and the spool fed poll by poll
 giving what putting the stream together at the end gives."""
+import struct
 from types import SimpleNamespace
 
 import pytest
 
 from oep_client import capture as oc
-from oep_client.acquire import Request, _check_caps, _Spool, _stream_parts, _waiting, oc_state
+from oep_client.acquire import Request, _check_caps, _logic, _Spool, _stream_parts, _waiting, oc_state
 
 LOST = "the probe dropped a segment (no room to send)"
 
@@ -111,3 +112,31 @@ def test_a_spooled_stream_is_the_same_as_one_put_together_at_the_end(tmp_path):
     assert spool.done_lost == want_lost
     for a, b in zip(spool.parts, want_parts):
         assert a.channels[0].bits[:] == b.channels[0].bits        # the same bits, read back from disk
+
+
+def test_the_logic_that_declares_the_rate_is_chosen():
+    # a CH32H417: fn 1 the GPIO logic (one-shot, up to 250 kHz, channels 0-79), fn 2 its UHSIF (streaming, 6.25-200 MS/s,
+    # channels 80-95): a request is taken by the first whose describe declares its mode, rate and lines; none: the first
+    from oep_client import catalog
+    tags = oc._CAP.tlv["describe"]
+
+    def decl(modes, lo, hi, most, chans):
+        out = [(tags["mode"], bytes([oc.ONE_SHOT if k == "oneshot" else oc.STREAMING]) + bytes(8)) for k in modes]
+        out += [(tags["rate_range"], struct.pack("<II", lo, hi)), (tags["channels"], bytes([most]))]
+        return out + [(catalog.ROLE_CHANNELS, catalog.role_channels(k, chans)[3:]) for k in range(most)]
+
+    found = {1: decl(["oneshot", "stream"], 1, 250_000, 8, range(80)), 2: decl(["stream"], 6_250_000, 200_000_000, 16, range(80, 96))}
+    core = SimpleNamespace(find_all=lambda hst, name: [1, 2], describe=lambda hst, fn: found[fn])
+    fake = SimpleNamespace(LogicCapture=lambda hst, fn=None: fn, _CAP=oc._CAP, ONE_SHOT=oc.ONE_SHOT,
+                           STREAMING=oc.STREAMING, REPEAT=oc.REPEAT)
+    LogicCapture = fake.LogicCapture
+    LogicCapture.NAME = oc.LogicCapture.NAME
+
+    def pick(rate, ids, mode="stream"):
+        return _logic(core, fake, None, Request([(f"D{k}", "x") for k in range(len(ids))], rate, 1, mode=mode,
+                                duration_s=1 if mode == "stream" else None), ids)
+
+    assert pick(100_000_000, [80, 81]) == 2
+    assert pick(100_000, [3]) == 1
+    assert pick(100_000_000, [3]) is None                   # no line of the UHSIF's: the first's configure refuses
+    assert pick(10_000_000, [80], mode="oneshot") is None    # the UHSIF streams only
