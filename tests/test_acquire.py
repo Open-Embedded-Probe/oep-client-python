@@ -109,6 +109,22 @@ def test_a_stream_is_put_together_on_a_timeline(probe, tmp_path):
     assert n > 0 and all(isinstance(c, acquire.Bits) for p in res.parts for c in p.channels)
 
 
+def test_a_streams_spool_is_removed_once_nothing_holds_it(probe, tmp_path):
+    import gc
+    # format 1 with a line sampled at D: put together on disk as it comes, that line's bits a file (OnDisk)
+    req = acquire.Request([("A", "GPIO10"), ("B", "GPIO11")], 1_000_000, 0, mode="stream", duration_s=0.2,
+                          resolution={"A": ("sample", 4)}, spool_dir=str(tmp_path))
+    res = acquire.capture_at(probe(), req)
+    chan = res.parts[0].channels[0]
+    assert isinstance(chan.bits, acquire.OnDisk)
+    del res
+    gc.collect()
+    assert len(list(tmp_path.iterdir())) == 1 and chan.bits[:1]   # a channel still held: its files stay
+    del chan
+    gc.collect()
+    assert not list(tmp_path.iterdir())
+
+
 def test_a_stream_runs_while_the_caller_works_on_the_same_session(probe, tmp_path):
     hst = link.open_host(probe())
     try:

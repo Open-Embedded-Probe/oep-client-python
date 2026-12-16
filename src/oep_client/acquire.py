@@ -138,8 +138,9 @@ class OnDisk:
 
     CHUNK = 1 << 22
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, owner=None):
         self.path = Path(path)
+        self._owner = owner             # the spool's directory (_TempDir): removed once nothing holds it
 
     def __len__(self) -> int:
         return self.path.stat().st_size
@@ -156,6 +157,22 @@ class OnDisk:
         with open(self.path, "rb") as f:
             while chunk := f.read(chunk_bytes or self.CHUNK):
                 out.write(chunk)
+
+
+class _TempDir:
+    """A stream's spool directory, removed once neither the result nor any of its OnDisk channels holds it, or when
+    the program ends - a caller that never removed `Result.temp_dir` left every stream's files behind (77 GB of
+    them after one evening's runs)."""
+
+    def __init__(self, parent: str | None):
+        import shutil
+        import tempfile
+        import weakref
+        self.path = tempfile.mkdtemp(prefix=".oep-acquire-stream-", dir=parent)
+        self._remove = weakref.finalize(self, shutil.rmtree, self.path, True)
+
+    def remove(self) -> None:
+        self._remove()
 
 
 @dataclass
@@ -283,7 +300,8 @@ class Result:
     parts: list[Part] | None = None             # a capture in parts
     lost: list[dict] = field(default_factory=list)   # {"after_part", "reason", "stopped", "ticks"?}: any is a failure
     layout: str = "timeline"
-    temp_dir: str | None = None                  # where OnDisk data lives; the caller removes it once copied
+    temp_dir: str | None = None                  # where OnDisk data lives: removed once nothing holds the OnDisk
+                                                 # channels (or at exit); the caller may remove it sooner once copied
     samples: int | None = None                   # one part: its ticks, when known (Part.samples)
 
     @property
@@ -1625,9 +1643,9 @@ class _Spool:
     QUEUE_MAX = 256 * 1024 * 1024
 
     def __init__(self, cap, cfg, names, ids, req: Request):
-        import tempfile
         self.cap, self.cfg, self.names, self.ids, self.req = cap, cfg, names, ids, req
-        self.dir = tempfile.mkdtemp(prefix=".oep-acquire-stream-", dir=req.spool_dir)
+        self.temp = _TempDir(req.spool_dir)
+        self.dir = self.temp.path
         self.blocks = bool(getattr(cfg, "reduced", None) or getattr(cfg, "raw_roles", None))
         self.ds = [d for _, d in getattr(cfg, "reduced", {}).values()]
         self.rate_hz = Fraction(cfg.rate)
@@ -1670,10 +1688,9 @@ class _Spool:
 
     def discard(self) -> None:
         """Nothing is kept: the worker ended and the spool's directory removed."""
-        import shutil
         self.end_input()
         self._worker.join()
-        shutil.rmtree(self.dir, ignore_errors=True)
+        self.temp.remove()
 
     _given = False
 
@@ -1857,14 +1874,14 @@ class _Spool:
                 b = 2 if mode == "change_latch" else 1
                 os.truncate(f.name, (red[1] * b + 7) // 8)
                 if mode == "sample":
-                    chans.append(Bits(name, OnDisk(f.name), red[1], d, 0, {"pin": ch}))
+                    chans.append(Bits(name, OnDisk(f.name, self.temp), red[1], d, 0, {"pin": ch}))
                 else:
                     data = Path(f.name).read_bytes()
                     os.unlink(f.name)
                     chans.append(Reduced(name, mode, data, red[1], d, 0, red[0] or 0, {"pin": ch}))
             else:
                 os.truncate(f.name, (n + 7) // 8)
-                chans.append(Bits(name, OnDisk(f.name), n, 1, 0, {"pin": ch}))
+                chans.append(Bits(name, OnDisk(f.name, self.temp), n, 1, 0, {"pin": ch}))
         if n:
             self.parts.append(Part(chans, dict(cur["meta"]), int(cur["tick0"]), n))
         self._last_samples, self._last_end = n, self.at

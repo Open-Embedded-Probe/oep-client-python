@@ -1,6 +1,10 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) A stream's spool directory (`.oep-acquire-stream-*`, `Result.temp_dir`) is removed once nothing holds the result's
+  on-disk channels, or when the program ends; a caller that never removed it left every stream's files behind.
+- (JA) stream の spool のディレクトリ（`.oep-acquire-stream-*`、`Result.temp_dir`）を、結果のディスク上のチャネルを誰も持たなく
+  なったとき、またはプログラムの終わりに消す。消さない呼び手では、stream ごとのファイルが残り続けていた。
 - (EN) A stream's loss read as the probe's ("the probe dropped a segment (no room to send)") also says this host's USB
   reader when it dropped data frames in the same capture (past its backlog, so answers never wait behind data): a
   skipped position is either's. Seen on a CH32H417 at 200 MS/s x 8, where most of the losses were the host's.
