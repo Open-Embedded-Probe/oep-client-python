@@ -1,6 +1,12 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) A stream's loss read as the probe's ("the probe dropped a segment (no room to send)") also says this host's USB
+  reader when it dropped data frames in the same capture (past its backlog, so answers never wait behind data): a
+  skipped position is either's. Seen on a CH32H417 at 200 MS/s x 8, where most of the losses were the host's.
+- (JA) stream の欠落で probe のものと読んだもの（「the probe dropped a segment (no room to send)」）に、同じ取り込みでこの host の
+  USB の読み手がデータのフレームを落としていたら（答えをデータの後ろで待たせないための backlog の超過）、それも書き添える。
+  飛んだ位置はどちらのものでもありうる。CH32H417 の 200 MS/s x 8 本で、欠落の多くが host のものだった。
 - (EN) `acquire` picks the logic capture for the request when the probe has several (a CH32H417's GPIO one and its UHSIF):
   the first whose describe declares the mode, the rate, as many channels and each line among its candidates, or the first
   as before when none does. It took the first always, so the UHSIF's rates were refused as unsupported.

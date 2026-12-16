@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from oep_client import capture as oc
-from oep_client.acquire import Request, _check_caps, _logic, _Spool, _stream_parts, _waiting, oc_state
+from oep_client.acquire import Request, _check_caps, _host_split, _logic, _Spool, _stream_parts, _waiting, oc_state
 
 LOST = "the probe dropped a segment (no room to send)"
 
@@ -140,3 +140,17 @@ def test_the_logic_that_declares_the_rate_is_chosen():
     assert pick(100_000, [3]) == 1
     assert pick(100_000_000, [3]) is None                   # no line of the UHSIF's: the first's configure refuses
     assert pick(10_000_000, [80], mode="oneshot") is None    # the UHSIF streams only
+
+
+def test_a_loss_says_the_host_too_when_its_usb_reader_dropped_frames():
+    lost = [{"after_part": 0, "reason": "the probe dropped a segment (no room to send)"},
+            {"after_part": 1, "reason": "the probe stopped in error (x)", "stopped": True}]
+    _host_split({"probe": {"link": {"stream": {"split_dropped_frames": 0}}}}, lost)
+    assert lost[0]["reason"] == "the probe dropped a segment (no room to send)"
+    meta = {"probe": {"link": {"stream": {"split_dropped_frames": 3, "split_dropped_bytes": 49152}}}}
+    _host_split(meta, lost)
+    _host_split(meta, lost)                                  # said once
+    assert lost[0]["reason"].endswith("or this host's: its USB reader dropped 3 data frames (49152 bytes) it could "
+                                      "not pass on in time")
+    assert lost[1]["reason"] == "the probe stopped in error (x)"
+    _host_split({}, lost)                                    # no USB stream's counts: as it is

@@ -1413,6 +1413,7 @@ class _GroupStreamed:
                 at = max([i for i, p in enumerate(res.parts) if (p.meta.get("start_ns") or 0) <= r0] or [0])
             lost.append({"after_part": -1 if k is None else at, "reason": "analog: the probe dropped a segment (no "
                          "room to send)"})
+        _host_split(res.meta, lost)
         if self.ast.state == self.oc.STATE["error"]:
             lost.append({"after_part": len(res.parts) - 1, "stopped": True,
                          "reason": f"analog: the probe stopped in error ({self.ast.error_name})"})
@@ -1588,6 +1589,7 @@ class _Streamed:
             parts, lost = self.build()
         else:
             parts, lost = _stream_parts(self.cap, self.cfg, self.got, self.names, self.ids, self.req)
+        _host_split(self.meta, lost)
         st = self.st
         why = _drops_line(self.meta["probe"].get("drops"))
         if st.state == self.oc.STATE["error"]:
@@ -1890,6 +1892,21 @@ def _note_spill(probe: dict, oc, st) -> None:
     if spill is not None:
         import dataclasses
         probe["spill"] = dataclasses.asdict(spill) | {"harvest_gap_max_us": spill.harvest_gap_max_us}
+
+
+def _host_split(meta: dict, lost: list) -> None:
+    """Losses read as the probe's (a skipped position) while this host's USB reader dropped data frames too
+    (usb_stream._Split: past its backlog, so the answers never wait behind data): a skipped position is either's, so
+    those losses say both."""
+    s = ((meta.get("probe") or {}).get("link") or {}).get("stream") or {}
+    n = s.get("split_dropped_frames")
+    if not n:
+        return
+    note = (f" - or this host's: its USB reader dropped {n} data frames ({s.get('split_dropped_bytes', 0)} bytes) it "
+            f"could not pass on in time")
+    for x in lost:
+        if "no room to send" in x.get("reason", "") and note not in x["reason"]:
+            x["reason"] += note
 
 
 def _drops_line(drops: dict | None) -> str:
