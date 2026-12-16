@@ -287,8 +287,8 @@ def push_segment(frame: bytes) -> SegmentInfo | None:
 
 def _unpack_push(frame: bytes) -> tuple[int, int, int, bytes, int | None, SegmentInfo | None]:
     fn, seq, position = struct.unpack_from("<HHQ", frame, 1)
-    rd = m.Reader(frame[13:])
-    data = rd.counted("H")
+    rd = m.Reader(memoryview(frame)[13:])       # no copy of the frame's rest: the data copied once, below
+    data = bytes(rd.counted("H"))
     tail = rd.tail()
     g, info = tail.get(DATA_GENERATION), tail.get(SEGMENT_INFO)
     return (fn, seq, position, data, struct.unpack("<I", g)[0] if g is not None and len(g) == 4 else None,

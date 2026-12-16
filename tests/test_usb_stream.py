@@ -141,18 +141,19 @@ def test_the_process_stream_reads_what_its_process_sends_and_writes_through_it()
     """UsbProcessStream: the data the process sends is read as one stream; a write is the process's (its answer is
     write's); stats are the process's; close ends it."""
     import multiprocessing as mp
+    import os
     from oep_client import usb_stream
-    data_parent, data_child = mp.Pipe(duplex=False)
+    data_parent, data_child = os.pipe()
     cmd_parent, cmd_child = mp.Pipe()
     written = []
 
     def child():
-        data_child.send_bytes(b"abc")
-        data_child.send_bytes(b"def")
+        os.write(data_child, b"abc")
+        os.write(data_child, b"def")
         while True:
             kind, arg = cmd_child.recv()
             if kind == "close":
-                data_child.close()
+                os.close(data_child)
                 return
             if kind == "write":
                 written.append(arg)
@@ -210,9 +211,10 @@ def test_the_process_side_sends_what_came_in_and_answers_requests(monkeypatch):
         def close(self):
             self.closed = True
 
+    import os
     fake = Fake()
     monkeypatch.setattr(usb_stream.UsbAsyncStream, "open", classmethod(lambda cls, *a, **k: fake))
-    data_parent, data_child = mp.Pipe(duplex=False)
+    data_parent, data_child = os.pipe()
     cmd_parent, cmd_child = mp.Pipe()
     t = threading.Thread(target=usb_stream._child, args=(1, 2, None, None, None, None, data_child, cmd_child), daemon=True)
     t.start()
@@ -223,7 +225,7 @@ def test_the_process_side_sends_what_came_in_and_answers_requests(monkeypatch):
             fake._cond.notify_all()
     got = b""
     while len(got) < 5:
-        got += data_parent.recv_bytes()
+        got += os.read(data_parent, 100)
     assert got == b"abcde"
     cmd_parent.send(("write", b"xyz"))
     assert cmd_parent.recv() == ("ok", 3)
@@ -234,6 +236,8 @@ def test_the_process_side_sends_what_came_in_and_answers_requests(monkeypatch):
     cmd_parent.send(("close", None))
     t.join(2.0)
     assert not t.is_alive() and fake.closed
+    assert os.read(data_parent, 100) == b""             # its end of the pipe closed
+    os.close(data_parent)
 
 
 def test_a_submit_usbfs_refuses_leaves_the_depth_at_what_it_took(monkeypatch):
@@ -336,30 +340,29 @@ def test_the_process_stream_stops_taking_the_pipe_while_its_buffer_is_full(monke
     """UsbProcessStream holds BUFFER_MAX at most: past it the pipe waits (the process then holds the bytes, then its
     transfers), and read() taking some lets it go on."""
     import multiprocessing as mp
+    import os
     from oep_client import usb_stream
-    data_parent, data_child = mp.Pipe(duplex=False)
+    data_parent, data_child = os.pipe()
     cmd_parent, cmd_child = mp.Pipe()
 
     def child():
-        for _ in range(4):
-            data_child.send_bytes(b"x" * 10)
         while True:
             kind, _ = cmd_child.recv()
             if kind == "close":
-                data_child.close()
+                os.close(data_child)
                 return
-    monkeypatch.setattr(usb_stream.UsbProcessStream, "BUFFER_MAX", 15)   # before its reader starts
+    monkeypatch.setattr(usb_stream.UsbProcessStream, "BUFFER_MAX", 15)
+    monkeypatch.setattr(usb_stream.UsbProcessStream, "READ_MOST", 10)   # a read of the pipe takes 10 at most
     t = threading.Thread(target=child, daemon=True)
     t.start()
     s = usb_stream.UsbProcessStream(FakeProcess(t), data_parent, cmd_parent, 512)
-    time.sleep(0.3)
-    assert s.in_waiting == 20                           # two taken (10, then 20 > 15): the rest waits in the pipe
+    os.write(data_child, b"x" * 40)
     s.timeout = 1.0
+    assert s.read(1) == b"x"                            # 10, then 20 (past 15): the rest waits in the pipe
+    assert s.in_waiting == 19
     assert s.read(15) == b"x" * 15
-    deadline = time.monotonic() + 2
-    while s.in_waiting < 25 and time.monotonic() < deadline:
-        time.sleep(0.01)
-    assert s.in_waiting == 25                           # 5 left, under 15: two more taken
+    assert s.in_waiting == 14                           # 4 left, under 15: 10 more taken
+    assert s.read_available() == b"x" * 14 + b"x" * 10  # under 15 again: 10 more, then handed over whole
     s.close()
 
 
@@ -459,6 +462,36 @@ def test_the_split_passes_bytes_that_are_not_frames_on_in_order_until_the_input_
     assert sp.next_chunk(1 << 20, 0) == r and sp.next_chunk(1 << 20, 0) == whole   # not cut
 
 
+def test_the_split_gives_every_frame_whole_wherever_the_chunks_end():
+    """Frames of every role and length (0 too), cut into chunks at random places - a frame across two, three or more
+    chunks, a cut inside the length or right after it: the answers in order, then the data frames in order, each
+    byte for byte; and the pieces handed out for one writev stay within its count."""
+    import random
+    from oep_client import registry as reg
+    from oep_client import usb_stream
+    rng = random.Random(3)
+    roles = [reg.ROLES["data"], reg.ROLES["result"], reg.ROLES["event"]]
+    for _ in range(200):
+        frames = [_frame(rng.choice(roles), bytes(rng.randrange(256) for _ in range(rng.choice([0, 1, 2, 5, 300]))))
+                  for _ in range(rng.randrange(1, 12))]
+        stream = b"".join(frames)
+        sp = usb_stream._Split(limit=1 << 20)
+        at = 0
+        while at < len(stream):
+            k = rng.choice([1, 2, 3, 7, 64, 1000])
+            sp.feed(bytearray(stream[at:at + k]))       # a bytearray, as take_all_locked hands it over
+            at += k
+        first = [f for f in frames if not (len(f) > 2 and f[2] == reg.ROLES["data"])]
+        data = [f for f in frames if len(f) > 2 and f[2] == reg.ROLES["data"]]
+        if first:
+            assert sp.next_chunk(1 << 20, 0) == b"".join(first)
+        out = []
+        while parts := sp.next_parts(1 << 20, 0):
+            assert len(parts) <= sp.PARTS_MOST
+            out += [bytes(p) for p in parts]
+        assert out == data
+
+
 def test_the_quiet_spells_are_timed_as_the_transfers_come_back(monkeypatch):
     """UsbAsyncStream marks where data came after probe_frame_gap_ms without any, timed in the transfers' callbacks;
     take_locked moves the marks with the bytes it takes, take_all_locked hands them over."""
@@ -488,3 +521,87 @@ def test_the_quiet_spells_are_timed_as_the_transfers_come_back(monkeypatch):
     finally:
         monkeypatch.undo()
         s.close()
+
+
+def test_a_superspeed_probe_gets_larger_transfers_unless_the_caller_chose(monkeypatch):
+    """UsbAsyncStream.open: SUPER_URB_SIZE x SUPER_DEPTH on a SuperSpeed device (its runs fill transfers), URB_SIZE x
+    DEPTH on a high-speed one (a transfer a frame); the caller's sizes win on either."""
+    from oep_client import registry as reg
+    from oep_client import usb_stream
+    fake = FakeUsb1("usb1")
+    fake.SPEED_HIGH, fake.SPEED_SUPER, fake.SPEED_SUPER_PLUS = 3, 4, 5
+    monkeypatch.setitem(sys.modules, "usb1", fake)
+
+    class Endpoint:
+        def __init__(self, address):
+            self.address = address
+
+        def getAddress(self):
+            return self.address
+
+        def getAttributes(self):
+            return 2                                  # bulk
+
+        def getMaxPacketSize(self):
+            return 1024
+
+    class Setting:
+        def getClass(self):
+            return reg.USB["vendor_bulk_class"]
+
+        def getSubClass(self):
+            return reg.USB["vendor_bulk_subclass"]
+
+        def getProtocol(self):
+            return reg.USB["vendor_bulk_protocol"]
+
+        def getNumber(self):
+            return 0
+
+        def __iter__(self):
+            return iter([Endpoint(0x81), Endpoint(0x01)])
+
+    class OpenHandle(Handle):
+        def claimInterface(self, n):
+            pass
+
+        def getSerialNumber(self):
+            return "x"
+
+    class Device:
+        def __init__(self, ctx, speed):
+            self.ctx, self.speed = ctx, speed
+
+        def getVendorID(self):
+            return 1
+
+        def getProductID(self):
+            return 2
+
+        def open(self):
+            return OpenHandle(self.ctx)
+
+        def iterSettings(self):
+            return [Setting()]
+
+        def getDeviceSpeed(self):
+            return self.speed
+
+    def opened(speed, **sizes):
+        class Ctx(Context):
+            def open(self):
+                pass
+
+            def getDeviceIterator(self, skip_on_error):
+                return [Device(self, speed)]
+        fake.USBContext = Ctx
+        s = usb_stream.UsbAsyncStream.open(1, 2, **sizes)
+        try:
+            return s.stats()["urb_size"], s.stats()["depth"]
+        finally:
+            s.close()
+
+    A = usb_stream.UsbAsyncStream
+    assert opened(fake.SPEED_SUPER) == opened(fake.SPEED_SUPER_PLUS) == (A.SUPER_URB_SIZE, A.SUPER_DEPTH)
+    assert opened(fake.SPEED_HIGH) == (A.URB_SIZE, A.DEPTH)
+    assert opened(fake.SPEED_SUPER, urb_size=4096, depth=4) == (4096, 4)

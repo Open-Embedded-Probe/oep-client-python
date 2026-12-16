@@ -48,6 +48,17 @@ class LengthFrames:
         if remaining <= 0:
             return False
         self._stream.timeout = min(remaining, 0.05)
+        take = getattr(self._stream, "read_available", None)
+        if take is not None:                       # everything waiting at once, handed over (UsbProcessStream)
+            data = take()
+            if not data:
+                return False
+            if self._buffer:
+                self._buffer += data
+            else:
+                self._buffer = data
+            self._last_rx = time.monotonic()
+            return True
         data = self._stream.read(1)
         if not data:
             return False
@@ -72,7 +83,7 @@ class LengthFrames:
                 if length > self.max_frame:
                     raise FramingLost(f"frame length {length} exceeds {self.max_frame}")
                 if len(self._buffer) >= 2 + length:
-                    message = bytes(self._buffer[2:2 + length])
+                    message = bytes(memoryview(self._buffer)[2:2 + length])   # one copy (a slice is another)
                     del self._buffer[:2 + length]
                     return message
             if not self._fill(deadline):

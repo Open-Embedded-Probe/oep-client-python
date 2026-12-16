@@ -1,6 +1,17 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) The USB stream's process carries 200 MB/s to the host. Its frames go on as raw bytes in one writev a turn (no
+  message framing), read in the caller's thread as it reads (no reader thread handing the GIL back and forth, which
+  held a 200 MB/s stream to ~140 MB/s), through a pipe of 1 MiB on Linux; what came in is copied once into the
+  backlog and split without copies, and the frames' reader takes all that is waiting at once. A SuperSpeed probe gets
+  IN transfers of 256 KiB x 60 (the same 15 MiB): its runs fill them, and 32 KiB ones left the kernel with none queued
+  for a fifth of each second at 200 MB/s. A high-speed probe keeps 32 KiB x 480.
+- (JA) USB の stream のプロセスが 200 MB/s を host へ運べるようにした。フレームは生のバイトのまま 1 回の writev で送り（メッセージの
+  枠なし）、呼び手のスレッドが読むときに直接読む（GIL を行き来させる読み手のスレッドが、200 MB/s の stream を約 140 MB/s に抑えて
+  いた）。パイプは Linux では 1 MiB。届いたものは backlog へ 1 回だけコピーし、コピーなしで切り分け、フレームの読み手は待っている分を
+  まとめて受け取る。SuperSpeed の probe では IN の転送を 256 KiB x 60（同じ 15 MiB）にした。その並びは転送を満たすので、32 KiB では
+  200 MB/s のとき 1 秒の 5 分の 1 ほどカーネルに転送が 1 つも無かった。high-speed の probe は 32 KiB x 480 のまま。
 - (EN) `acquire` streams faster on the host. A spooled format 0 stream is written as its samples came and made into
   its channels' files once the stream is in (one file a part while it runs, not one a channel), the channels' bits
   taken out by an 8 x 8 bit transpose (16-bit samples about 10 times faster, 8-bit about 1.4), and the stream is
