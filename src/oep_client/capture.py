@@ -286,13 +286,42 @@ def push_segment(frame: bytes) -> SegmentInfo | None:
 
 
 def _unpack_push(frame: bytes) -> tuple[int, int, int, bytes, int | None, SegmentInfo | None]:
+    fn, seq, position, data, g, info = _push_parts(frame)
+    return fn, seq, position, bytes(data), g, info
+
+
+def _push_parts(frame: bytes) -> tuple[int, int, int, memoryview, int | None, SegmentInfo | None]:
+    """_unpack_push with the data a view into the frame (no copy). The tail read as core §2.2 / §2.3 say (Reader.tail:
+    a TLV cut short ShortPayload, one numbered 0 ProtocolError, the first of a tag used), only the two it needs kept -
+    a stream reads tens of thousands a second."""
     fn, seq, position = struct.unpack_from("<HHQ", frame, 1)
-    rd = m.Reader(memoryview(frame)[13:])       # no copy of the frame's rest: the data copied once, below
-    data = bytes(rd.counted("H"))
-    tail = rd.tail()
-    g, info = tail.get(DATA_GENERATION), tail.get(SEGMENT_INFO)
-    return (fn, seq, position, data, struct.unpack("<I", g)[0] if g is not None and len(g) == 4 else None,
-            SegmentInfo(*struct.unpack("<QIQI", info)) if info is not None and len(info) == 24 else None)
+    if len(frame) < 15:
+        raise m.ShortPayload(f"payload of {len(frame) - 13} bytes: needs 2 for its fixed part")
+    n = frame[13] | (frame[14] << 8)
+    end = 15 + n
+    if end > len(frame):
+        raise m.ShortPayload(f"payload of {len(frame) - 13} bytes: needs {n + 2} for its fixed part")
+    view = memoryview(frame)
+    g = info = None
+    g_seen = info_seen = False
+    pos, size = end, len(frame)
+    while pos < size:
+        if pos + m.TLV_HEADER > size:
+            raise m.ShortPayload("TLV: truncated header")
+        tag, k = struct.unpack_from("<BH", frame, pos)
+        pos += m.TLV_HEADER
+        if pos + k > size:
+            raise m.ShortPayload(f"TLV 0x{tag:02x}: truncated value")
+        if tag & 0x7F == m.TAG_FIXED:
+            raise m.ProtocolError("a TLV numbered 0 (core §2.2)")
+        if tag == DATA_GENERATION and not g_seen:
+            g_seen = True
+            g = struct.unpack_from("<I", frame, pos)[0] if k == 4 else None
+        elif tag == SEGMENT_INFO and not info_seen:
+            info_seen = True
+            info = SegmentInfo(*struct.unpack_from("<QIQI", frame, pos)) if k == 24 else None
+        pos += k
+    return fn, seq, position, view[15:end], g, info
 
 
 def take_pushes(link, fn: int) -> list[tuple[int, int, bytes, int | None, SegmentInfo | None]]:
@@ -304,6 +333,16 @@ def take_pushes(link, fn: int) -> list[tuple[int, int, bytes, int | None, Segmen
     link.pushes.clear()
     link.pushes.extend(rest)
     return [_unpack_push(f)[1:] for f in mine]
+
+
+def _take_push_views(link, fn: int) -> list[tuple[int, int, memoryview, int | None, SegmentInfo | None]]:
+    """take_pushes with each frame's data a view into it (a stream copies it once, into its Received)."""
+    mine, rest = [], []
+    for f in link.pushes:
+        (mine if f[1] | (f[2] << 8) == fn else rest).append(f)
+    link.pushes.clear()
+    link.pushes.extend(rest)
+    return [_push_parts(f)[1:] for f in mine]
 
 
 @dataclass
@@ -718,7 +757,7 @@ class LogicCapture(Interface):
         for e in link.events:
             if struct.unpack_from("<H", e, 1)[0] == self.fn:
                 event_seqs.add(struct.unpack_from("<H", e, 3)[0])
-        for seq, position, data, generation, info in take_pushes(link, self.fn):
+        for seq, position, data, generation, info in _take_push_views(link, self.fn):
             while expect_seq is not None and expect_seq != seq:
                 if expect_seq in event_seqs:
                     event_seqs.discard(expect_seq)

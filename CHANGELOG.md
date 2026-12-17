@@ -1,6 +1,12 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) A stream's frames are taken faster on the host (about 1.45 times in this host's own time, a CH32H417's 16 KB
+  frames): a pump until one frame takes every frame already whole in what was read, so the stream's reader handles
+  them together and not one a call, and each frame's data goes into the stream as a view of the frame, copied once.
+- (JA) stream のフレームを host で速く受け取るようにした（CH32H417 の 16 KB のフレームで、host の CPU 時間あたり約 1.45 倍）。
+  until_one の pump は、読んだ中で丸ごと揃っているフレームを全部取るので、stream の読み手は 1 回に 1 フレームでなくまとめて扱う。
+  各フレームのデータはフレームのビューのまま stream へ渡し、コピーは 1 回。
 - (EN) Discovery's minimal engine on Linux takes multicast answers only on the interfaces it joined the group on. A
   socket on 5353 took the group on every interface any socket on the host had joined, so a browse kept to some
   interfaces heard answers from the others too.

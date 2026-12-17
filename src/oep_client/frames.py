@@ -69,6 +69,11 @@ class LengthFrames:
         self._last_rx = time.monotonic()
         return True
 
+    def ready(self) -> bool:
+        """A whole frame (or a keepalive) is waiting in the buffer: recv gives it without reading the stream."""
+        b = self._buffer
+        return len(b) >= 2 and len(b) >= 2 + (b[0] | (b[1] << 8))
+
     def recv(self, timeout: float) -> bytes | None:
         """The next message, or None when nothing arrived by the timeout. Raises FramingLost for a length above
         max_frame or a frame whose bytes stopped for STALL_S (length 0 is the reserved keepalive: skipped). With no

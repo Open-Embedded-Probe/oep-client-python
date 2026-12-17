@@ -517,7 +517,8 @@ class SerialLink:
 
     def pump(self, timeout: float = 0.0, until_one: bool = False) -> int:
         """Read the frames that arrive within `timeout` in total (pushes are kept, stray results counted stale); a
-        probe that keeps pushing cannot hold this past the deadline. `until_one`: return as soon as a frame was read.
+        probe that keeps pushing cannot hold this past the deadline. `until_one`: return as soon as a frame was read
+        and no other is whole in what was read already (a stream's caller takes them together, not one a call).
         -> frames read."""
         saved = self.timeout
         deadline = time.monotonic() + timeout
@@ -548,7 +549,8 @@ class SerialLink:
                 n += 1
                 if not self._route(frame):
                     self.stale += 1
-                if until_one or time.monotonic() >= deadline:
+                if (until_one and not (self.framing == "length" and self.frames.ready())) or \
+                        time.monotonic() >= deadline:
                     return n
         finally:
             self.timeout = saved

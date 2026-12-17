@@ -192,3 +192,53 @@ def test_group_stream_splits_the_pushes_by_track():
     got = group.stream(link, [logic_cap, analog_cap], nbytes=6, seconds=0.05, into=got, keepalive_s=0)
     assert bytes(got[2].data) == b"ABCDEF" and got[2].gaps == [(4, 8188)] and got[2].seq_lost == 1
     assert bytes(got[1].data) == b"abcd" and list(link.pushes) == []
+
+
+def test_a_push_tail_is_read_by_the_tail_rules():
+    """core §2.2 / §2.3 as Reader.tail reads them: the first of a tag used, another length not used, a TLV cut short
+    or numbered 0 the frame broken - the stream's reader takes each frame's data as a view, not a copy."""
+    import pytest
+    gen = m.tlv(c.DATA_GENERATION, struct.pack("<I", 5))
+    seg = m.tlv(c.SEGMENT_INFO, struct.pack("<QIQI", 8, 4, 900, 3))
+    head = bytes([m.ROLE_DATA]) + struct.pack("<HHQH", 2, 1, 8, 2) + b"ab"
+    fn, seq, pos, data, g, info = c._push_parts(head + gen + m.tlv(c.DATA_GENERATION, struct.pack("<I", 6)) + seg)
+    assert (fn, seq, pos, bytes(data), g, info) == (2, 1, 8, b"ab", 5, c.SegmentInfo(8, 4, 900, 3))
+    assert isinstance(data, memoryview)
+    assert c._push_parts(head + m.tlv(c.DATA_GENERATION, b"\x05\x00") + gen)[4] is None     # the first: not 4 bytes
+    assert c._push_parts(head + m.tlv(c.DATA_GENERATION, struct.pack("<I", 0)))[4] == 0
+    assert c._push_parts(head)[4:] == (None, None)
+    for broken in (head + gen[:2], head + gen[:-1], head + b"\x00\x00\x00",
+                   bytes([m.ROLE_DATA]) + struct.pack("<HHQH", 2, 1, 8, 3) + b"ab"):
+        with pytest.raises(m.ProtocolError):
+            c._push_parts(broken)
+    assert c.unpack_push(head + gen) == (2, 1, 8, b"ab", 5)
+
+
+def test_a_pump_until_one_takes_the_frames_already_read_together():
+    """A stream's caller pumps until_one: every frame whole in what was read comes in that call (not one a call), and
+    it does not wait for more."""
+    import time
+    from oep_client import link as lk
+
+    class Stream:
+        timeout = 0
+        in_waiting = 0
+        def __init__(self, chunks):
+            self.chunks = chunks
+        def read_available(self):
+            return bytearray(self.chunks.pop(0)) if self.chunks else bytearray()
+        def read(self, n):
+            return b""
+        def write(self, b):
+            pass
+        def reset_input_buffer(self):
+            pass
+
+    def framed(f):
+        return struct.pack("<H", len(f)) + f
+    frames = [framed(bytes([m.ROLE_DATA]) + struct.pack("<HHQH", 2, i, i, 1) + b"x") for i in range(5)]
+    s = Stream([b"".join(frames[:3]) + frames[3][:4], frames[3][4:] + frames[4]])   # three whole, the fourth cut
+    link = lk.SerialLink.on_stream(s, "length", 3.0)
+    t = time.monotonic()
+    assert link.pump(1.0, until_one=True) == 3 and time.monotonic() - t < 0.5
+    assert link.pump(1.0, until_one=True) == 2 and len(link.pushes) == 5
