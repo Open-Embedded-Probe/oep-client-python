@@ -152,7 +152,9 @@ for ch in res.channels:
 - A long stream is written to disk as it comes with `spool_dir=`.
 - The USB vendor way holds up to 64 MiB (1.6 s at 40 MB/s) of what the host is late to take. When more margin is needed,
   such as on a host whose disk stops writing for seconds, raise it with the environment variable `OEP_USB_BACKLOG_MB`
-  (MiB; for example `OEP_USB_BACKLOG_MB=512`). What it holds is in memory; past it, data is a loss.
+  (MiB; for example `OEP_USB_BACKLOG_MB=512`). What it holds is in memory; past it, data is a loss. A stream faster than
+  the host keeps taking (a CH32H417's UHSIF with 16 lines at 200 MS/s, about 400 MB/s) also keeps more of its data with
+  a larger one.
 
 The limits of capture rates and channel counts differ by probe; `oep dump` shows describe's values.
 
