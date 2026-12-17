@@ -1,6 +1,8 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+
+## 0.0.68
 - (EN) The USB stream's process reports `split_waiting_max` beside `split_dropped_frames`: the most data bytes that
   waited for this host to take them (what it fell behind by). That wait, not `buffered_max` (the transfers' bytes not
   yet split, taken at once), is the one past `backlog_max` where data frames are dropped on this host.
