@@ -407,6 +407,7 @@ class _Split:
         self.data = collections.deque()        # data frames (with their length prefix)
         self.data_bytes = 0
         self.dropped_frames = self.dropped_bytes = 0
+        self.data_max = 0                      # the most data bytes waiting for the host (what it fell behind by)
         self._pending = bytearray()
         self._aligned = True
 
@@ -445,6 +446,7 @@ class _Split:
                     continue
                 self.data.append(frame)
                 self.data_bytes += len(frame)
+            self.data_max = max(self.data_max, self.data_bytes)
             self.cond.notify_all()
 
     def _complete(self, mv) -> int:
@@ -519,7 +521,8 @@ class _Split:
 
     def stats(self) -> dict:
         with self.cond:
-            return {"split_dropped_frames": self.dropped_frames, "split_dropped_bytes": self.dropped_bytes}
+            return {"split_dropped_frames": self.dropped_frames, "split_dropped_bytes": self.dropped_bytes,
+                    "split_waiting_max": self.data_max}
 
 
 def _child(vid: int, pid: int, serial: str | None, urb_size: int | None, depth: int | None, backlog_max: int | None,

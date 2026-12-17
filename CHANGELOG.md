@@ -1,6 +1,12 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) The USB stream's process reports `split_waiting_max` beside `split_dropped_frames`: the most data bytes that
+  waited for this host to take them (what it fell behind by). That wait, not `buffered_max` (the transfers' bytes not
+  yet split, taken at once), is the one past `backlog_max` where data frames are dropped on this host.
+- (JA) USB の stream のプロセスは、`split_dropped_frames` の横に `split_waiting_max` を出す。host が受け取るのを待ったデータの
+  バイト数の最大（host の遅れ）。host でデータフレームを捨てるのはこの待ちが `backlog_max` を超えたときで、`buffered_max`（まだ
+  分けていない転送のバイト数。すぐまとめて取られる）ではない。
 - (EN) A stream's frames are taken faster on the host (about 1.45 times in this host's own time, a CH32H417's 16 KB
   frames): a pump until one frame takes every frame already whole in what was read, so the stream's reader handles
   them together and not one a call, and each frame's data goes into the stream as a view of the frame, copied once.

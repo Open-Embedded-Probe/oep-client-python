@@ -232,7 +232,9 @@ def test_the_process_side_sends_what_came_in_and_answers_requests(monkeypatch):
     cmd_parent.send(("write", b"bad"))
     assert cmd_parent.recv()[0] == "err"
     cmd_parent.send(("stats", None))
-    assert cmd_parent.recv() == ("ok", {"callbacks": 1, "split_dropped_frames": 0, "split_dropped_bytes": 0})
+    kind, st = cmd_parent.recv()
+    assert kind == "ok" and st["callbacks"] == 1 and st["split_dropped_frames"] == st["split_dropped_bytes"] == 0
+    assert "split_waiting_max" in st
     cmd_parent.send(("close", None))
     t.join(2.0)
     assert not t.is_alive() and fake.closed
@@ -434,7 +436,8 @@ def test_the_split_puts_answers_ahead_of_data_and_drops_data_past_its_limit():
     assert sp.next_chunk(len(d1), 0) == d1          # data by whole frames, up to `most` (one at least)
     assert sp.next_chunk(1 << 20, 0) == d2
     assert sp.next_chunk(1 << 20, 0) == b""
-    assert sp.stats() == {"split_dropped_frames": 1, "split_dropped_bytes": len(d3)}
+    assert sp.stats() == {"split_dropped_frames": 1, "split_dropped_bytes": len(d3),
+                          "split_waiting_max": len(d1) + len(d2)}     # what the host fell behind by at most
 
 
 def test_the_split_passes_bytes_that_are_not_frames_on_in_order_until_the_input_is_quiet():
