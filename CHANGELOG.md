@@ -1,6 +1,16 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) Discovery's minimal engine on Linux takes multicast answers only on the interfaces it joined the group on. A
+  socket on 5353 took the group on every interface any socket on the host had joined, so a browse kept to some
+  interfaces heard answers from the others too.
+- (JA) Linux での discovery の minimal エンジンは、グループに参加したインターフェースのマルチキャストの答えだけを受ける。5353 の
+  ソケットは、host のどこかのソケットが参加したインターフェースならどれのグループも受けていたので、一部のインターフェースに限った
+  browse がほかのインターフェースの答えも拾っていた。
+- (EN) The `pytest` extra needs pytest-embedded-arduino-cli 1.13.0 or later, which no longer puts the pytest config on
+  test reports (`pytest -n` stopped with an INTERNALERROR).
+- (JA) `pytest` の extra は pytest-embedded-arduino-cli 1.13.0 以上にした。テストの報告に pytest の config を載せなくなった版で、
+  前は `pytest -n` が INTERNALERROR で止まっていた。
 - (EN) The USB stream's process carries 200 MB/s to the host. Its frames go on as raw bytes in one writev a turn (no
   message framing), read in the caller's thread as it reads (no reader thread handing the GIL back and forth, which
   held a 200 MB/s stream to ~140 MB/s), through a pipe of 1 MiB on Linux; what came in is copied once into the

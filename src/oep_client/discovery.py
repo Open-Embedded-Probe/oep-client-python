@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 
 SERVICE = "_oep._tcp.local."
 MDNS_GROUP, MDNS_PORT = "224.0.0.251", 5353
+_IP_MULTICAST_ALL = 49                         # Linux: a socket takes only the groups it joined (default: any joined on the host)
 T_A, T_PTR, T_TXT, T_SRV = 1, 12, 16, 33
 QU = 0x8000                    # a question's class: unicast response wanted (RFC 6762 §5.4)
 
@@ -270,6 +271,11 @@ def _sockets(interfaces: list[str]) -> list[socket.socket]:
         if hasattr(socket, "SO_REUSEPORT"):
             try:
                 g.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+            except OSError:
+                pass
+        if sys.platform.startswith("linux"):                   # only the groups joined here, on these interfaces
+            try:
+                g.setsockopt(socket.IPPROTO_IP, getattr(socket, "IP_MULTICAST_ALL", _IP_MULTICAST_ALL), 0)
             except OSError:
                 pass
         g.bind(("", MDNS_PORT))

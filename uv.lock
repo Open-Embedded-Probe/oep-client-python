@@ -451,7 +451,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'acquire'", specifier = ">=2.0" },
     { name = "pexpect", marker = "extra == 'pytest'", specifier = ">=4.8" },
     { name = "pyserial", specifier = ">=3.5" },
-    { name = "pytest-embedded-arduino-cli", marker = "extra == 'pytest'", specifier = ">=1.12.0" },
+    { name = "pytest-embedded-arduino-cli", marker = "extra == 'pytest'", specifier = ">=1.13.0" },
     { name = "pyusb", specifier = ">=1.3" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" },
     { name = "zeroconf", marker = "extra == 'mdns'", specifier = ">=0.131" },
@@ -566,7 +566,7 @@ wheels = [
 
 [[package]]
 name = "pytest-embedded-arduino-cli"
-version = "1.12.0"
+version = "1.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "portalocker" },
@@ -575,9 +575,9 @@ dependencies = [
     { name = "pytest-embedded-serial" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ce/4f/b8646ef1edb324934e693e15efbfa6df952754860161cd7b04a52bd04d1e/pytest_embedded_arduino_cli-1.12.0.tar.gz", hash = "sha256:1aa9b8652229ea7cf4782632ae1d6cc75db5aff6b90bcb6d68946c38b2289a2b", size = 377739, upload-time = "2026-11-13T03:04:13.249Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/27/31748876acbebd809583a818d17398679888af7459db23de3fb397fcf1b5/pytest_embedded_arduino_cli-1.13.0.tar.gz", hash = "sha256:0e68a5a2205589100338eabaff53b7517740132af9fde219fe05d963b6f5c99e", size = 380152, upload-time = "2026-12-17T01:21:03.36Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/be/a966fb679fd9dd8eb92afc0c4f03cc0068cea250413ff10990c249cf5295/pytest_embedded_arduino_cli-1.12.0-py3-none-any.whl", hash = "sha256:1fdbe5c946f60b9252c28c82e3814e9b983425d72cc26915f3d76c0e76278da2", size = 59417, upload-time = "2026-11-13T03:04:11.828Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/89/712d5751673c73f14f8527ec5653a60cfbba20fe4732698a5d5a8b61c81f/pytest_embedded_arduino_cli-1.13.0-py3-none-any.whl", hash = "sha256:798120b857feb2d50552035812142eb738b7ba4b9b685b7abbcc1e65e84abe1c", size = 59414, upload-time = "2026-12-17T01:21:02.045Z" },
 ]
 
 [[package]]

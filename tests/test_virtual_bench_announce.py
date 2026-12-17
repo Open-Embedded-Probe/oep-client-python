@@ -395,3 +395,16 @@ def test_check_says_why(bench, impostors):
     ok, dropped = discovery.verify([discovery.Found("c", unit, "h", closed, ["127.0.0.1"]),
                                     discovery.Found("b", unit, "h", port, ["127.0.0.1"])])
     assert [f.instance for f in ok] == ["b"] and [f.instance for f, _ in dropped] == ["c"]
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="IP_MULTICAST_ALL is Linux's")
+def test_the_minimal_browse_takes_only_the_groups_its_socket_joined():
+    """Linux hands a socket on 5353 the groups any socket on the host joined, on any interface: a responder's
+    multicast answer on the loopback reached a browse kept to another interface (a test beside it, under xdist)."""
+    socks = discovery._sockets(["127.0.0.1"])
+    try:
+        for s in socks[1:]:
+            assert s.getsockopt(socket.IPPROTO_IP, getattr(socket, "IP_MULTICAST_ALL", discovery._IP_MULTICAST_ALL)) == 0
+    finally:
+        for s in socks:
+            s.close()

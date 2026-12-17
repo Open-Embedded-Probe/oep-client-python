@@ -34,10 +34,19 @@ def upload(port: int, payload: bytes, piece: int = 1460, command: int = ob.FLASH
     conn, _ = srv.accept()
     with conn:
         conn.settimeout(10)
-        for at in range(0, len(payload), piece):
+        last = (len(payload) - 1) // piece * piece
+        for at in range(0, last, piece):
             conn.sendall(payload[at:at + piece])
             assert conn.recv(32)
+        conn.sendall(payload[last:])
+        ack = str(len(payload) - last).encode()      # the last piece's length; the answer may come in the same read
         tail = b""
+        while len(tail) < len(ack):
+            got = conn.recv(64)
+            assert got
+            tail += got
+        assert tail.startswith(ack)
+        tail = tail[len(ack):]
         while b"O" not in tail and b"E" not in tail:
             got = conn.recv(64)
             if not got:
