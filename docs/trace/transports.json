@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "285902e18c6efde66f9c7d9eccdd8aedb628770614e0b9c5e899e012e7577e89",
  "units": {
   "transports:1:1": {
    "text": "| 経路 | フレーム |",
@@ -21,7 +21,7 @@
    "verify": [
     "tests/test_trace_transports.py::test_length_frames_skip_length_0_and_need_no_boundaries_from_the_reads",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[bulk-0-9]",
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults"
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection"
    ],
    "mutants": [],
    "note": "vendor bulk / TCP length(u16) message, no CRC; length 0 skipped by client and by bench (CORE-USB-ZERO, CORE-TCP-ZERO)"
@@ -32,16 +32,17 @@
     "tests/test_trace_transports.py::test_hid_reports_carry_counted_bytes_skip_count_0_and_ignore_any_padding",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-0-9]",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]",
-    "tests/test_hid_stream.py::test_writes_are_cut_into_whole_reports_with_their_count"
+    "tests/test_hid_stream.py::test_writes_are_cut_into_whole_reports_with_their_count_and_first",
+    "tests/test_hid_stream.py::test_the_shared_vectors_pack"
    ],
    "mutants": [],
-   "note": "HID report = count(u16), the stream's bytes, padding to the descriptor's size; client and bench model"
+   "note": "HID report = count(u16), first(u16), the stream's bytes, padding to the descriptor's size; client and bench model"
   },
   "transports:1:5": {
    "text": "- **長さ 0 のフレーム**（vendor bulk、TCP）: 要求でも応",
    "verify": [
     "tests/test_trace_transports.py::test_length_frames_skip_length_0_and_need_no_boundaries_from_the_reads",
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults"
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection"
    ],
    "mutants": [],
    "note": ""
@@ -49,25 +50,40 @@
   "transports:1:6": {
    "text": "- **HID の report**: 向きごとに、report は 1 つのバ",
    "verify": [
-    "tests/test_hid_stream.py::test_reads_join_the_counted_bytes_and_drop_the_padding",
+    "tests/test_hid_stream.py::test_reads_give_whole_frames_and_drop_the_padding",
     "tests/test_trace_transports.py::test_hid_reports_carry_counted_bytes_skip_count_0_and_ignore_any_padding",
-    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]"
+    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[the second report missing: its first does not match where the reader's frame ends (6 against 8), the two frames it cut are lost, the reading goes on from 8]",
+    "tests/test_trace_transports.py::test_hid_probe_reads_on_through_a_pause_and_from_first_after_a_lost_report"
    ],
    "mutants": [],
-   "note": "per direction the reports carry one byte stream (client joins reads, splits writes; bench model reassembles)"
+   "note": "per direction the reports carry one byte stream; a report the OS dropped loses only the frames it cut"
   },
   "transports:1:7": {
-   "text": "1. report の OEP のバイトは、count の後ろの count バ",
+   "text": "1. report の OEP のバイトは、count と first の後ろの",
    "verify": [
-    "tests/test_hid_stream.py::test_reads_join_the_counted_bytes_and_drop_the_padding",
+    "tests/test_hid_stream.py::test_reads_give_whole_frames_and_drop_the_padding",
     "tests/test_conformance_usb.py::test_hid_response_crosses_count_and_length_boundaries[6]",
-    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]"
+    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[every report: every message, the length 0 frame read past]"
    ],
    "mutants": [],
    "note": "the counted bytes joined in report order are the vendor-bulk length stream, frames across report boundaries"
   },
   "transports:1:8": {
-   "text": "2. count が 0 の report は空で、読み飛ばす。",
+   "text": "2. **first** は、その count バイトの中で最初に始まるフレーム",
+   "verify": [
+    "tests/test_hid_stream.py::test_the_shared_vectors_pack",
+    "tests/test_hid_stream.py::test_writes_are_cut_into_whole_reports_with_their_count_and_first",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[every report: every message, the length 0 frame read past]",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[opened at the last report: no first, nothing read]",
+    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]"
+   ],
+   "mutants": [],
+   "note": "first: where the first frame beginning in the report has its length, none when no frame begins in it; a length 0 frame counts"
+  },
+  "transports:1:9": {
+   "text": "3. count が 0 の report は空で、読み飛ばす。",
    "verify": [
     "tests/test_trace_transports.py::test_hid_reports_carry_counted_bytes_skip_count_0_and_ignore_any_padding",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-0-9]",
@@ -76,11 +92,11 @@
    "mutants": [],
    "note": "count 0 reports are empty and skipped (client; bench CORE-HID-EMPTY-REPORT)"
   },
-  "transports:1:9": {
-   "text": "3. 送る側は埋めを 0 にする。受ける側は、埋めをその値によらず無視する。",
+  "transports:1:10": {
+   "text": "4. 送る側は埋めを 0 にする。受ける側は、埋めをその値によらず無視する。",
    "verify": [
     "tests/test_trace_transports.py::test_hid_reports_carry_counted_bytes_skip_count_0_and_ignore_any_padding",
-    "tests/test_hid_stream.py::test_writes_are_cut_into_whole_reports_with_their_count",
+    "tests/test_hid_stream.py::test_writes_are_cut_into_whole_reports_with_their_count_and_first",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]",
     "tests/test_conformance_usb.py::test_hid_count_uses_both_bytes_and_sender_zero_padding"
    ],
@@ -89,8 +105,8 @@
    ],
    "note": "sender pads with 0; receiver ignores nonzero padding (client and bench CORE-HID-PADDING)"
   },
-  "transports:1:10": {
-   "text": "4. OEP の HID の interface は、report ID を宣言",
+  "transports:1:11": {
+   "text": "5. OEP の HID の interface は、report ID を宣言",
    "verify": [
     "tests/test_trace_transports.py::test_hid_reports_keep_the_declared_report_id_and_drop_another",
     "tests/test_hid_stream.py::test_hidapi_reports_carry_the_report_id_both_ways",
@@ -100,31 +116,31 @@
    "mutants": [],
    "note": "a declared report ID starts every report both ways, count after it; another ID is dropped (client; bench CORE-HID-REPORT-ID)"
   },
-  "transports:1:11": {
-   "text": "5. §2 の途切れの規則はこの列に掛かる: フレームが途中で、report が",
-   "verify": [
-    "tests/test_trace_transports.py::test_usb_probe_drops_a_frame_that_stops_for_probe_frame_gap_ms[hid]",
-    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]",
-    "tests/test_trace_transports.py::test_after_a_gap_the_probe_reads_the_next_byte_as_a_length[hid]"
-   ],
-   "mutants": [
-    "tests/test_conformance_usb.py::test_checker_detects_usb_probe_faults[keep_partial]"
-   ],
-   "note": "a HID frame stopping 200 ms is dropped by the probe and the next byte read as a length"
-  },
   "transports:1:12": {
-   "text": "6. count が report に入る量（report の長さ − 2、re",
+   "text": "6. **読み直し**: 受ける側は、自分の読みでその report の中に最初",
    "verify": [
-    "tests/test_trace_transports.py::test_hid_count_over_the_report_breaks_the_stream_until_a_gap_at_the_probe",
-    "tests/test_hid_stream.py::test_a_count_larger_than_the_report_is_dropped_and_input_until_a_200_ms_pause",
-    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]"
+    "tests/test_trace_transports.py::test_hid_probe_reads_on_through_a_pause_and_from_first_after_a_lost_report",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[the second report missing: its first does not match where the reader's frame ends (6 against 8), the two frames it cut are lost, the reading goes on from 8]",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[opened at the second report: read from its first (6)]",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[opened at the last report: no first, nothing read]"
+   ],
+   "mutants": [],
+   "note": "re-reading: a first that disagrees with the reader drops the frame begun and reading goes on from first; a pause drops nothing"
+  },
+  "transports:1:13": {
+   "text": "7. count が report に入る量（report の長さ − 4、re",
+   "verify": [
+    "tests/test_trace_transports.py::test_hid_count_over_the_report_breaks_the_stream_until_the_next_first_at_the_probe",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[a count over what the report holds: dropped, broken till the next first]",
+    "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[a first not below count: dropped, broken till the next first]"
    ],
    "mutants": [
     "tests/test_conformance_usb.py::test_checker_detects_usb_probe_faults[clip_count]"
    ],
-   "note": "count over report capacity: report dropped, input dropped until 200 ms quiet (bench model and client, fixed)"
+   "note": "a count over the report, a first not below count: report dropped, broken until the next first"
   },
-  "transports:1:13": {
+  "transports:1:14": {
    "text": "- **COBS のフレーム**: message の後ろに CRC-16/CC",
    "verify": [
     "tests/test_trace_transports.py::test_a_serial_frame_is_message_crc16_le_cobs_between_zeros_and_empty_frames_are_skipped",
@@ -138,7 +154,7 @@
    ],
    "note": "CRC-16/CCITT-FALSE LE, standard COBS, 0x00 both sides, no empty block after 254, both decoded, empty frames skipped"
   },
-  "transports:1:14": {
+  "transports:1:15": {
    "text": "- **host の受け方（COBS）**: 口を開いた直後から最初の 0x00",
    "verify": [
     "tests/test_trace_transports.py::test_on_tcp_an_answer_to_a_corr_not_waited_for_is_read_past",
@@ -149,7 +165,7 @@
    "mutants": [],
    "note": "host COBS: the span from open to the first 0x00 is a candidate; bad candidates and other-corr results discarded"
   },
-  "transports:1:15": {
+  "transports:1:16": {
    "text": "- **USB の束ね方**（vendor bulk）: host は、書き込み",
    "verify": [
     "tests/test_trace_transports.py::test_the_host_ends_a_whole_packet_bulk_write_with_a_zero_length_packet",
@@ -157,9 +173,9 @@
     "tests/test_conformance_usb.py::test_bulk_length_zero_and_zlp_are_distinct_and_ignored"
    ],
    "mutants": [],
-   "note": "host ZLP after a write that is a multiple of wMaxPacketSize (both backends, fixed for 64-byte FS); probe ZLP / short last packet"
+   "note": "host ZLP after a write that is a multiple of wMaxPacketSize (both backends); probe ZLP / short last packet"
   },
-  "transports:1:16": {
+  "transports:1:17": {
    "text": "- **max_frame より大きい長さ**: probe はそのフレームと、",
    "verify": [
     "tests/test_trace_transports.py::test_the_probe_drops_a_frame_over_max_frame_and_what_follows_until_a_gap[esp32_v003]",
@@ -167,15 +183,15 @@
     "tests/test_virtual_core.py::test_current_virtual_serial_passes_faults_and_reconnect",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[bulk-0-9]",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[hid-6-9]",
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults",
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection",
     "tests/test_virtual_bench_rules_core.py::test_virtual_bench_serve_tcp_is_a_tcp_transport_and_closes_on_an_over_long_length"
    ],
    "mutants": [
     "tests/test_conformance_usb.py::test_checker_detects_usb_probe_faults[accept_oversize]"
    ],
-   "note": "over max_frame: dropped with input until a gap, no answer (serial/bulk/HID); TCP closes"
+   "note": "over max_frame: dropped with input until a gap, no answer (serial/bulk), until the next report with a first (HID); TCP closes"
   },
-  "transports:1:17": {
+  "transports:1:18": {
    "text": "- どのフレームを使うかは経路の種類だけで決まる（VID:PID で選ばない）。",
    "verify": [
     "tests/test_trace_transports.py::test_the_framing_follows_the_kind_of_transport_not_the_vid_pid"
@@ -183,7 +199,7 @@
    "mutants": [],
    "note": "framing chosen by transport kind (serial COBS; usb/tcp length), whatever the VID:PID"
   },
-  "transports:1:18": {
+  "transports:1:19": {
    "text": "- **TCP は、信頼できるローカルの接続か、認証したトンネルの内側でだけ使う",
    "verify": [
     "tests/test_trace_transports.py::test_the_virtual_bench_listens_on_the_local_host_unless_told",
@@ -192,27 +208,27 @@
    "mutants": [],
    "note": "the bench's TCP listens on 127.0.0.1 by default; several hosts share one probe's one lock/session"
   },
-  "transports:1:19": {
+  "transports:1:20": {
    "text": "- **OEP の要求に自分で答える端点は probe である**。何が運び、後",
    "verify": [
     "tests/test_virtual_bench_serve_tcp_connections.py::test_two_clients_at_once_share_one_lock",
     "tests/test_conformance_tcp_peers.py::test_virtual_core_passes_all_tcp_peer_contracts",
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults"
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection"
    ],
    "mutants": [],
    "note": "virtual_bench_serve answers OEP itself over TCP, so it is a probe: core and transport probe rules pass on it"
   },
-  "transports:1:20": {
+  "transports:1:21": {
    "text": "- **broker が OEP の要求へ自分で答える場合**は、独立した OE",
    "verify": [
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults",
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection",
     "tests/test_conformance_tcp_peers.py::test_virtual_core_passes_all_tcp_peer_contracts",
     "tests/test_virtual_bench_rules_core.py::test_virtual_bench_serve_tcp_is_a_tcp_transport_and_closes_on_an_over_long_length"
    ],
    "mutants": [],
    "note": "the self-answering TCP endpoint implements discovery, transport declaration, sessions, resend, resource lifetime in full"
   },
-  "transports:1:21": {
+  "transports:1:22": {
    "text": "- **brokerが使う下流のprobe/target側の接続が失われた場合*",
    "verify": [
     "tests/test_virtual_bench_serve_reboot.py::test_lose_closes_the_connection_and_its_streams",
@@ -223,7 +239,7 @@
    "mutants": [],
    "note": "lost downstream line invalidates its resources (no_resource); a regenerated endpoint has a new boot_id; client close ends nothing"
   },
-  "transports:1:22": {
+  "transports:1:23": {
    "text": "- **TCP の経路**: TCP で待ち受ける probe は、待ち受けの ",
    "verify": [
     "tests/test_virtual_bench_rules_core.py::test_virtual_bench_serve_tcp_is_a_tcp_transport_and_closes_on_an_over_long_length",
@@ -253,7 +269,7 @@
    "text": "- フレームは、何回の書き込み、USB の転送、HID の report、TCP",
    "verify": [
     "tests/test_virtual_core.py::test_current_virtual_serial_passes_faults_and_reconnect",
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults",
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection",
     "tests/test_conformance_usb.py::test_current_virtual_core_passes_usb_contracts[bulk-0-9]",
     "tests/test_trace_transports.py::test_length_frames_skip_length_0_and_need_no_boundaries_from_the_reads",
     "tests/test_conformance_usb.py::test_bulk_response_transfer_boundaries_do_not_define_frames[1]"
@@ -272,20 +288,20 @@
    "note": "host writes each frame batch in one write; bench sends whole frames"
   },
   "transports:2:4": {
-   "text": "- シリアルの口、vendor bulk、HID では、フレームの途中で 200",
+   "text": "- シリアルの口と vendor bulk では、フレームの途中で 200 ms",
    "verify": [
     "tests/test_trace_transports.py::test_the_probe_drops_a_frame_that_stops_for_probe_frame_gap_ms",
-    "tests/test_trace_transports.py::test_usb_probe_drops_a_frame_that_stops_for_probe_frame_gap_ms[bulk]",
-    "tests/test_trace_transports.py::test_usb_probe_drops_a_frame_that_stops_for_probe_frame_gap_ms[hid]",
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults",
-    "tests/test_host_rules_waits_lines.py::test_on_tcp_a_pause_inside_a_frame_is_read_on",
+    "tests/test_trace_transports.py::test_usb_probe_drops_a_frame_that_stops_for_probe_frame_gap_ms",
+    "tests/test_trace_transports.py::test_hid_probe_reads_on_through_a_pause_and_from_first_after_a_lost_report",
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection",
+    "tests/test_host_rules_waits_lines.py::test_a_pause_inside_a_frame_is_read_on_whatever_the_stream",
     "tests/test_trace_transports.py::test_after_a_gap_the_probe_reads_the_next_byte_as_a_length[bulk]",
     "tests/test_trace_transports.py::test_after_a_gap_the_probe_reads_the_next_byte_as_a_length[hid]"
    ],
    "mutants": [
     "tests/test_conformance_usb.py::test_checker_detects_usb_probe_faults[keep_partial]"
    ],
-   "note": "200 ms gap restarts the reader on serial/bulk/HID; TCP reads on (bench CORE-TCP-PARTIAL-GAP, client)"
+   "note": "200 ms gap restarts the reader on serial/bulk; TCP and HID read on"
   },
   "transports:3:1": {
    "text": "- probe は OEP の制御を複数の経路で受けてよい。**複数の経路はセッ",
@@ -330,7 +346,7 @@
    "note": "probe does not check which transport a session's request came on; session 0 anywhere"
   },
   "transports:3:4": {
-   "text": "- host は、同じ probe に複数の経路があれば、自分が対応する経路を ",
+   "text": "- host は、同じ probe に複数の経路があれば、できれば自分が対応する",
    "verify": [
     "tests/test_hid_stream.py::test_open_usb_host_falls_back_from_vendor_to_hid",
     "tests/test_usb_identity.py::test_a_bare_usb_target_with_one_probe_of_all_three_ways_opens_vendor",
@@ -399,7 +415,7 @@
     "tests/test_trace_transports.py::test_the_usb_model_is_one_vendor_bulk_or_one_hid_interface"
    ],
    "mutants": [],
-   "note": "vendor bulk by class 0xFF/0x4F/0x45 only; HID by usage page 0xFF4F usage 0x45 only (client fixed); a probe offers at most one vendor bulk and one HID (bench fixed: add_transport / the USB model refuse a second)"
+   "note": "vendor bulk by class 0xFF/0x4F/0x45 only; HID by usage page 0xFF4F usage 0x45 only; a probe offers at most one vendor bulk and one HID (add_transport / the USB model refuse a second)"
   },
   "transports:3:10": {
    "text": "- raw CDC を併設する probe は、最初の発見に使える vendor",
@@ -408,7 +424,7 @@
     "tests/test_usb_identity.py::test_a_bare_usb_target_with_one_cdc_only_probe_takes_its_port"
    ],
    "mutants": [],
-   "note": "a probe with vendor/HID: its CDC is not opened by enumeration (client fixed); CDC-only probe: CDC is OEP"
+   "note": "a probe with vendor/HID: its CDC is not opened by enumeration; CDC-only probe: CDC is OEP"
   },
   "transports:3:11": {
    "text": "- **USB の serial number は unit_id**（core",
@@ -442,7 +458,7 @@
     "tests/test_virtual_core.py::test_current_virtual_serial_passes_faults_and_reconnect"
    ],
    "mutants": [],
-   "note": "probe answers within max_frame; host refuses to send over max_frame (client fixed)"
+   "note": "probe answers within max_frame; host refuses to send over max_frame"
   },
   "transports:3:14": {
    "text": "- **confirm の前**: どの probe も 64 byte（reg",
@@ -455,14 +471,14 @@
    "note": "probes take 64-byte messages before confirm; host sends <=64 until confirm's answer; host reads 65535"
   },
   "transports:3:15": {
-   "text": "- host は、OS が許すところでは、シリアルの口と HID を排他で開く（",
+   "text": "- host は、OS が許すところでは、できればシリアルの口と HID を排他",
    "verify": [
     "tests/test_link_serial.py::test_open_host_on_a_serial_port_with_tiocexcl",
     "tests/test_link_serial.py::test_a_port_left_open_at_exit_has_its_exclusive_mode_cleared",
     "tests/test_trace_transports.py::test_the_hid_is_opened_exclusively"
    ],
    "mutants": [],
-   "note": "serial ports opened exclusively (TIOCEXCL, flock): a second open is PortBusy; HID: flock on the hidraw node (client fixed), a second open is HidBusy"
+   "note": "serial ports opened exclusively (TIOCEXCL, flock): a second open is PortBusy; HID: flock on the hidraw node, a second open is HidBusy"
   },
   "transports:3:16": {
    "text": "- HID を出す probe は、output の report を、inte",
@@ -478,6 +494,58 @@
   "transports:3:17": {
    "text": "- vendor bulk を出す probe は、できれば（SHOULD）その",
    "excluded": "behaviour this repository cannot model: a USB device descriptor of the probe hardware (the Microsoft OS 2.0 compatible ID of its vendor interface); there is no USB device here"
+  },
+  "transports:3.1:1": {
+   "text": "| `usb.transports` | enum | none | resta",
+   "verify": [
+    "tests/test_settings.py::test_usb_transports_offers_named_sets_and_waits_for_the_restart"
+   ],
+   "mutants": [],
+   "note": "enum, no key, restart; no value: the default set"
+  },
+  "transports:3.1:2": {
+   "text": "- **選択肢**: probe は、自分の USB device で開始できる",
+   "verify": [
+    "tests/test_settings.py::test_usb_transports_offers_named_sets_and_waits_for_the_restart"
+   ],
+   "mutants": [],
+   "note": "a set it does not offer is unsupported (what the USB device can start is the board's)"
+  },
+  "transports:3.1:3": {
+   "text": "- **選択肢の名前**: 経路の短い名前（core §13.3 の `bulk",
+   "verify": [
+    "tests/test_settings.py::test_usb_transports_offers_named_sets_and_waits_for_the_restart"
+   ],
+   "mutants": [],
+   "note": "the names"
+  },
+  "transports:3.1:4": {
+   "text": "- **どの組も vendor bulk か HID を含む**（§3 の、ra",
+   "verify": [
+    "tests/test_settings.py::test_usb_transports_offers_named_sets_and_waits_for_the_restart"
+   ],
+   "mutants": [],
+   "note": "every set has vendor bulk or HID"
+  },
+  "transports:3.1:5": {
+   "text": "- **含めないもの**: 内蔵の USB シリアル、UART bridge、T",
+   "verify": [
+    "tests/test_settings.py::test_usb_transports_offers_named_sets_and_waits_for_the_restart"
+   ],
+   "mutants": [],
+   "note": "bulk, hid and cdc only"
+  },
+  "transports:3.1:6": {
+   "text": "- **効く時**: 再起動の後（restart、core §13.2）。経路の",
+   "verify": [
+    "tests/test_settings.py::test_usb_transports_offers_named_sets_and_waits_for_the_restart"
+   ],
+   "mutants": [],
+   "note": "the describe is as it was until the restart"
+  },
+  "transports:3.1:7": {
+   "text": "- **開始できないとき**: 選んだ組の USB device を開始できなけ",
+   "excluded": "the probe's own USB device failing to start: the bench has none"
   },
   "transports:4:1": {
    "text": "- **UART bridge の回線**: データ 8 bit、パリティなし、",
@@ -504,7 +572,7 @@
     "tests/test_trace_transports.py::test_a_usb_serial_port_takes_any_line_coding"
    ],
    "mutants": [],
-   "note": "bench USB CDC port answers whatever line coding the host set (bench fixed); only a UART bridge has a rate"
+   "note": "bench USB CDC port answers whatever line coding the host set; only a UART bridge has a rate"
   },
   "transports:4:4": {
    "text": "- **制御線**: probe は、OEP を受けるか送るかを DTR、RTS",
@@ -549,25 +617,35 @@
     "tests/test_trace_transports.py::test_on_tcp_broken_framing_closes_and_opens_the_connection_and_confirms_there",
     "tests/test_trace_transports.py::test_on_tcp_an_answer_to_a_corr_not_waited_for_is_read_past",
     "tests/test_trace_transports.py::test_on_tcp_a_pause_or_a_timeout_keeps_the_frame_being_read",
-    "tests/test_host_rules_waits_lines.py::test_on_tcp_a_pause_inside_a_frame_is_read_on"
+    "tests/test_host_rules_waits_lines.py::test_a_pause_inside_a_frame_is_read_on_whatever_the_stream"
    ],
    "mutants": [],
-   "note": "TCP broken framing: close and reopen (client fixed); pause is no breakage; other-corr answers just dropped"
+   "note": "TCP broken framing: close and reopen; pause is no breakage; other-corr answers just dropped"
   },
   "transports:5:2": {
-   "text": "- vendor bulk と HID の区切りを失った host は入力を読み",
+   "text": "- vendor bulk の区切りを失った host は入力を読み捨て、その口",
    "verify": [
     "tests/test_host_rules_waits_lines.py::test_a_resync_waits_250_ms_after_the_hosts_last_write",
     "tests/test_link_host.py::test_an_impossible_length_resyncs",
-    "tests/test_link_host.py::test_a_frame_that_stops_half_way_resyncs",
+    "tests/test_link_host.py::test_a_frame_that_pauses_half_way_is_read_on",
     "tests/test_trace_transports.py::test_a_length_port_that_never_goes_quiet_is_closed_and_opened_again[True]",
     "tests/test_trace_transports.py::test_a_length_port_that_never_goes_quiet_is_closed_and_opened_again[False]",
     "tests/test_link_host.py::test_pushes_that_never_stop_reopen_the_transport_and_send_no_state_change"
    ],
    "mutants": [],
-   "note": "vendor bulk/HID resync: read and discard until quiet, wait past probe_frame_gap_ms since the last write, own-corr confirm; never quiet: closed and opened again, nothing state-changing sent blind (client fixed, review6)"
+   "note": "vendor bulk resync: read and discard until quiet, wait past probe_frame_gap_ms since the last write, own-corr confirm; never quiet: closed and opened again, nothing state-changing sent blind"
   },
   "transports:5:3": {
+   "text": "- HID は first を持つ次の report から読み直す（§1）。静か",
+   "verify": [
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[the second report missing: its first does not match where the reader's frame ends (6 against 8), the two frames it cut are lost, the reading goes on from 8]",
+    "tests/test_hid_stream.py::test_the_shared_vectors_read[opened at the second report: read from its first (6)]",
+    "tests/test_hid_stream.py::test_reads_give_whole_frames_and_drop_the_padding"
+   ],
+   "mutants": [],
+   "note": "HID: read again from the next report with a first, no quiet wait"
+  },
+  "transports:5:4": {
    "text": "- COBS は壊れた候補を捨て、次の区切りから読む。要求の結果が不明な場合は ",
    "verify": [
     "tests/test_link_serial.py::test_a_broken_answer_on_a_held_port_is_resent_at_once_with_the_same_corr",
@@ -577,7 +655,7 @@
    "mutants": [],
    "note": "COBS: broken candidates dropped, reading goes on at the next delimiter; unknown outcome resent by core §5.1"
   },
-  "transports:5:4": {
+  "transports:5:5": {
    "text": "- 開き直してもセッションと再送履歴は残る（§3）。新しい経路で confirm",
    "verify": [
     "tests/test_transport_session_rules.py::test_a_dropped_tcp_client_keeps_its_session_and_a_new_connection_takes_it_back",

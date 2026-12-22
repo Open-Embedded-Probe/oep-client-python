@@ -1,10 +1,11 @@
 """Capture §1 data formats 1 (logic blocks) and 4 (test counter), §3.3 trigger_opts, §3.9 trigger records - through the
 virtual bench and the client, end to end."""
+import math
 import struct
 
 import pytest
 
-from oep_client import capture as c, capture_blocks as cb, core, host as h, message as m
+from oep_client import capture as c, capture_blocks as cb, core, host as h, message as m, registry as reg
 from test_virtual_bench_capture import bench
 
 LOGIC_BLOCKS, TEST_COUNTER = c.DATA_FORMAT["logic_blocks"], c.DATA_FORMAT["test_counter"]
@@ -95,6 +96,10 @@ def test_format_1_contract():
         with pytest.raises(h.Rejected) as e:
             lc._call(lc.CONFIGURE, head + m.tlv(c.CARRIAGE | c.CRITICAL, struct.pack("<BBI", 0, kind, d)))
         assert e.value.result.detail == m.MALFORMED
+    with pytest.raises(h.Unsupported) as e:                 # a kind past the ones defined: reserved (§1.3)
+        lc._call(lc.CONFIGURE, head + m.tlv(c.CARRIAGE | c.CRITICAL,
+                                            struct.pack("<BBI", 0, max(c.LOGIC_CARRIAGE.values()) + 1, 4)))
+    assert e.value.result.payload[0] == c.CARRIAGE | c.CRITICAL
     with pytest.raises(h.Unsupported):                      # L can't be a multiple of 8 and 3 within 16
         lc.configure(rate=1000, samples=64, data_format=LOGIC_BLOCKS, carriage={3: (SAMPLE, 3)}, roles=roles,
                      block_max=16)
@@ -313,6 +318,35 @@ def test_streaming_answer_says_its_stream_buffer():
     assert cfg.stream_buffer == vbc.STREAM_BUFFER_BYTES
     assert cfg.tolerable_delay_s() == pytest.approx(vbc.STREAM_BUFFER_BYTES / 10e6)
     assert lc.configure(rate=10_000_000, samples=100).stream_buffer is None    # one-shot: not said
+
+
+def test_streaming_answer_gives_the_data_rate():
+    """§3.3 data_rate: mode 3 always returns the data's bytes a second, rounded up (§1's formulas), in every format whose
+    volume the setting fixes; the other modes do not."""
+    ep, hst, lc, clock = bench()
+    roles = planned(hst, lc, 12)
+    for fmt in (c.DATA_FORMAT["packed"], TEST_COUNTER):                      # w bits a sample (§1.1)
+        cfg = lc.configure(rate=1_000_001, mode=c.STREAMING, data_format=fmt, roles=roles, query=True)
+        assert cfg.data_rate == math.ceil(cfg.rate * cfg.width / 8), fmt
+    reduced = {2: (CHANGE_LATCH, 4), 8: (SAMPLE, 16), 9: (ANY_HIGH, 16), 11: (ANY_LOW, 32)}
+    cfg = lc.configure(rate=1_000_001, mode=c.STREAMING, data_format=LOGIC_BLOCKS, carriage=reduced, roles=roles,
+                       block_max=256, query=True)
+    assert cfg.data_rate == math.ceil(cfg.rate * cb.block_bytes(8, reduced, cfg.block) / cfg.block)   # a block of L (§1.3)
+    assert lc.configure(rate=1_000_000, samples=100, roles=roles).data_rate is None
+    assert lc.configure(rate=1_000_000, samples=100, segments=2, mode=c.REPEAT, roles=roles).data_rate is None
+
+
+def test_padding_in_a_data_frame_is_skipped():
+    """Core §10.2: a data frame may carry TLV 0x7E, padding of any length and value; the host skips it and takes the data
+    and the TLVs around it as they are."""
+    ep, hst, lc, clock = bench()
+    head = bytes([m.ROLE_DATA]) + struct.pack("<HHQH", lc.fn, 7, 4096, 3) + b"abc"
+    generation = m.tlv(c.DATA_GENERATION, struct.pack("<I", 9))
+    pad = reg.TAG_DATA_PADDING
+    for value in (b"", b"\xff" * 40):
+        for tail in (generation + m.tlv(pad, value), m.tlv(pad, value) + generation, m.tlv(pad, value) * 2 + generation):
+            assert c.unpack_push(head + tail) == (lc.fn, 7, 4096, b"abc", 9)
+    assert c.unpack_push(head + m.tlv(pad, b"\0")) == (lc.fn, 7, 4096, b"abc", None)
 
 
 def test_format_0_streaming_catches_up_over_ticks_and_stop_makes_every_sample():

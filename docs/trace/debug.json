@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "f2fe9896d573f63de3a9adc61724bae3a44d81e8899a5fc2d6c806bc1250225c",
  "units": {
   "debug:pre:1": {
    "text": "| `oep.wire.rvswd` | 1 | 2 線の RVSWD で RI",
@@ -51,7 +51,7 @@
     "tests/test_trace_debug.py::test_every_target_interface_is_listed_before_attach_and_every_target_op_without_a_connection_is_no_resource[esp32-v003]"
    ],
    "mutants": [],
-   "note": "target interfaces listed before any attach; a target request naming no connection is rejected no_resource; review 3: riscv-dm and console listed before attach; every offered riscv-dm op and console open without a connection no_resource"
+   "note": "target interfaces listed before any attach; a target request naming no connection is rejected no_resource; riscv-dm and console listed before attach; every offered riscv-dm op and console open without a connection no_resource"
   },
   "debug:pre:7": {
    "text": "- connections 以外の op はすべてロックが要る。",
@@ -72,7 +72,7 @@
     "tests/test_trace_debug.py::test_a_minimal_wire_needs_no_scan_no_second_connection_and_no_console"
    ],
    "mutants": [],
-   "note": "attach/detach/connections required, scan optional, one connection by default; review 3: the probe's high-level ops stay within the declared target ops (an op not in ops is unknown_operation); review 3: a rvswd alone with no scan, no max_connections and no console passes the declarations checker and works on the bench"
+   "note": "attach/detach/connections required, scan optional, one connection by default; the probe's high-level ops stay within the declared target ops (an op not in ops is unknown_operation); a rvswd alone with no scan, no max_connections and no console passes the declarations checker and works on the bench"
   },
   "debug:0:1": {
    "text": "1. op 0x10 scan、0x11 attach、0x12 detach、",
@@ -105,7 +105,7 @@
     "tests/test_conformance_oep_declarations.py::test_standard_declaration_mutants_fail[same_pin]",
     "tests/test_conformance_oep_declarations.py::test_standard_declaration_mutants_fail[pin_range]"
    ],
-   "note": "swdio / swclk are the role 1 / role 2 channels the wire's role_channels / channel_group declare; review 3: a (role 2, role 1) pair is not allowed (attach 0x00, scan 0x00 + index); the client builds (role 1, role 2)"
+   "note": "swdio / swclk are the role 1 / role 2 channels the wire's role_channels / channel_group declare; a (role 2, role 1) pair is not allowed (attach 0x00, scan 0x00 + index); the client builds (role 1, role 2)"
   },
   "debug:0:3": {
    "text": "3. `oep.target.*` のインターフェースが使う [共通部品](oe",
@@ -114,8 +114,8 @@
     "tests/test_debug_attach.py::test_resource_ids_go_past_u16_and_are_never_reused",
     "tests/test_conformance_attach.py::test_standard_attach_and_console_contracts_pass"
    ],
-   "note": "attach makes a common §2 connection (u32, never reused) that target ops name first",
-   "mutants": []
+   "mutants": [],
+   "note": "attach makes a common §2 connection (u32, never reused) that target ops name first"
   },
   "debug:0:4": {
    "text": "- ピンの役と、速さの選び方;",
@@ -147,8 +147,8 @@
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.rvswd]",
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.swio]"
    ],
-   "note": "bench rvswd / swio attach: before the PROGBUF0 check only the set-up pair and dmactive are written (VirtualTarget.bringup); the line speed of these writes is not modelled",
-   "mutants": []
+   "mutants": [],
+   "note": "bench rvswd / swio attach: before the PROGBUF0 check only the set-up pair and dmactive are written (VirtualTarget.bringup); the line speed of these writes is not modelled"
   },
   "debug:1:2": {
    "text": "1. その wire の節が定める wake / 設定の手順（たとえば wake",
@@ -156,8 +156,8 @@
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.rvswd]",
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.swio]"
    ],
-   "note": "the set-up pair DMI 0x7E / 0x7D (twice) is the first write of attach and scan; the slowest-speed part is line-level, not modelled",
-   "mutants": []
+   "mutants": [],
+   "note": "the set-up pair DMI 0x7E / 0x7D (twice) is the first write of attach and scan; the slowest-speed part is line-level, not modelled"
   },
   "debug:1:3": {
    "text": "2. connection が RISC-V の DM に届く wire での ",
@@ -166,8 +166,8 @@
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.swio]",
     "tests/test_trace_debug.py::test_scan_leaves_the_target_as_it_was"
    ],
-   "note": "dmactive written only when DMCONTROL does not read it (haltreq 0), never when it reads 1; scan leaves it set",
-   "mutants": []
+   "mutants": [],
+   "note": "dmactive written only when DMCONTROL does not read it (haltreq 0), never when it reads 1; scan leaves it set"
   },
   "debug:1:4": {
    "text": "- **速さの確かめ方.** 可変速のwireは読むだけで速さを選ぶ。scrat",
@@ -176,8 +176,8 @@
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.swio]",
     "tests/test_trace_debug.py::test_attach_fails_when_the_scratch_does_not_read_back_and_makes_nothing"
    ],
-   "note": "PROGBUF0 read before, written, given back; ABSTRACTAUTO = 0 the only other check write; no read-back -> attach completed failed, no connection",
-   "mutants": []
+   "mutants": [],
+   "note": "PROGBUF0 read before, written, given back; ABSTRACTAUTO = 0 the only other check write; no read-back -> attach completed failed, no connection"
   },
   "debug:1:5": {
    "text": "- 速さを確かめる前に、これ以外のものを target に書かない（速さの合わな",
@@ -186,8 +186,8 @@
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.swio]",
     "tests/test_trace_debug.py::test_scan_leaves_the_target_as_it_was"
    ],
-   "note": "nothing but the allowed writes changes the bench target in attach / scan",
-   "mutants": []
+   "mutants": [],
+   "note": "nothing but the allowed writes changes the bench target in attach / scan"
   },
   "debug:1:6": {
    "text": "- **ピンの組**: describe の channel_group / r",
@@ -225,7 +225,7 @@
     "tests/test_conformance_scan.py::test_scan_checker_detects_independent_faults[extra_candidate-SINGLE]",
     "tests/test_conformance_scan_options.py::test_scan_option_checker_detects_independent_faults[prefix_ignored-PREFIX]"
    ],
-   "note": "count 0 / a pair twice malformed; tried counts from the front; the host builds role1 x role2 and resends the untried; review 3: the client resends exactly the untried candidates after a partial tried; review 4: tried stops where another hit might not fit the frame"
+   "note": "count 0 / a pair twice malformed; tried counts from the front; the host builds role1 x role2 and resends the untried; the client resends exactly the untried candidates after a partial tried; tried stops where another hit might not fit the frame"
   },
   "debug:1:8": {
    "text": "- 宣言が許さない組は unsupported。使用中のピンを含む組は unav",
@@ -244,8 +244,8 @@
     "tests/test_conformance_wire_options.py::test_wire_options_contracts_pass",
     "tests/test_debug_rules.py::test_the_wait_after_an_attach_reset_shares_max_op_ms_with_the_hold"
    ],
-   "note": "attach / scan answer within max_op_ms (the host's argument time); an attach nothing answers is completed failed, status line",
-   "mutants": []
+   "mutants": [],
+   "note": "attach / scan answer within max_op_ms (the host's argument time); an attach nothing answers is completed failed, status line"
   },
   "debug:1:10": {
    "text": "- **同時に持てる接続の数**: wire のインターフェースは descri",
@@ -269,8 +269,8 @@
     "tests/test_trace_debug.py::test_debug_vector_through_the_client[rvswd_attach__busy_pins_never_join_or_evict]",
     "tests/test_target_parts.py::test_find_reset_line_closes_a_live_connection_on_its_pins_first"
    ],
-   "note": "attach always makes a new connection; pins of a live one -> unavailable cause 1 with the channel, the live one unchanged",
-   "mutants": []
+   "mutants": [],
+   "note": "attach always makes a new connection; pins of a live one -> unavailable cause 1 with the channel, the live one unchanged"
   },
   "debug:1:12": {
    "text": "- 接続数の上限を超える attach は unavailable（cause ",
@@ -279,8 +279,8 @@
     "tests/test_trace_debug.py::test_max_connections_is_a_u8_and_one_when_not_declared",
     "tests/test_conformance_attach.py::test_standard_attach_and_console_contracts_pass"
    ],
-   "note": "past max_connections -> unavailable cause 2, no connection closed to make room",
-   "mutants": []
+   "mutants": [],
+   "note": "past max_connections -> unavailable cause 2, no connection closed to make room"
   },
   "debug:1:13": {
    "text": "- 失敗したattachはconnectionを作らず、既存のprobe資源を変",
@@ -303,8 +303,8 @@
     "tests/test_trace_debug.py::test_debug_vector_through_the_client[rvswd_attach__a_second_target_on_separate_pins]",
     "tests/test_trace_debug.py::test_swio_declares_its_fixed_speed_as_min_clock_hz_and_attach_runs_at_it"
    ],
-   "note": "speed_hz is the speed the probe chose, as attach and connections report it",
-   "mutants": []
+   "mutants": [],
+   "note": "speed_hz is the speed the probe chose, as attach and connections report it"
   },
   "debug:1:15": {
    "text": "- max_speed（u32 Hz）: probeはこれを超える速さを選ばない",
@@ -340,7 +340,7 @@
     "tests/test_conformance_scan_options.py::test_scan_option_checker_detects_independent_faults[zero_ignored-ZERO-SELECTOR]",
     "tests/test_debug_rules.py::test_the_scan_checker_refuses_a_probe_that_takes_the_first_of_two_copies"
    ],
-   "note": "max_speed 0 malformed; under min_clock_hz unsupported (attach 0x00, scan the tag); speed <= max_speed; scan TLV 0x01; review 4: the scan fixture answers max_speed 0 (and a bad later copy) malformed and the scan checker requires it"
+   "note": "max_speed 0 malformed; under min_clock_hz unsupported (attach 0x00, scan the tag); speed <= max_speed; scan TLV 0x01; the scan fixture answers max_speed 0 (and a bad later copy) malformed and the scan checker requires it"
   },
   "debug:1:16": {
    "text": "- **scan が書くもの**: 「速さを確かめる前の書き込み」の 1 と 2",
@@ -386,11 +386,11 @@
     "tests/test_debug_attach.py::test_the_client_reads_connections",
     "tests/test_conformance_wire_options.py::test_rvswd_target_id_may_be_attached"
    ],
-   "note": "TLV 0x10 target_id scheme(u8) value only when read; scheme 1's 0 / 0xFFFFFFFF are none (not reported)",
-   "mutants": []
+   "mutants": [],
+   "note": "TLV 0x10 target_id scheme(u8) value only when read; scheme 1's 0 / 0xFFFFFFFF are none (not reported)"
   },
   "debug:2:1": {
-   "text": "- **reset後のDMの待ち**: attachのreset線またはrese",
+   "text": "- **reset後のDMの待ち**: attachのreset線を解いた後と、",
    "verify": [
     "tests/test_console_queue_and_reset_settle.py::test_reset_waits_out_a_self_restarting_target_within_max_op_ms[10000-True]",
     "tests/test_console_queue_and_reset_settle.py::test_reset_waits_out_a_self_restarting_target_within_max_op_ms[10001-False]",
@@ -408,7 +408,7 @@
     "tests/test_conformance_reset.py::test_reset_checker_detects_independent_faults[dm_before_release-DM-RECOVER-HALT-AT-RESET]",
     "tests/test_conformance_reset.py::test_reset_checker_detects_independent_faults[dm_over_budget-DM-LINE-RUN]"
    ],
-   "note": "after the reset line / ndmreset release the probe re-reads DMSTATUS (attach: slowest speed) until it answers, within max_op_ms; review 3: the set-up is not sent again outside attach / scan (outside a reset wait)"
+   "note": "after the reset line / ndmreset release the probe re-reads DMSTATUS (attach: slowest speed) until it answers, within max_op_ms; the set-up is not sent again outside attach / scan (outside a reset wait)"
   },
   "debug:2:2": {
    "text": "- **detach は connection と、その上の stream を解",
@@ -417,8 +417,8 @@
     "tests/test_request_tails.py::test_detach_has_no_tlv_any_more",
     "tests/test_trace_common.py::test_a_connection_closes_on_detach_session_end_lost_line_or_failed_cleanup_streams_first[detach]"
    ],
-   "note": "detach frees the connection and its streams; no force TLV (its old tag is an unknown TLV)",
-   "mutants": []
+   "mutants": [],
+   "note": "detach frees the connection and its streams; no force TLV (its old tag is an unknown TLV)"
   },
   "debug:2:3": {
    "text": "- **target の reset では connection を閉じない**",
@@ -479,7 +479,7 @@
    "mutants": [
     "tests/test_conformance_retry.py::test_retry_checker_detects_independent_faults[speed_saved-OWNED-1]"
    ],
-   "note": "the probe's own retries change neither the target nor the connection (the wake-sequence part is line-level, not modelled); review 3: on a connection no set-up writes (bench bringup log) through ops, unanswered exchanges, recovery and a dropped link; failed exchanges change no target state"
+   "note": "the probe's own retries change neither the target nor the connection (the wake-sequence part is line-level, not modelled); on a connection no set-up writes (bench bringup log) through ops, unanswered exchanges, recovery and a dropped link; failed exchanges change no target state"
   },
   "debug:2:7": {
    "text": "- **線切れ**: ある connection の操作が線からの応答無しで失敗",
@@ -514,7 +514,7 @@
     "tests/test_conformance_cut.py::test_cut_checker_detects_independent_faults[rejection_cut-REJECTED]",
     "tests/test_conformance_cut.py::test_cut_checker_detects_independent_faults[other_closed-ISOLATED]"
    ],
-   "note": "the cut is decided only in a request or console read; status line alone closes nothing; a console-read cut closes connection and stream, no mark; review 3: after status line the client's connections still lists the connection; after the probe's cut it does not"
+   "note": "the cut is decided only in a request or console read; status line alone closes nothing; a console-read cut closes connection and stream, no mark; after status line the client's connections still lists the connection; after the probe's cut it does not"
   },
   "debug:2:9": {
    "text": "- **線が応えない間の線**（電気的な安全）: やり取りとは、wire の節が",
@@ -531,7 +531,7 @@
     "tests/test_conformance_retry.py::test_retry_checker_detects_independent_faults[wrong_idle-OWNED-1]",
     "tests/test_conformance_retry.py::test_retry_checker_detects_independent_faults[drive-OWNED-EXHAUST]"
    ],
-   "note": "after an answerless exchange the lines rest released (no pull-up on a low-resting clock) until one succeeds, then the rest state again; review 3: swio's released line goes to its pull-up (bench fix), rvswd undriven no pull; a success restores the rest state"
+   "note": "after an answerless exchange the lines rest released (no pull-up on a low-resting clock) until one succeeds, then the rest state again; swio's released line goes to its pull-up, rvswd undriven no pull; a success restores the rest state"
   },
   "debug:2:10": {
    "text": "- **connectionを閉じる手順はtargetをreset/resume",
@@ -558,7 +558,7 @@
    "note": ""
   },
   "debug:2:12": {
-   "text": "- **OFF にできる**: その wire の設定の項目 `channel.{}.hold`",
+   "text": "- **OFF にできる**: 設定を持つ probe は、その wire に設",
    "verify": [
     "tests/test_wire_hold.py::test_wire_hold_off_lets_the_lines_go_and_the_target_loses_its_halt"
    ],
@@ -574,7 +574,7 @@
    "note": ""
   },
   "debug:2:14": {
-   "text": "- **保持が終わるとき**: ピンが取られた、`channel.{}.hold` が偽になった",
+   "text": "- **保持が終わるとき**: ピンが取られた、`channel.{}.hold",
    "verify": [
     "tests/test_wire_hold.py::test_the_halt_survives_another_session_by_default",
     "tests/test_wire_hold.py::test_wire_hold_off_lets_the_lines_go_and_the_target_loses_its_halt",
@@ -621,10 +621,10 @@
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[close_left_drive-DETACH-IDLE]",
     "tests/test_conformance_cut.py::test_cut_checker_detects_independent_faults[drive_left-REQUEST]"
    ],
-   "note": "a closed connection's channels go back to the core §8 free state (idle_clock drive stops); review 3: every close path (detach, end, lease expiry, force, lost line, failed cleanup) frees the bench pins"
+   "note": "a closed connection's channels go back to the core §8 free state (idle_clock drive stops); every close path (detach, end, lease expiry, force, lost line, failed cleanup) frees the bench pins"
   },
   "debug:2:18": {
-   "text": "| `channel.{}.hold` | bool | channel（その口の SWDIO）",
+   "text": "| `channel.{}.hold` | bool | channel（その口",
    "verify": [
     "tests/test_wire_hold.py::test_wire_hold_off_lets_the_lines_go_and_the_target_loses_its_halt"
    ],
@@ -685,8 +685,8 @@
     "tests/test_trace_debug.py::test_a_probe_restart_drops_the_connections_and_leaves_the_hart_as_it_was",
     "tests/test_virtual_bench_serve_reboot.py::test_reboot_resets_what_a_probe_loses_and_applies_the_saved_settings_again"
    ],
-   "note": "a probe restart: connections and streams invalid, the hart neither reset nor resumed by the procedure",
-   "mutants": []
+   "mutants": [],
+   "note": "a probe restart: connections and streams invalid, the hart neither reset nor resumed by the procedure"
   },
   "debug:2:24": {
    "text": "- （参考、安全）セッションの終わり（end、lease の期限切れ、force",
@@ -710,8 +710,8 @@
     "tests/test_trace_debug.py::test_target_ops_need_a_connection_and_every_op_but_connections_the_lock",
     "tests/test_trace_debug.py::test_connections_fill_each_page_as_far_as_one_frame_holds"
    ],
-   "note": "live connections in creation order from first, a frame at a time, more = 1 while some are left; lock-free; review 3: a page with more = 1 has no room for the next entry",
-   "mutants": []
+   "mutants": [],
+   "note": "live connections in creation order from first, a frame at a time, more = 1 while some are left; lock-free; a page with more = 1 has no room for the next entry"
   },
   "debug:2.1:2": {
    "text": "- tidはattach時に読んだtarget_id（無ければtid_schem",
@@ -728,7 +728,7 @@
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[listing_scheme-TARGETSEL-None]",
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[targetsel_lost-TARGETSEL-16777217]"
    ],
-   "note": "tid is attach's target_id (none: scheme 0 len 0); swd scheme 2 len 4 DPIDR; selected_target TLV per entry with a targetsel; review 3: tid stays the value read at attach; review 4: the attach checker and its fixture now carry swd's scheme 2 / DPIDR too"
+   "note": "tid is attach's target_id (none: scheme 0 len 0); swd scheme 2 len 4 DPIDR; selected_target TLV per entry with a targetsel; tid stays the value read at attach; the attach checker and its fixture carry swd's scheme 2 / DPIDR too"
   },
   "debug:2.2:1": {
    "text": "- そのインターフェースが §2 の保持で駆動している口を、first 番目から",
@@ -754,8 +754,8 @@
     "tests/test_trace_debug.py::test_debug_vector_through_the_client[rvswd_scan__one_combination_listed_and_found]",
     "tests/test_conformance_scan.py::test_finite_scan_contracts_pass"
    ],
-   "note": "scan 0x10 count pairs [TLV] -> tried count (kind swdio swclk id) [TLV], needs the lock, optional",
-   "mutants": []
+   "mutants": [],
+   "note": "scan 0x10 count pairs [TLV] -> tried count (kind swdio swclk id) [TLV], needs the lock, optional"
   },
   "debug:3:2": {
    "text": "| 0x11 | attach | method(u8: 0 止めない / 1 ",
@@ -766,8 +766,8 @@
     "tests/test_conformance_attach.py::test_standard_attach_and_console_contracts_pass",
     "tests/test_debug_rules.py::test_the_attach_checker_runs_on_the_selected_registry"
    ],
-   "note": "attach 0x11 method swdio swclk max_speed [TLV] -> connection id flags speed_hz [TLV], mandatory",
-   "mutants": []
+   "mutants": [],
+   "note": "attach 0x11 method swdio swclk max_speed [TLV] -> connection id flags speed_hz [TLV], mandatory"
   },
   "debug:3:3": {
    "text": "| 0x12 | detach | connection(u32)、[TLV] ",
@@ -775,8 +775,8 @@
     "tests/test_trace_debug.py::test_detach_answers_nothing_and_releases_the_connection_and_its_streams",
     "tests/test_request_tails.py::test_detach_has_no_tlv_any_more"
    ],
-   "note": "detach 0x12 connection(u32) [TLV] -> nothing, needs the lock, mandatory",
-   "mutants": []
+   "mutants": [],
+   "note": "detach 0x12 connection(u32) [TLV] -> nothing, needs the lock, mandatory"
   },
   "debug:3:4": {
    "text": "| 0x13 | connections | first(u8) | §2.1 ",
@@ -785,8 +785,8 @@
     "tests/test_trace_debug.py::test_debug_vector_through_the_client[rvswd_connections__one_connection_with_a_target_id]",
     "tests/test_trace_debug.py::test_target_ops_need_a_connection_and_every_op_but_connections_the_lock"
    ],
-   "note": "connections 0x13 first(u8) -> §2.1, lock-free, mandatory",
-   "mutants": []
+   "mutants": [],
+   "note": "connections 0x13 first(u8) -> §2.1, lock-free, mandatory"
   },
   "debug:3:5": {
    "text": "| 0x14 | holds | first(u8) | §2.2 | 不要 |",
@@ -825,8 +825,8 @@
     "tests/test_debug_rules.py::test_attach_model_offers_method_1_only_with_attach_halt",
     "tests/test_debug_rules.py::test_attach_checker_refuses_method_1_offered_without_attach_halt"
    ],
-   "note": "method 0 mandatory; method 1 only with features attach_halt, success with hart 0 halted; others unsupported 0x00",
-   "mutants": []
+   "mutants": [],
+   "note": "method 0 mandatory; method 1 only with features attach_halt, success with hart 0 halted; others unsupported 0x00"
   },
   "debug:3:8": {
    "text": "- **attach の flags**（3 線共通、registry の `a",
@@ -852,8 +852,8 @@
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.swio]",
     "tests/test_trace_debug.py::test_scan_leaves_the_target_as_it_was"
    ],
-   "note": "rvswd / swio set-up writes DMI 0x7E then 0x7D = 0x5AA50400, the pair twice, in attach and scan (the wake pattern and frames are line-level, not modelled)",
-   "mutants": []
+   "mutants": [],
+   "note": "rvswd / swio set-up writes DMI 0x7E then 0x7D = 0x5AA50400, the pair twice, in attach and scan (the wake pattern and frames are line-level, not modelled)"
   },
   "debug:3:10": {
    "text": "- **scratch**（§1）: PROGBUF0（DMI 0x20）。それ",
@@ -862,8 +862,8 @@
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.swio]",
     "tests/test_trace_debug.py::test_attach_fails_when_the_scratch_does_not_read_back_and_makes_nothing"
    ],
-   "note": "scratch PROGBUF0 (0x20) freed by ABSTRACTAUTO (0x18) = 0, which is not given back",
-   "mutants": []
+   "mutants": [],
+   "note": "scratch PROGBUF0 (0x20) freed by ABSTRACTAUTO (0x18) = 0, which is not given back"
   },
   "debug:3:11": {
    "text": "- **reset をかけながらの attach**: TLV 0x04 res",
@@ -881,7 +881,7 @@
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[reset_short-RESET-1]",
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[reject_effect-HOLD]"
    ],
-   "note": "TLV 0x05 reset (channel hold_ms): held, released, method 1 halts early (bit3 + dpc), method 0 no halt; not offered -> unsupported 0x85; review 4: a reset line that is one of the attach's own pins is unavailable cause 1 before the reset"
+   "note": "TLV 0x05 reset (channel hold_ms): held, released, method 1 halts early (bit3 + dpc), method 0 no halt; not offered -> unsupported 0x85; a reset line that is one of the attach's own pins is unavailable cause 1 before the reset"
   },
   "debug:3:12": {
    "text": "- resetの線を離した後の待ちは§2。DMが答えてから速さを確認する（§1）",
@@ -907,7 +907,7 @@
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[reset_default-IDLE-None]",
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[reset_channel_ignored-CHANNEL]"
    ],
-   "note": "no default reset line: role 3 channels only (else unsupported 0x85), held ones unavailable; open-drain low, released free; review 4: the attach fixture declares its reset line as role 3 and the checker requires it"
+   "note": "no default reset line: role 3 channels only (else unsupported 0x85), held ones unavailable; open-drain low, released free; the attach fixture declares its reset line as role 3 and the checker requires it"
   },
   "debug:3:14": {
    "text": "| scan | 0x01 | max_speed | u32 Hz（無ければそ",
@@ -977,7 +977,7 @@
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[data_low-IDLE-None]",
     "tests/test_conformance_wire_options.py::test_wire_options_checker_detects_independent_faults[idle_ignored-IDLE]"
    ],
-   "note": "attach TLV 0x04 idle_clock (rvswd only, critical): 0 high (default), 1 low; other values unsupported; review 3: the client sends 0x84 critical with 0 / 1, nothing for the default high"
+   "note": "attach TLV 0x04 idle_clock (rvswd only, critical): 0 high (default), 1 low; other values unsupported; the client sends 0x84 critical with 0 / 1, nothing for the default high"
   },
   "debug:3:17": {
    "text": "| attach | 0x04 | reset | channel(u16)、h",
@@ -988,8 +988,8 @@
     "tests/test_debug_rules.py::test_the_bench_refuses_every_wire_tlv_twice",
     "tests/test_debug_rules.py::test_the_attach_checker_runs_on_the_selected_registry"
    ],
-   "note": "attach TLV 0x05 reset: channel(u16) hold_ms(u16), another length malformed",
-   "mutants": []
+   "mutants": [],
+   "note": "attach TLV 0x05 reset: channel(u16) hold_ms(u16), another length malformed"
   },
   "debug:3:18": {
    "text": "| attach の応答 | 0x01 | target_id | scheme",
@@ -997,8 +997,8 @@
     "tests/test_interfaces.py::test_attach_reports_the_target_id_when_the_probe_reads_one",
     "tests/test_trace_debug.py::test_target_id_scheme_1_is_not_reported_for_its_none_values[56493569-True]"
    ],
-   "note": "attach answer TLV 0x10 target_id scheme(u8) value",
-   "mutants": []
+   "mutants": [],
+   "note": "attach answer TLV 0x10 target_id scheme(u8) value"
   },
   "debug:3:19": {
    "text": "| attach の応答 | 0x02 | dpc | u32。任意。hart ",
@@ -1099,8 +1099,8 @@
     "tests/test_trace_debug.py::test_attach_fails_when_the_scratch_does_not_read_back_and_makes_nothing",
     "tests/test_trace_debug.py::test_attach_writes_only_the_setup_dmactive_and_the_scratch_and_gives_progbuf0_back[oep.wire.rvswd]"
    ],
-   "note": "review 3 (exclusion overturned): a DMI write has no acknowledgement - the bench's write that does not take is found only by the scratch read-back, and attach fails; the parity bit itself is line-level, not modelled",
-   "mutants": []
+   "mutants": [],
+   "note": "a DMI write has no acknowledgement - the bench's write that does not take is found only by the scratch read-back, and attach fails; the parity bit itself is line-level, not modelled"
   },
   "debug:3.1:16": {
    "text": "- **休ませ方**（フレームの間）: idle_clock 0 では 2 本と",
@@ -1139,7 +1139,7 @@
    "note": ""
   },
   "debug:3.1:19": {
-   "text": "2. 無ければ、`oep.wire.rvswd` の設定の項目 `channel.{}.rest",
+   "text": "2. 無ければ、`oep.wire.rvswd` の設定の項目 `channel",
    "verify": [
     "tests/test_rvswd_rest.py::test_the_setting_turns_the_automatic_rest_off_per_port[setting-high-off]",
     "tests/test_rvswd_rest.py::test_the_setting_turns_the_automatic_rest_off_per_port[setting-low-off]",
@@ -1166,7 +1166,7 @@
    "note": ""
   },
   "debug:3.1:21": {
-   "text": "| `channel.{}.rest` | enum: 0 `auto`、1 `high`、2 ",
+   "text": "| `channel.{}.rest` | enum: 0 `auto`、1 `",
    "verify": [
     "tests/test_rvswd_rest.py::test_the_setting_turns_the_automatic_rest_off_per_port[setting-high-off]",
     "tests/test_rvswd_rest.py::test_the_setting_turns_the_automatic_rest_off_per_port[setting-low-off]",
@@ -1210,8 +1210,8 @@
    "verify": [
     "tests/test_trace_debug.py::test_on_a_connection_the_probe_sends_no_set_up_and_changes_nothing_by_itself[p4-bench-oep.wire.rvswd]"
    ],
-   "note": "review 3 (exclusion overturned): the rule it applies - the set-up (wake pattern included) is not sent again on a connection by the probe's own retries - is asserted on the bench's rvswd bringup log; that the wake resets a target is target-side",
-   "mutants": []
+   "mutants": [],
+   "note": "the rule it applies - the set-up (wake pattern included) is not sent again on a connection by the probe's own retries - is asserted on the bench's rvswd bringup log; that the wake resets a target is target-side"
   },
   "debug:3.2:1": {
    "text": "| 区切り | low | その後の high |",
@@ -1268,8 +1268,8 @@
     "tests/test_debug_rules.py::test_riscv_dm_declared_names_halt_and_resume_as_optional",
     "tests/test_debug_rules.py::test_debug_checker_takes_a_dmi_only_fixture"
    ],
-   "note": "dmi mandatory; halt resume reset read/write_block run step optional in ops (absent -> unknown_operation)",
-   "mutants": []
+   "mutants": [],
+   "note": "dmi mandatory; halt resume reset read/write_block run step optional in ops (absent -> unknown_operation)"
   },
   "debug:4:2": {
    "text": "- **dmi 以外の op（高水準の op）の範囲**: RV32 の har",
@@ -1298,6 +1298,14 @@
    "note": "high-level ops set hartsel 0 and return it 0; a raw dmi's hartsel stays as the host wrote it"
   },
   "debug:4:3": {
+   "text": "- **ほかの hart**: DM にほかの hart があって走っていると、",
+   "excluded": "the virtual target has one hart; stopping and resuming other harts is on the wire (oep-probe-arduino's side)"
+  },
+  "debug:4:4": {
+   "text": "- （参考）host が dmi で抽象コマンドを使うときも、ほかの hart ",
+   "excluded": "informative (the text says so)"
+  },
+  "debug:4:5": {
    "text": "| halt | haltreq | allhaltedを確かめてからhaltr",
    "verify": [
     "tests/test_conformance_debug.py::test_mandatory_debug_contracts_pass",
@@ -1308,9 +1316,9 @@
     "tests/test_conformance_debug.py::test_debug_checker_detects_independent_faults[halt_req_left-HARTSEL-HALT-FAIL]",
     "tests/test_conformance_debug.py::test_debug_checker_detects_independent_faults[halt_ok_req_left-HARTSEL-HALT]"
    ],
-   "note": "halt: haltreq cleared after allhalted, and tried when the wait gives up; a successful halt leaves haltreq down too (model fixed, checker requires it)"
+   "note": "halt: haltreq cleared after allhalted, and tried when the wait gives up; a successful halt leaves haltreq down too (the checker requires it)"
   },
-  "debug:4:4": {
+  "debug:4:6": {
    "text": "| resume | haltreq = 0、resumereq = 1 を 1",
    "verify": [
     "tests/test_conformance_debug.py::test_mandatory_debug_contracts_pass",
@@ -1321,7 +1329,7 @@
    ],
    "note": "resume: haltreq 0, resumereq 1 once, nothing kept or restored"
   },
-  "debug:4:5": {
+  "debug:4:7": {
    "text": "| step | dcsr.step、DATA0 / DATA1（dcsr の読",
    "verify": [
     "tests/test_conformance_step.py::test_optional_step_contracts_pass"
@@ -1336,7 +1344,7 @@
    ],
    "note": "step: dcsr.step cleared, DATA1 / DATA0 restored, haltreq cleared; step_left when it cannot halt again"
   },
-  "debug:4:6": {
+  "debug:4:8": {
    "text": "| reset | haltreq、ndmreset、havereset の確認",
    "verify": [
     "tests/test_conformance_reset.py::test_optional_reset_contracts_pass"
@@ -1349,7 +1357,7 @@
    ],
    "note": "reset: ndmreset released, havereset acknowledged, haltreq cleared (mode 2 halted)"
   },
-  "debug:4:7": {
+  "debug:4:9": {
    "text": "| read_block / write_block | GPR（s0、s1、a",
    "verify": [
     "tests/test_conformance_blocks.py::test_optional_block_contracts_pass"
@@ -1364,7 +1372,7 @@
    ],
    "note": "blocks restore GPRs, DATA1, DATA0, abstractauto; program buffer / sysbus not restored"
   },
-  "debug:4:8": {
+  "debug:4:10": {
    "text": "| run | pc、host が指定した GPR、dcsr（ebreakm、p",
    "verify": [
     "tests/test_conformance_run.py::test_optional_run_contracts_pass",
@@ -1380,7 +1388,7 @@
    ],
    "note": "run leaves pc / GPRs / dcsr as the host asked, restores abstractauto and haltreq"
   },
-  "debug:4:9": {
+  "debug:4:11": {
    "text": "| dmi | host が書いたもの | 何も触らず、何も戻さない（host ",
    "verify": [
     "tests/test_conformance_debug.py::test_mandatory_debug_contracts_pass",
@@ -1393,7 +1401,7 @@
    ],
    "note": "raw dmi touches and restores nothing (the host writes DATA back itself)"
   },
-  "debug:4:10": {
+  "debug:4:12": {
    "text": "| コンソールの読み | DATA0 / DATA1 | [コンソール](oep",
    "verify": [
     "tests/test_conformance_dmseq.py::test_logical_probe_dmseq_contracts_pass",
@@ -1406,7 +1414,7 @@
    ],
    "note": "the console read uses DATA0 / DATA1 as console §3 says and never inside a dmi request"
   },
-  "debug:4:11": {
+  "debug:4:13": {
    "text": "| 0x10 | dmi | n(u16)、n個の手順 | done(u16)、",
    "verify": [
     "tests/test_trace_debug.py::test_debug_ops_vector_on_the_bench[riscv-dm_dmi__one_read_of_DMSTATUS]",
@@ -1416,10 +1424,10 @@
     "tests/test_trace_debug.py::test_every_op_but_connections_needs_the_lock_and_two_connections_share_one_lock",
     "tests/test_conformance_registered_ops.py::test_every_minimal_mandatory_op_is_checked[oep.target.riscv-dm-16]"
    ],
-   "note": "dmi 0x10 n steps -> done status nvals values [TLV], mandatory; lock required (session_required), mandatory (a fn without dmi fails)",
-   "mutants": []
+   "mutants": [],
+   "note": "dmi 0x10 n steps -> done status nvals values [TLV], mandatory; lock required (session_required), mandatory (a fn without dmi fails)"
   },
-  "debug:4:12": {
+  "debug:4:14": {
    "text": "| 0x11 | halt | — | status(u8)、[TLV] | 必",
    "verify": [
     "tests/test_trace_debug.py::test_debug_ops_vector_on_the_bench[riscv-dm_halt__halted]",
@@ -1430,10 +1438,10 @@
     "tests/test_debug_rules.py::test_riscv_dm_declared_names_halt_and_resume_as_optional",
     "tests/test_debug_rules.py::test_debug_checker_takes_a_dmi_only_fixture"
    ],
-   "note": "halt 0x11 -> status [TLV], optional; lock required; optional (absent from ops: unknown_operation)",
-   "mutants": []
+   "mutants": [],
+   "note": "halt 0x11 -> status [TLV], optional; lock required; optional (absent from ops: unknown_operation)"
   },
-  "debug:4:13": {
+  "debug:4:15": {
    "text": "| 0x12 | resume | — | status(u8)、[TLV] |",
    "verify": [
     "tests/test_trace_debug.py::test_resume_answers_status_alone",
@@ -1443,10 +1451,10 @@
     "tests/test_debug_rules.py::test_riscv_dm_declared_names_halt_and_resume_as_optional",
     "tests/test_debug_rules.py::test_debug_checker_takes_a_dmi_only_fixture"
    ],
-   "note": "resume 0x12 -> status [TLV], optional; lock required; optional (absent from ops: unknown_operation)",
-   "mutants": []
+   "mutants": [],
+   "note": "resume 0x12 -> status [TLV], optional; lock required; optional (absent from ops: unknown_operation)"
   },
-  "debug:4:14": {
+  "debug:4:16": {
    "text": "| 0x13 | reset | mode(u8)、[TLV] | status",
    "verify": [
     "tests/test_interfaces.py::test_reset_answers_status_flags_pc_and_takes_no_method",
@@ -1455,10 +1463,10 @@
     "tests/test_trace_debug.py::test_every_op_but_connections_needs_the_lock_and_two_connections_share_one_lock",
     "tests/test_trace_debug.py::test_each_optional_riscv_dm_op_is_unknown_operation_once_ops_leaves_it_out[reset]"
    ],
-   "note": "reset 0x13 mode [TLV] -> status flags pc [TLV]; lock required; optional (absent from ops: unknown_operation)",
-   "mutants": []
+   "mutants": [],
+   "note": "reset 0x13 mode [TLV] -> status flags pc [TLV]; lock required; optional (absent from ops: unknown_operation)"
   },
-  "debug:4:15": {
+  "debug:4:17": {
    "text": "| 0x14 | read_block | address(u32)、count",
    "verify": [
     "tests/test_interfaces.py::test_block_access_reports_how_far_it_got",
@@ -1468,10 +1476,10 @@
     "tests/test_conformance_registered_ops.py::test_optional_ops_pairs_and_calibration[oep.target.riscv-dm-extra1-False]",
     "tests/test_conformance_registered_ops.py::test_optional_ops_pairs_and_calibration[oep.target.riscv-dm-extra3-True]"
    ],
-   "note": "read_block 0x14 address count -> done status words; lock required; optional, paired with write_block",
-   "mutants": []
+   "mutants": [],
+   "note": "read_block 0x14 address count -> done status words; lock required; optional, paired with write_block"
   },
-  "debug:4:16": {
+  "debug:4:18": {
    "text": "| 0x15 | write_block | address(u32)、coun",
    "verify": [
     "tests/test_trace_debug.py::test_debug_ops_vector_on_the_bench[riscv-dm_write_block__memory_written_but_cleanup_lost_the_line]",
@@ -1482,10 +1490,10 @@
     "tests/test_conformance_registered_ops.py::test_optional_ops_pairs_and_calibration[oep.target.riscv-dm-extra2-False]",
     "tests/test_conformance_registered_ops.py::test_optional_ops_pairs_and_calibration[oep.target.riscv-dm-extra3-True]"
    ],
-   "note": "write_block 0x15 address count words -> done status; lock required; optional, paired with read_block",
-   "mutants": []
+   "mutants": [],
+   "note": "write_block 0x15 address count words -> done status; lock required; optional, paired with read_block"
   },
-  "debug:4:17": {
+  "debug:4:19": {
    "text": "| 0x16 | run | pc(u32)、timeout_ms(u32)、n",
    "verify": [
     "tests/test_virtual_bench_spec.py::test_dmi_and_run_answers_count_their_values_and_rejects_follow_the_order",
@@ -1495,10 +1503,10 @@
     "tests/test_trace_debug.py::test_each_optional_riscv_dm_op_is_unknown_operation_once_ops_leaves_it_out[run]",
     "tests/test_debug_rules.py::test_a_run_whose_answer_would_not_fit_the_route_is_unsupported_before_the_hart_runs"
    ],
-   "note": "run 0x16 pc timeout_ms regs outs -> status stopped dpc elapsed_us nvals values; lock required; optional (absent from ops: unknown_operation); review 4: a run whose answer (11 + 4 x n_out) would not fit is unsupported 0x00 before the hart runs",
-   "mutants": []
+   "mutants": [],
+   "note": "run 0x16 pc timeout_ms regs outs -> status stopped dpc elapsed_us nvals values; lock required; optional (absent from ops: unknown_operation); a run whose answer (11 + 4 x n_out) would not fit is unsupported 0x00 before the hart runs"
   },
-  "debug:4:18": {
+  "debug:4:20": {
    "text": "| 0x17 | step | — | status(u8)、moved(u8)",
    "verify": [
     "tests/test_target_parts.py::test_reset_halt_and_step_decode",
@@ -1506,8 +1514,8 @@
     "tests/test_trace_debug.py::test_every_op_but_connections_needs_the_lock_and_two_connections_share_one_lock",
     "tests/test_trace_debug.py::test_each_optional_riscv_dm_op_is_unknown_operation_once_ops_leaves_it_out[step]"
    ],
-   "note": "step 0x17 -> status moved dpc_before dpc_after; lock required; optional (absent from ops: unknown_operation)",
-   "mutants": []
+   "mutants": [],
+   "note": "step 0x17 -> status moved dpc_before dpc_after; lock required; optional (absent from ops: unknown_operation)"
   },
   "debug:4.1:1": {
    "text": "| 0x01 | 書く | address(u8)、value(u32) | —",
@@ -1526,8 +1534,8 @@
     "tests/test_trace_debug.py::test_each_dmi_step_kind_takes_its_arguments_and_adds_its_value",
     "tests/test_interfaces.py::test_dmi_counts_its_steps_and_polls_return_their_last_value"
    ],
-   "note": "kind 0x02 read address -> the value",
-   "mutants": []
+   "mutants": [],
+   "note": "kind 0x02 read address -> the value"
   },
   "debug:4.1:3": {
    "text": "| 0x03 | 読む回数を上限に待つ | address(u8)、mask(u",
@@ -1547,8 +1555,8 @@
     "tests/test_trace_debug.py::test_each_dmi_step_kind_takes_its_arguments_and_adds_its_value",
     "tests/test_conformance_debug.py::test_mandatory_debug_contracts_pass"
    ],
-   "note": "kind 0x04 wait wait_us, no value",
-   "mutants": []
+   "mutants": [],
+   "note": "kind 0x04 wait wait_us, no value"
   },
   "debug:4.1:5": {
    "text": "| 0x05 | 時間を上限に待つ | address(u8)、mask(u32",
@@ -1610,8 +1618,8 @@
     "tests/test_conformance_debug.py::test_mandatory_debug_contracts_pass",
     "tests/test_trace_debug.py::test_the_host_waits_max_op_ms_for_run_and_dmi_not_their_own_times"
    ],
-   "note": "wait_us + max_us over max_op_ms unsupported; 0x03 bounded by count; reaching max_op_ms answers timeout at that step",
-   "mutants": []
+   "mutants": [],
+   "note": "wait_us + max_us over max_op_ms unsupported; 0x03 bounded by count; reaching max_op_ms answers timeout at that step"
   },
   "debug:4.1:10": {
    "text": "- **同じconnectionのconsole streamを開いているhos",
@@ -1619,8 +1627,8 @@
     "tests/test_trace_debug.py::test_the_client_puts_each_abstract_command_sequence_in_one_dmi_request",
     "tests/test_conformance_debug.py::test_mandatory_debug_contracts_pass"
    ],
-   "note": "the client's abstract command sequences (DATA0, command, wait, DATA0 read) go in one dmi request",
-   "mutants": []
+   "mutants": [],
+   "note": "the client's abstract command sequences (DATA0, command, wait, DATA0 read) go in one dmi request"
   },
   "debug:4.1:11": {
    "text": "- **同じ場合、haltreq / haveresetを扱う一連の手順も、待ち",
@@ -1629,8 +1637,8 @@
     "tests/test_conformance_reset.py::test_optional_reset_contracts_pass",
     "tests/test_trace_debug.py::test_the_client_puts_a_haltreq_sequence_in_one_dmi_request"
    ],
-   "note": "a reset-and-halt sequence (haltreq, ndmreset, havereset ack, wait, haltreq clear) in one dmi request",
-   "mutants": []
+   "mutants": [],
+   "note": "a reset-and-halt sequence (haltreq, ndmreset, havereset ack, wait, haltreq clear) in one dmi request"
   },
   "debug:4.1:12": {
    "text": "- **やり直してよい群**（[共通部品](oep-if-common.ja.m",
@@ -1695,8 +1703,8 @@
    "verify": [
     "tests/test_interfaces.py::test_ch32_resume_asks_again_while_dpc_has_not_moved"
    ],
-   "note": "(informative) a target needing more is the host's: the client resumes a CH32 again while dpc has not moved",
-   "mutants": []
+   "mutants": [],
+   "note": "(informative) a target needing more is the host's: the client resumes a CH32 again while dpc has not moved"
   },
   "debug:4.2:4": {
    "text": "- **step** は dcsr.step を立てて resume を 1 回",
@@ -1747,7 +1755,7 @@
    "note": "mode 0: the hart runs after the reset"
   },
   "debug:4.3:3": {
-   "text": "| 1 | 最初の命令の前で止める（haltreq を保ったまま ndmrese",
+   "text": "| 1 | 最初の命令の前で止める |",
    "verify": [
     "tests/test_target_parts.py::test_reset_halt_and_step_decode",
     "tests/test_conformance_reset.py::test_optional_reset_contracts_pass"
@@ -1755,7 +1763,7 @@
    "mutants": [
     "tests/test_conformance_reset.py::test_reset_checker_detects_independent_faults[release_haltreq-OK-HALT-AT-RESET]"
    ],
-   "note": "mode 2: halted before the first instruction (haltreq held while ndmreset is released)"
+   "note": "mode 1: halted before the first instruction"
   },
   "debug:4.3:4": {
    "text": "| flags bit0 | 要求したmodeの状態を確認した（mode 0は走",
@@ -1796,7 +1804,7 @@
    "note": "modes 0 and 2 only (others unsupported 0x00); success only with bit0 and the cleanup done; timeout / line / fault otherwise"
   },
   "debug:4.3:7": {
-   "text": "- ndmresetを解いた後の待ちは§2。DMが答えなければstatus li",
+   "text": "- リセットの後の待ちは§2。DMが答えなければstatus lineのcomp",
    "verify": [
     "tests/test_console_queue_and_reset_settle.py::test_reset_waits_out_a_self_restarting_target_within_max_op_ms[10000-True]",
     "tests/test_console_queue_and_reset_settle.py::test_reset_waits_out_a_self_restarting_target_within_max_op_ms[10001-False]",
@@ -1822,6 +1830,18 @@
     "tests/test_conformance_reset.py::test_reset_checker_detects_independent_faults[haltreq_left-OK-HALT-AT-RESET]"
    ],
    "note": "other flag bits 0; havereset acknowledged and haltreq cleared after the reset (mode 2 stays halted)"
+  },
+  "debug:4.3:9": {
+   "text": "- CH32（WCH の RISC-V）の ndmreset は hart しか",
+   "excluded": "a CH32 chip's own reset (PFIC) and its peripherals: on the target, not in the virtual bench"
+  },
+  "debug:4.3:10": {
+   "text": "- システムリセットの後、hart を止めるまでの間に、target のイメージ",
+   "excluded": "a CH32 chip's own reset: how far the target's image runs is the target's"
+  },
+  "debug:4.3:11": {
+   "text": "- probe がシステムリセットのために RAM を使うときは、使った分を、h",
+   "excluded": "RAM a probe uses for a CH32's system reset: the virtual bench uses none"
   },
   "debug:4.4:1": {
    "text": "- host のローダーを呼ぶためのもの。probe は dcsr の ebre",
@@ -1856,7 +1876,7 @@
     "tests/test_conformance_run.py::test_run_checker_detects_independent_faults[over_budget-TIMEOUT-HALTED]",
     "tests/test_conformance_run.py::test_run_checker_detects_independent_faults[over_budget-NOT-HALTED]"
    ],
-   "note": "timeout_ms over max_op_ms unsupported; stopped 1/0/2/3 with their status, outcome and value rules; the whole request, preparation and halt included, within max_op_ms (model fixed, checker requires it)"
+   "note": "timeout_ms over max_op_ms unsupported; stopped 1/0/2/3 with their status, outcome and value rules; the whole request, preparation and halt included, within max_op_ms (the checker requires it)"
   },
   "debug:4.4:3": {
    "text": "- **elapsed_us** は、probe が hart を走らせた書き込",
@@ -1879,8 +1899,8 @@
     "tests/test_trace_debug.py::test_regno_is_the_abstract_register_number",
     "tests/test_conformance_run.py::test_optional_run_contracts_pass"
    ],
-   "note": "regno is the abstract register number (a0 = 0x100A)",
-   "mutants": []
+   "mutants": [],
+   "note": "regno is the abstract register number (a0 = 0x100A)"
   },
   "debug:4.5:1": {
    "text": "- 語（32 bit）単位。8 / 16 bit のアクセスは dmi の手順で",
@@ -1914,7 +1934,7 @@
     "tests/test_conformance_blocks.py::test_block_checker_detects_independent_faults[length_ignored-READ-OVER]",
     "tests/test_conformance_blocks.py::test_block_checker_detects_independent_faults[alignment_ignored-READ-ALIGN]"
    ],
-   "note": "max_length (bytes, x4) declared; count x 4 over it unsupported 0x00; count 0 success; the host count <= min(max_length, max_frame - 8 / - 20) / 4; review 4: the answer must fit the route (unsupported 0x00 before the bus) though max_length allows more, count 0 succeeds on a running hart, and a max_length past a route's frame is not a defect (the checker's old fit rule dropped)"
+   "note": "max_length (bytes, x4) declared; count x 4 over it unsupported 0x00; count 0 success; the host count <= min(max_length, max_frame - 8 / - 20) / 4; the answer must fit the route (unsupported 0x00 before the bus) though max_length allows more, count 0 succeeds on a running hart, and a max_length past a route's frame is not a defect"
   },
   "debug:4.5:3": {
    "text": "- **読みの意味**: read_block は target のバスを通して",
@@ -1943,8 +1963,8 @@
     "tests/test_trace_debug.py::test_attach_acknowledges_a_pending_havereset_and_says_so",
     "tests/test_interfaces.py::test_attach_under_reset_is_the_reset_tlv"
    ],
-   "note": "attach acknowledges a pending havereset first (flags bit0)",
-   "mutants": []
+   "mutants": [],
+   "note": "attach acknowledges a pending havereset first (flags bit0)"
   },
   "debug:4.6:2": {
    "text": "- **haveresetの自動確認応答**は高水準のopとコンソールの読みで行",
@@ -1973,8 +1993,8 @@
     "tests/test_conformance_scan.py::test_finite_scan_contracts_pass",
     "tests/test_trace_debug.py::test_swd_and_arm_adi_ops_need_the_lock_and_connections_does_not"
    ],
-   "note": "swd scan 0x10 the same form as §3; lock required; optional (offered or not)",
-   "mutants": []
+   "mutants": [],
+   "note": "swd scan 0x10 the same form as §3; lock required; optional (offered or not)"
   },
   "debug:5:2": {
    "text": "| 0x11 | attach | method(u8: 0だけ。ほかはunsu",
@@ -1984,8 +2004,8 @@
     "tests/test_trace_debug.py::test_swd_and_arm_adi_ops_need_the_lock_and_connections_does_not",
     "tests/test_conformance_registered_ops.py::test_every_minimal_mandatory_op_is_checked[oep.wire.swd-17]"
    ],
-   "note": "swd attach 0x11: method 0 only (others unsupported 0x00); lock required; mandatory",
-   "mutants": []
+   "mutants": [],
+   "note": "swd attach 0x11: method 0 only (others unsupported 0x00); lock required; mandatory"
   },
   "debug:5:3": {
    "text": "| 0x12 | detach | connection(u32)、[TLV] ",
@@ -1994,8 +2014,8 @@
     "tests/test_trace_debug.py::test_swd_and_arm_adi_ops_need_the_lock_and_connections_does_not",
     "tests/test_conformance_registered_ops.py::test_every_minimal_mandatory_op_is_checked[oep.wire.swd-18]"
    ],
-   "note": "swd detach 0x12 connection(u32); lock required; mandatory",
-   "mutants": []
+   "mutants": [],
+   "note": "swd detach 0x12 connection(u32); lock required; mandatory"
   },
   "debug:5:4": {
    "text": "| 0x13 | connections | first(u8) | §2.1 ",
@@ -2005,8 +2025,8 @@
     "tests/test_trace_debug.py::test_swd_and_arm_adi_ops_need_the_lock_and_connections_does_not",
     "tests/test_conformance_registered_ops.py::test_every_minimal_mandatory_op_is_checked[oep.wire.swd-19]"
    ],
-   "note": "swd connections 0x13 first(u8), §2.1; lock-free; mandatory",
-   "mutants": []
+   "mutants": [],
+   "note": "swd connections 0x13 first(u8), §2.1; lock-free; mandatory"
   },
   "debug:5:5": {
    "text": "| 0x14 | holds | first(u8) | §2.2 | 不要 |",
@@ -2061,8 +2081,8 @@
     "tests/test_target_parts.py::test_swd_attach_decodes_dpidr_and_dormant",
     "tests/test_trace_debug.py::test_the_host_powers_the_debug_domain_up_with_dp_writes"
    ],
-   "note": "attach wakes from dormant when the switch gets no answer (flags bit2); the host powers up with DP CTRL/STAT writes",
-   "mutants": []
+   "mutants": [],
+   "note": "attach wakes from dormant when the switch gets no answer (flags bit2); the host powers up with DP CTRL/STAT writes"
   },
   "debug:5:11": {
    "text": "- **線と packet**: この wire の線は SWDIO（ピンの役 ",
@@ -2081,8 +2101,8 @@
    "verify": [
     "tests/test_conformance_wire_options.py::test_wire_options_contracts_pass"
    ],
-   "note": "between exchanges SWDIO rests low and SWCLK high, both probe-driven (the logical rest levels)",
-   "mutants": []
+   "mutants": [],
+   "note": "between exchanges SWDIO rests low and SWCLK high, both probe-driven (the logical rest levels)"
   },
   "debug:5:14": {
    "text": "- **probe が線の駆動をやめる前に**（detach などで conne",
@@ -2138,7 +2158,7 @@
    "mutants": [
     "tests/test_conformance_arm_adi.py::test_arm_checker_detects_independent_faults[block_stale-BLOCK-LIVE]"
    ],
-   "note": "read_block 0x11 -> done status words; lock required; optional, paired with write_block (the ops checker had it mandatory: fixed)"
+   "note": "read_block 0x11 -> done status words; lock required; optional, paired with write_block"
   },
   "debug:6:3": {
    "text": "| 0x12 | write_block | address(u32)、coun",
@@ -2153,7 +2173,7 @@
    "mutants": [
     "tests/test_conformance_arm_adi_blocks.py::test_mem_ap_checker_catches_packet_and_progress_faults[done-FAIL-True-4-1]"
    ],
-   "note": "write_block 0x12 -> done status; lock required; optional, paired with read_block (the ops checker had it mandatory: fixed)"
+   "note": "write_block 0x12 -> done status; lock required; optional, paired with read_block"
   },
   "debug:6:4": {
    "text": "- ack は最後の転送の生の ACK（`swd_ack`: 線の順で bit0",
@@ -2209,7 +2229,7 @@
     "tests/test_conformance_arm_adi.py::test_arm_checker_detects_independent_faults[block_stale-BLOCK-LIVE]",
     "tests/test_conformance_arm_adi.py::test_arm_checker_detects_independent_faults[empty_bus-BLOCK-EMPTY]"
    ],
-   "note": "blocks: max_length mandatory (bytes); count x 4 over it unsupported 0x00; read through the bus; review 4: the selected-metadata checker no longer requires max_length to fit the route's frame"
+   "note": "blocks: max_length mandatory (bytes); count x 4 over it unsupported 0x00; read through the bus; max_length may be past the route's frame"
   },
   "debug:6:8": {
    "text": "- read_block / write_block は今の MEM-AP の ",

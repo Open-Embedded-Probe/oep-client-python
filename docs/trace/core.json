@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "6e101013743de0ac51fc335b69f2e986c8d64b3fe2d6b87bf52e136efe0bdfbc",
  "units": {
   "core:0:1": {
    "text": "| 層 | 中身 | 名前 | 版 |",
@@ -122,7 +122,7 @@
    "text": "- §3 の経路の少なくとも 1 つと、そのフレーム;",
    "verify": [
     "tests/test_trace_core.py::test_a_probe_declares_a_transport_and_speaks_its_frames",
-    "tests/test_virtual_core.py::test_current_virtual_tcp_passes_core_and_tcp_faults"
+    "tests/test_virtual_core.py::test_current_virtual_tcp_moves_a_session_to_a_new_connection"
    ],
    "mutants": [],
    "note": "the bench declares its transports and answers in serial frames; over TCP the independent checker passes"
@@ -215,7 +215,7 @@
    "mutants": [
     "tests/test_trace_core.py::test_text_shown_mutant"
    ],
-   "note": "m.shown, lock_owner and Locked.owner replace C0, 0x7F and bad UTF-8; list entry names shown cleaned too (catalog fixed); hardware preflight reports describe text cleaned (fixed in review 3)"
+   "note": "m.shown, lock_owner and Locked.owner replace C0, 0x7F and bad UTF-8; list entry names shown cleaned too; hardware preflight reports describe text cleaned"
   },
   "core:2.2:1": {
    "text": "- **すべての TLV が 1 つの形**で、値の長さ（0〜65535 byt",
@@ -417,7 +417,7 @@
     "tests/test_conformance_host_tlv.py::test_faults_are_detected[accept_bad_width-KNOWN_WIDTH]",
     "tests/test_conformance_host_core.py::test_semantic_reader_faults_are_detected[short_fixed-SHORT]"
    ],
-   "note": "host skips unknown tags, raises on a short fixed part, does not use a known TLV of a wrong length; attach failed: status alone, another fixed part than its success (op, resolution, outcome); review6: confirm's supported, attach target_id / dpc, step_left, capture status error, configure answer and calibration take only values of their defined length"
+   "note": "host skips unknown tags, raises on a short fixed part, does not use a known TLV of a wrong length; attach failed: status alone, another fixed part than its success (op, resolution, outcome); confirm's supported, attach target_id / dpc, step_left, capture status error, configure answer and calibration take only values of their defined length"
   },
   "core:2.3:5": {
    "text": "- **出来事とデータ**（§10.2）も応答と同じ: 固定部分の後ろは TLV",
@@ -708,10 +708,11 @@
    "verify": [
     "tests/test_trace_core.py::test_tlv_tag_spaces",
     "tests/test_trace_core.py::test_tlv_number_0_is_never_a_tlv[core-v1]",
-    "tests/test_trace_core.py::test_tlv_number_0_is_never_a_tlv[full]"
+    "tests/test_trace_core.py::test_tlv_number_0_is_never_a_tlv[full]",
+    "tests/test_virtual_bench_capture_formats.py::test_padding_in_a_data_frame_is_skipped"
    ],
    "mutants": [],
-   "note": "every registry tag 0x01-0x7F; 0 never a TLV"
+   "note": "every registry tag 0x01-0x7F; 0 never a TLV; 0x7E padding in data"
   },
   "core:2.5:10": {
    "text": "| describe の tag | 0x01〜0x3F 本体の共通タグ（§7.",
@@ -739,7 +740,7 @@
    "excluded": "a rule for the registry owners (ranges); checked by oep-spec's generator"
   },
   "core:2.5:14": {
-   "text": "3. それ以外は、持ち主の範囲の先頭から定義の順に連番で振る。凍結前は欠番を作ら",
+   "text": "3. それ以外は、持ち主の範囲の先頭から定義の順に連番で振る。廃止した番号のほか",
    "excluded": "a rule for the registry owners (sequential numbers); checked by oep-spec's generator"
   },
   "core:2.5:15": {
@@ -1061,7 +1062,7 @@
    "mutants": [
     "tests/test_trace_core.py::test_decision_table_mutant"
    ],
-   "note": "another id with a broken payload: locked; the holder's: malformed; open too: another id without force is locked and the ended id no_session before a broken owner or fixed part (review 4)"
+   "note": "another id with a broken payload: locked; the holder's: malformed; open too: another id without force is locked and the ended id no_session before a broken owner or fixed part"
   },
   "core:4.3:15": {
    "text": "4. そのほか: probe は、書式（malformed: 長さ、中身と合わな",
@@ -1151,7 +1152,7 @@
     "tests/test_conformance_pipeline.py::test_a_copy_of_an_unresolved_request_takes_no_credit_and_runs_nothing_again"
    ],
    "mutants": [],
-   "note": "a waiting copy is coalesced, run once, one credit; a copy waiting, running or answered-not-sent: coalesced, lease untouched, session 0 too; the pipeline model counts no copy of an unresolved request and drops a session-0 copy (review 4)"
+   "note": "a waiting copy is coalesced, run once, one credit; a copy waiting, running or answered-not-sent: coalesced, lease untouched, session 0 too; the pipeline model counts no copy of an unresolved request and drops a session-0 copy"
   },
   "core:4.4:5": {
    "text": "- 要求が収まっても、要求の引数から必要となる固定結果がその経路のmax_fra",
@@ -1316,7 +1317,7 @@
     "tests/test_trace_core.py::test_an_order_4_unknown_function_moves_the_last_corr_and_the_lease[full]"
    ],
    "mutants": [],
-   "note": "a refused corr 50 makes 49 result_lost; an order-4 unknown_function (describe naming a missing fn) also moves the last corr and is recorded (review 4)"
+   "note": "a refused corr 50 makes 49 result_lost; an order-4 unknown_function (describe naming a missing fn) also moves the last corr and is recorded"
   },
   "core:5.1:6": {
    "text": "- end と期限切れでも順序状態を残す。保持中の byte 記録も、その保持上",
@@ -1336,7 +1337,7 @@
     "tests/test_conformance_retention.py::test_retention_mutants_fail[same_open]",
     "tests/test_conformance_corr.py::test_corr_mutants_fail[new_session_high]"
    ],
-   "note": "after the holder's open and after end the record answers; a new id's open replaces it; expiry keeps the record; a refused other-id open keeps it, a successful one replaces it; the host never reuses the ended id; end_previous opens nothing when the lock is free, never a new session under an ended id (review 4)"
+   "note": "after the holder's open and after end the record answers; a new id's open replaces it; expiry keeps the record; a refused other-id open keeps it, a successful one replaces it; the host never reuses the ended id; end_previous opens nothing when the lock is free, never a new session under an ended id"
   },
   "core:5.1:7": {
    "text": "- session_id 0の処理済み要求は重複排除しない。未完了コピーは§4.",
@@ -1368,7 +1369,7 @@
     "tests/test_conformance_host_resend.py::test_retry_fault_observations_are_detected[no_confirm-FAILURE-RECOVER]",
     "tests/test_conformance_host_resend.py::test_actual_link_and_core_faults_are_detected[bypass_failed_recovery-FAILURE-RECOVER]"
    ],
-   "note": "an unanswered resend fails the transport; nothing more until a confirm recovers it; TCP: closed, opened again and confirmed before the next request (fixed in review 3)"
+   "note": "an unanswered resend fails the transport; nothing more until a confirm recovers it; TCP: closed, opened again and confirmed before the next request"
   },
   "core:5.1:10": {
    "text": "- 再接続後の同一要求の再送にも半周の範囲を守る。番号の進行や古い queue ",
@@ -1425,7 +1426,7 @@
     "tests/test_conformance_lease.py::test_lease_mutants_fail[partial]",
     "tests/test_conformance_lease.py::test_lease_mutants_fail[stale]"
    ],
-   "note": "the lease is paused while the holder's request runs and restarts at its answer's generation (rejected too) - not at the write, which waiting, completing or a closed route leave alone; a new owner's from its open's answer; resends, waiting copies, session 0 and other ids renew nothing; an expiry is cleaned up before the next request, its resend check too (bench, core-v1 and the logical-writer checkers); a holder request refused in order 4 with unknown_function restarts the lease too (review 4)"
+   "note": "the lease is paused while the holder's request runs and restarts at its answer's generation (rejected too) - not at the write, which waiting, completing or a closed route leave alone; a new owner's from its open's answer; resends, waiting copies, session 0 and other ids renew nothing; an expiry is cleaned up before the next request, its resend check too (bench, core-v1 and the logical-writer checkers); a holder request refused in order 4 with unknown_function restarts the lease too"
   },
   "core:6.2:1": {
    "text": "| ロック | 要求 | 結果 |",
@@ -1622,7 +1623,7 @@
     "tests/test_session.py::test_no_session_request_to_a_v0_probe"
    ],
    "mutants": [],
-   "note": "OEP! form within 64 bytes for a wide range; review4: the host no longer reads a revision-0 answer in a v0 shape (outside the range asked: ProtocolError)"
+   "note": "OEP! form within 64 bytes for a wide range; a revision outside the range asked is a ProtocolError"
   },
   "core:7.1:3": {
    "text": "- probe が選んだ revision は、**その confirm が来た",
@@ -1664,7 +1665,7 @@
    "mutants": [
     "tests/test_conformance_discovery.py::test_a_page_that_stops_before_the_frame_is_full_fails[list]"
    ],
-   "note": "pages within max_frame (64 and 1024), total right, no fn 0; review4: a page holds as many entries as fit (bench overcounted each entry by 1; the discovery checker now requires full pages)"
+   "note": "pages within max_frame (64 and 1024), total right, no fn 0; a page holds as many entries as fit (the discovery checker requires full pages)"
   },
   "core:7.2:2": {
    "text": "- 名前は 1〜48 byte、使える文字は `a-z 0-9 - .`（§12",
@@ -1683,7 +1684,7 @@
     "tests/test_core_rules.py::test_an_optional_probe_interface_in_a_revision_the_client_does_not_speak_is_not_used"
    ],
    "mutants": [],
-   "note": "instance unique per (name, revision), 0 and gaps allowed, not the fn order: bench instance_errors and both checkers (checker bug fixed: they required fn-order numbering)"
+   "note": "instance unique per (name, revision), 0 and gaps allowed, not the fn order: bench instance_errors and both checkers"
   },
   "core:7.2:4": {
    "text": "- list の応答（どのインターフェースがあるか、その fn、instance",
@@ -1714,7 +1715,7 @@
    "mutants": [
     "tests/test_conformance_discovery.py::test_a_page_that_stops_before_the_frame_is_full_fails[describe]"
    ],
-   "note": "probe: more 0 and nothing past the end; host: first += TLVs while more 1, stops at more 0; list stops at total; review4: the checker requires a describe page to hold every TLV that fits"
+   "note": "probe: more 0 and nothing past the end; host: first += TLVs while more 1, stops at more 0; list stops at total; the checker requires a describe page to hold every TLV that fits"
   },
   "core:7.4:1": {
    "text": "| 0x01 | role_channels | role(u8)、base(u",
@@ -1783,7 +1784,7 @@
     "tests/test_trace_core.py::test_the_host_uses_the_first_copy_of_a_describe_tag_that_does_not_repeat"
    ],
    "mutants": [],
-   "note": "ops in every describe; review4: ops is not a repeating tag - a second ops adds nothing"
+   "note": "ops in every describe; ops is not a repeating tag - a second ops adds nothing"
   },
   "core:7.4:8": {
    "text": "| 0x08 | setting | form(u8)、key_kind(u8)",
@@ -1812,6 +1813,24 @@
    "note": ""
   },
   "core:7.4:10": {
+   "text": "| 0x0A | op_name | op(u8)、flags(u8)、name",
+   "verify": [
+    "tests/test_call.py::test_a_probes_op_names_and_fields_follow_the_grammar",
+    "tests/test_call.py::test_the_describe_gives_names_and_fields"
+   ],
+   "mutants": [],
+   "note": "op_name: op, flags, name"
+  },
+  "core:7.4:11": {
+   "text": "| 0x0B | op_field | op(u8)、part(u8)、type",
+   "verify": [
+    "tests/test_call.py::test_a_probes_op_names_and_fields_follow_the_grammar",
+    "tests/test_call.py::test_the_describe_gives_names_and_fields"
+   ],
+   "mutants": [],
+   "note": "op_field: op, part, type, name"
+  },
+  "core:7.4:12": {
    "text": "- **ops の値**: base(u8) と、1 byte 以上の bitm",
    "verify": [
     "tests/test_trace_core.py::test_ops_value_form_and_the_examples"
@@ -1819,7 +1838,7 @@
    "mutants": [],
    "note": "base + 8 x n <= 256, a bitmap byte or more; outside: the fn not used"
   },
-  "core:7.4:11": {
+  "core:7.4:13": {
    "text": "- **ops** の例: op 0x10〜0x17 をすべて持つ riscv-",
    "verify": [
     "tests/test_trace_core.py::test_ops_value_form_and_the_examples"
@@ -1827,7 +1846,7 @@
    "mutants": [],
    "note": "07 02 00 10 FF and 07 02 00 10 07 decode as the example says; F9 01 invalid"
   },
-  "core:7.4:12": {
+  "core:7.4:14": {
    "text": "- どのピンにも割り当てられる機能は role_channels に候補を並べ、",
    "verify": [
     "tests/test_trace_core.py::test_a_channel_group_is_matched_whole_and_role_channels_bound_their_roles",
@@ -1839,13 +1858,159 @@
    "mutants": [],
    "note": "p4-bench's fixed groups vs rp2350's any-pin role_channels; both declared: a group whole and role_channels' candidates, a role only role_channels names bound by it alone"
   },
-  "core:7.4:13": {
+  "core:7.4:15": {
    "text": "- role_channels と channel_group は、インターフェ",
    "verify": [
     "tests/test_trace_core.py::test_a_channel_group_is_matched_whole_and_role_channels_bound_their_roles"
    ],
    "mutants": [],
    "note": "the same declarations bound an attach's arguments and a plan's assignment"
+  },
+  "core:7.4:16": {
+   "text": "- op_name: op は ops に立てた op。flags は bit ",
+   "verify": [
+    "tests/test_call.py::test_a_probes_op_names_and_fields_follow_the_grammar",
+    "tests/test_call.py::test_the_describe_gives_names_and_fields",
+    "tests/test_call.py::test_call_by_name_and_number"
+   ],
+   "mutants": [],
+   "note": "op_name for an offered op, form / lock_free, the name grammar, unique in the fn; lock_free sent outside the session"
+  },
+  "core:7.4:17": {
+   "text": "- op_field: op は form を立てた op_name の op。",
+   "verify": [
+    "tests/test_call.py::test_a_probes_op_names_and_fields_follow_the_grammar",
+    "tests/test_call.py::test_the_describe_gives_names_and_fields"
+   ],
+   "mutants": [],
+   "note": "op_field only of an op with form, in order the fixed part's fields"
+  },
+  "core:7.4:18": {
+   "text": "- 欄の後ろは、今までどおり TLV の並び（§2.3）。欄で書けない形（数を前",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip",
+    "tests/test_call.py::test_failed_and_rejected"
+   ],
+   "mutants": [],
+   "note": "TLVs after the fields are left as the rest; an op without form is sent bytes only"
+  },
+  "core:7.4:19": {
+   "text": "- 標準のインターフェースの op の名前と形は registry が持つ。示し",
+   "excluded": "no virtual profile shows op names on a standard interface; the registry (oep-spec's generator checks it) is what a host reads them from"
+  },
+  "core:7.4:20": {
+   "text": "- 値の大きさ: op_name は 2 + 24 byte、op_field ",
+   "verify": [
+    "tests/test_call.py::test_a_probes_op_names_and_fields_follow_the_grammar"
+   ],
+   "mutants": [],
+   "note": "at most 2 + 24 and 4 + 24 bytes"
+  },
+  "core:7.4:21": {
+   "text": "| type | 名前 | 形（数はリトルエンディアン、§2） |",
+   "excluded": "informative: the header row of a table (column names only)"
+  },
+  "core:7.4:22": {
+   "text": "| 1 | u8 | 1 byte |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:23": {
+   "text": "| 2 | u16 | 2 byte |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:24": {
+   "text": "| 3 | u32 | 4 byte |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:25": {
+   "text": "| 4 | u64 | 8 byte |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:26": {
+   "text": "| 5 | i8 | 1 byte、2 の補数 |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:27": {
+   "text": "| 6 | i16 | 2 byte、2 の補数 |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:28": {
+   "text": "| 7 | i32 | 4 byte、2 の補数 |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:29": {
+   "text": "| 8 | i64 | 8 byte、2 の補数 |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:30": {
+   "text": "| 9 | bool | 1 byte、0 か 1（ほかの値の要求は malfo",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "bool packed 0 / 1; the refusal of another value is the probe library's (oep-probe-arduino's host tests)"
+  },
+  "core:7.4:31": {
+   "text": "| 10 | bytes | len(u16)、len byte |",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:32": {
+   "text": "| 11 | text | len(u16)、UTF-8 の len byte ",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip"
+   ],
+   "mutants": [],
+   "note": "the field types packed and read"
+  },
+  "core:7.4:33": {
+   "text": "- type の bit 7 は並び: `count(u16)` の後に、その型",
+   "verify": [
+    "tests/test_call.py::test_fields_round_trip",
+    "tests/test_call.py::test_call_by_name_and_number",
+    "tests/test_call.py::test_a_probes_op_names_and_fields_follow_the_grammar"
+   ],
+   "mutants": [],
+   "note": "a list: count(u16) and the elements"
+  },
+  "core:7.4:34": {
+   "text": "- 時間などの単位は、欄の名前の終わりで示すことを勧める（`_ns`、`_us`",
+   "excluded": "a recommendation for names, not normative (the text says so)"
   },
   "core:7.5:1": {
    "text": "| 0x40 | firmware | text。任意の版・診断情報 |",
@@ -1982,7 +2147,7 @@
    "mutants": [
     "tests/test_trace_core.py::test_clock_is_read_at_the_request_mutant"
    ],
-   "note": "clock's boot_id = confirm's = open's; uptime_ns the clock; review4: the host's clock waits with the quick-op bound like confirm/list/describe"
+   "note": "clock's boot_id = confirm's = open's; uptime_ns the clock; the host's clock waits with the quick-op bound like confirm/list/describe"
   },
   "core:7.6:2": {
    "text": "- clock はロックの要らない読むだけの op（§6.3）である。セッション",
@@ -2195,7 +2360,7 @@
     "tests/test_trace_core.py::test_resource_number_reused_mutant",
     "tests/test_conformance_resources.py::test_common_checker_detects_resource_mutants[reuse-RESOURCE-ID]"
    ],
-   "note": "from 1, never reused; past 0xFFFFFFFF cause 2 while the old ones work; spent numbers refuse an attach before the target is touched; the resource checker takes any u32 number (review 4)"
+   "note": "from 1, never reused; past 0xFFFFFFFF cause 2 while the old ones work; spent numbers refuse an attach before the target is touched; the resource checker takes any u32 number"
   },
   "core:9:8": {
    "text": "- 閉じた資源の番号、存在しない番号は rejected no_resource",
@@ -2269,6 +2434,14 @@
    "note": "position u64, len u16, data, TLVs"
   },
   "core:10.2:2": {
+   "text": "- **詰め物（データの tag 0x7E）**: どのインターフェースのデータ",
+   "verify": [
+    "tests/test_virtual_bench_capture_formats.py::test_padding_in_a_data_frame_is_skipped"
+   ],
+   "mutants": [],
+   "note": "any length and value, before or after the TLVs the interface defines"
+  },
+  "core:10.2:3": {
    "text": "- `seq` は fn ごとのフレームの通し番号（u16、一周する。データと出",
    "verify": [
     "tests/test_trace_core.py::test_seq_counts_per_fn_from_0_at_each_subscribe_and_wraps",
@@ -2283,7 +2456,7 @@
    ],
    "note": "seq per fn from 0, 0xFFFF then 0"
   },
-  "core:10.2:3": {
+  "core:10.2:4": {
    "text": "- fn 0 は通知を送らない。",
    "verify": [
     "tests/test_trace_core.py::test_fn_0_sends_no_notifications"
@@ -2522,7 +2695,7 @@
    "note": ""
   },
   "core:11:10": {
-   "text": "| 0x21 | set | §13.5 | §13.5 | 必要 | 設定を持",
+   "text": "| 0x21 | set | §13.5 | §13.5 | 必要 | 値を変え",
    "verify": [
     "tests/test_settings.py::test_the_lock_column",
     "tests/test_settings.py::test_a_probe_of_initial_values_only_has_get_alone"
@@ -2531,7 +2704,7 @@
    "note": ""
   },
   "core:11:11": {
-   "text": "| 0x22 | unset | §13.5 | §13.5 | 必要 | 設定",
+   "text": "| 0x22 | unset | §13.5 | §13.5 | 必要 | 値を",
    "verify": [
     "tests/test_settings.py::test_the_lock_column",
     "tests/test_settings.py::test_a_probe_of_initial_values_only_has_get_alone"
@@ -2576,7 +2749,7 @@
     "tests/test_capabilities.py::test_invalid_names_say_why[oep.tools.uart-layer]"
    ],
    "mutants": [],
-   "note": "names validated: labels, length, oep. layers; review4: names.validate checks only core §12 rule 1 (labels, 2+, 48 bytes, oep.<layer>.<name>); the draft uuid./local./TLD rules are gone"
+   "note": "names validated: labels, length, oep. layers; names.validate checks core §12 rule 1 (labels, 2+, 48 bytes, oep.<layer>.<name>)"
   },
   "core:12:2": {
    "text": "2. **定義が決めるもの**: インターフェースの文書はどれも、次のチェックリ",
@@ -3083,7 +3256,7 @@
    "note": ""
   },
   "core:13.3:17": {
-   "text": "- **wire は起動の間だけの番号、保存と書き出しは名前**: channe",
+   "text": "- **wire は起動の間だけの番号、書き出しは名前**: channel、経",
    "verify": [
     "tests/test_settings.py::test_a_save_by_name_survives_moved_fns",
     "tests/test_settings.py::test_export_and_import_through_another_probe"
@@ -3296,14 +3469,23 @@
    "note": ""
   },
   "core:13.7:1": {
-   "text": "- **名前で持つ**: 保存は値を、カテゴリ（本体か、インターフェースの名前と",
+   "text": "- **別の値に当てはめない**: 保存した値を、保存したときと別の項目、key",
+   "verify": [
+    "tests/test_settings.py::test_a_save_by_name_survives_moved_fns",
+    "tests/test_settings.py::test_a_saved_value_this_firmware_cannot_take_is_left_out"
+   ],
+   "mutants": [],
+   "note": "a value of an item, key or channel that is not there is left out, not moved to another"
+  },
+  "core:13.7:2": {
+   "text": "- **名前で持つ**（できれば）: 保存は値を、カテゴリ（本体か、インターフェ",
    "verify": [
     "tests/test_settings.py::test_a_save_by_name_survives_moved_fns"
    ],
    "mutants": [],
    "note": ""
   },
-  "core:13.7:2": {
+  "core:13.7:3": {
    "text": "- **save** は明示の操作で、今の値をすべて書く。同じ内容が保存済みなら",
    "verify": [
     "tests/test_settings.py::test_save_state_and_the_next_boot",
@@ -3312,8 +3494,8 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:3": {
-   "text": "- **電源断**: 書き込みのどの時点で電源が落ちても、更新の前の完全な保存か",
+  "core:13.7:4": {
+   "text": "- **電源断**: 途中まで書いたものを完全な保存として扱わない。電源断で壊れ",
    "verify": [
     "tests/test_settings.py::test_a_failed_save[old-after0]",
     "tests/test_settings.py::test_a_failed_save[none-after1]",
@@ -3322,7 +3504,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:4": {
+  "core:13.7:5": {
    "text": "- **起動**: 持ち主が項目を宣言した後、本体は保存を読み、宣言された項目に",
    "verify": [
     "tests/test_settings.py::test_a_saved_value_this_firmware_cannot_take_is_left_out",
@@ -3331,7 +3513,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:5": {
+  "core:13.7:6": {
    "text": "- **起動の順**: 本体の channel の項目（§13.8）を、どのイン",
    "verify": [
     "tests/test_settings.py::test_save_state_and_the_next_boot",
@@ -3340,7 +3522,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:6": {
+  "core:13.7:7": {
    "text": "- **消す**: 保存を消す op は無い。host は全部の値を unset",
    "verify": [
     "tests/test_settings.py::test_unset_all_then_save_empties_the_storage"
@@ -3348,7 +3530,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:7": {
+  "core:13.7:8": {
    "text": "- 保存を持たない probe も、get、set、unset をメモリの上で持",
    "verify": [
     "tests/test_settings.py::test_a_probe_without_a_store_keeps_values_until_the_next_boot"
@@ -3356,7 +3538,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:8": {
+  "core:13.7:9": {
    "text": "| storage_state | 0 保存が無い、1 保存をすべて使えた、また",
    "verify": [
     "tests/test_settings.py::test_save_state_and_the_next_boot",
@@ -3368,7 +3550,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:9": {
+  "core:13.7:10": {
    "text": "| saved_generation | storage_state 1 なら、",
    "verify": [
     "tests/test_settings.py::test_save_state_and_the_next_boot",
@@ -3379,7 +3561,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:10": {
+  "core:13.7:11": {
    "text": "| reason | 0 なし、1 保存の形か完全性、2 使えない値（宣言の無い",
    "verify": [
     "tests/test_settings.py::test_a_saved_value_this_firmware_cannot_take_is_left_out",
@@ -3390,7 +3572,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:11": {
+  "core:13.7:12": {
    "text": "- save が成功したら（内容が同じで書き直さなかったときも）storage_",
    "verify": [
     "tests/test_settings.py::test_save_state_and_the_next_boot",
@@ -3399,7 +3581,7 @@
    "mutants": [],
    "note": ""
   },
-  "core:13.7:12": {
+  "core:13.7:13": {
    "text": "- 受けた save で書き込みか検証を終えられなければ completed f",
    "verify": [
     "tests/test_settings.py::test_a_failed_save[old-after0]",

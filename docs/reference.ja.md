@@ -3,7 +3,7 @@
 [English](reference.md)
 
 この表のモジュールが公開の API です。直接 import します（`from oep_client import riscv`）。表に無いものと、`_` で始まる名前は
-変わることがあります。probe と client の互換性は、実装する SPEC の版、protocol/interface revision、必要な宣言機能と結合試験で確認します。firmware と client の版はそれぞれ記録し、同じ版番号だけで互換性を判断しません。v1 の凍結までは wire が変更されうるため、対応する SPEC と確認した組合せを明記します。
+変わることがあります。probe と client の互換性は、実装する SPEC の版、protocol/interface revision、必要な宣言機能と結合試験で確認します。firmware と client の版はそれぞれ記録し、同じ版番号だけで互換性を判断しません。
 
 | モジュール | 中身 |
 |---|---|

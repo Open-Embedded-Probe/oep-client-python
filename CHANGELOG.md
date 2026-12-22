@@ -1,6 +1,23 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) The specification copied is oep-spec d859c8f: the conformance tests of this repository are the criterion of conformance, and "conforms to
+  OEP 1.0.0" names the specification version 1.0.0 of this package follows. The specification keeps changing and promises no compatibility.
+  The rules and the numbers are the same (REGISTRY_HASH changes with the registry's comments).
+- (JA) 写した仕様を oep-spec d859c8f にした。このリポジトリの適合の試験を適合の基準とし、「OEP 1.0.0 に準拠」は、このパッケージの 1.0.0 が
+  対応する仕様を指す。仕様は変わっていき、互換性は保証しない。規則と番号は同じ（registry のコメントが変わり、REGISTRY_HASH が変わる）。
+- (EN) The rule-by-rule map (docs/trace) is of the current specification, with tests added for the rules that had none (padding in data, names and
+  forms of ops, input hysteresis, the sets of USB transports, PWM at a session's end). tests/test_trace_table.py fails when a specification
+  with changed documents is taken in and the map is not checked again.
+- (JA) 規則ごとの対応表（docs/trace）を今の仕様に合わせ、試験の無かった規則に試験を足した（データの詰め物、op の名前と形、入力のヒステリシス、
+  USB の経路の組、セッションの終わりの PWM）。文書の変わった仕様を取り込んで表を確かめ直していないと、tests/test_trace_table.py が失敗する。
+- (EN) The virtual bench answers data_rate in every streaming configure and query but format 3's, as the specification requires (capture §3.3).
+- (JA) 仮想ベンチは、形式 3 を除くストリーミングの configure と query の応答で data_rate を返す（仕様どおり。capture §3.3）。
+- (EN) After a write that failed part way, a resync waits its full time too: the half frame it left is dropped by the probe first (transports §5).
+- (JA) 書き込みが途中で失敗した後の立て直しも、決まった時間だけ待つ。残った書きかけのフレームを、先にプローブが捨てる（transports §5）。
+- (EN) Documents reviewed: the wording about versions, links to ArduinoCore-CH32RV's moved documents, and which examples of the user guide run
+  on the virtual bench.
+- (JA) 文書を見直した: 版についての書き方、移動した ArduinoCore-CH32RV の文書へのリンク、使い方ガイドのどの例が仮想ベンチで動くか。
 
 ## 0.0.68
 - (EN) The USB stream's process reports `split_waiting_max` beside `split_dropped_frames`: the most data bytes that

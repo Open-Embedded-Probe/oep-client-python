@@ -7,8 +7,8 @@ tests peripherals with the fixtures, and captures logic and analog waveforms. Fo
 in the host: the CH32 flash controller, RAM loaders, the RP2350 boot ROM, the Cortex-M debug registers and so on live here. The probe
 knows only the wires and the DMI / DP·AP transfers.
 
-**Spec implemented: the oep-spec commit in `tests/vectors/SPEC_COMMIT`** (oep-spec versioning §2 / §6: before the freeze, revision 1
-alone does not fix the shapes, so an implementation names the commit of the spec it implements). OEP itself is in
+**Spec implemented: OEP v1, the oep-spec commit in `tests/vectors/SPEC_COMMIT`** (the version rules are in oep-spec's
+[versions and changes](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.md)). OEP itself is in
 [oep-spec](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/README.md). The history of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installing

@@ -3,7 +3,7 @@
 [English](guide.md)
 
 Python から OEP のプローブを使う手順です。プローブにつなぎ、ピンを割り当て、フィクスチャで target を動かし、波形を取り込み、
-target を書いてデバッグします。例はどれも、ハードウェアの無い仮想ベンチ（[仮想ベンチ](virtual-bench.ja.md)）でも動きます。
+target を書いてデバッグします。例は、メモとスケッチが足した interface のものを除いて、ハードウェアの無い仮想ベンチ（[仮想ベンチ](virtual-bench.ja.md)）でも動きます。
 モジュールごとの詳しい中身は [モジュール](reference.ja.md)、`oep` の命令は [`oep` の命令](cli.ja.md) にあります。
 
 ## インストール

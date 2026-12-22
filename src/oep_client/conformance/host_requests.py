@@ -10,13 +10,13 @@ from . import require, spec_identity
 
 
 REVIEWED = {
-    'interfaces/oep-if-plan.ja.md': 'da8bd60af53499573c07bc33dbd8c4df93eb61a93b91dc57907f26620ae36bbf',
-    'interfaces/oep-if-fixture.ja.md': '9601a9247ae1fe2a5a9eac8123849d902c2626e6d5a66987e745d1754aeaa0eb',
-    'docs/oep-core.ja.md': '7789bcf324dbf0e9f7dc319759b8353fd6c8732efb4107cf894e49fef967df22',
-    'interfaces/oep-if-debug.ja.md': '75cde32508c06af60483f0d22537ac9812e98efc6707bc94a8a98be3f7fe1f40',
-    'interfaces/oep-if-capture.ja.md': '9d4e7c28467f00871e9be4a46903d385ae1179dc4dbd6ff9b3b2d449167394d5',
+    'interfaces/oep-if-plan.ja.md': '198fcce52024507f8562e8e12aa53e64fbd69c82859d0fd6de967b5f3214c14f',
+    'interfaces/oep-if-fixture.ja.md': '1d8cf6cc718ab3ce714a4232076388e57ae02d1e57b3ae7a91e6aeb7ca8bd47e',
+    'docs/oep-core.ja.md': '6e101013743de0ac51fc335b69f2e986c8d64b3fe2d6b87bf52e136efe0bdfbc',
+    'interfaces/oep-if-debug.ja.md': 'f2fe9896d573f63de3a9adc61724bae3a44d81e8899a5fc2d6c806bc1250225c',
+    'interfaces/oep-if-capture.ja.md': '60880057bbeaae9d9841036fe124b414ce7c6a92815830f53a47c58142b1875b',
 }
-REVIEWED_REGISTRY_SHA256='ef667d69698a785ee52d4e9532eca31f4ddd6c54a5f49aacdc6f12e8bdccb235'
+REVIEWED_REGISTRY_SHA256='6de9d1f6382e83a8058c3f28c30b221cbd4884528ea4efbaf417662660903984'
 
 
 def reviewed_identity(spec):

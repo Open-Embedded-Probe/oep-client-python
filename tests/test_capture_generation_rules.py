@@ -115,7 +115,7 @@ def test_the_answer_rows_follow_the_mode():
     hys = c.LOGIC_USED["hysteresis_used"]                     # every answer: the P4 declares input_hysteresis (§3.8)
     assert rows[c.ONE_SHOT] == [c.ACTUAL_RATE, c.LAYOUT, hys, c.ACTUAL_SAMPLES]
     assert rows[c.REPEAT] == [c.ACTUAL_RATE, c.LAYOUT, hys, c.ACTUAL_SAMPLES, c.ACTUAL_SEGMENTS]
-    assert rows[c.STREAMING] == [c.ACTUAL_RATE, c.LAYOUT, hys, c.STREAM_BUFFER]   # the optional stream_buffer (§3.3) too
+    assert rows[c.STREAMING] == [c.ACTUAL_RATE, c.LAYOUT, hys, c.STREAM_BUFFER, c.DATA_RATE]   # stream_buffer: optional (§3.3)
     assert lc.configure(rate=1_000_000, samples=100).segments == 1      # one-shot: one segment, no row for it
 
 

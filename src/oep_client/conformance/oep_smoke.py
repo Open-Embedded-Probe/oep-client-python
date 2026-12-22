@@ -7,10 +7,10 @@ import struct
 from . import ops, require, tlvs
 
 REVIEWED_INTERFACES = {  # oep-spec interfaces/
-    'oep-if-fixture.ja.md': '9601a9247ae1fe2a5a9eac8123849d902c2626e6d5a66987e745d1754aeaa0eb',
-    'oep-if-plan.ja.md': 'da8bd60af53499573c07bc33dbd8c4df93eb61a93b91dc57907f26620ae36bbf',
-    'oep-if-debug.ja.md': '75cde32508c06af60483f0d22537ac9812e98efc6707bc94a8a98be3f7fe1f40',
-    'oep-if-common.ja.md': '25fed0b1b8b7f246a8b71d02cea810249803b1c3c1e9c3df466c04f38687f70c',
+    'oep-if-fixture.ja.md': '1d8cf6cc718ab3ce714a4232076388e57ae02d1e57b3ae7a91e6aeb7ca8bd47e',
+    'oep-if-plan.ja.md': '198fcce52024507f8562e8e12aa53e64fbd69c82859d0fd6de967b5f3214c14f',
+    'oep-if-debug.ja.md': 'f2fe9896d573f63de3a9adc61724bae3a44d81e8899a5fc2d6c806bc1250225c',
+    'oep-if-common.ja.md': '6be73881b5530605edb9b2e813db0ed286a971507f77649f3d5a5ac9c8984a25',
 }
 
 

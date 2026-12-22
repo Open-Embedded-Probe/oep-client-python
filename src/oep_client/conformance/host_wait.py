@@ -6,8 +6,8 @@ from .. import registry as _reg
 SAVE=_reg.CORE.op['save']  # fn 0's save (core §13.7)
 
 
-REVIEWED={'docs/oep-core.ja.md':'7789bcf324dbf0e9f7dc319759b8353fd6c8732efb4107cf894e49fef967df22',
-          'docs/oep-transports.ja.md':'4358a9defefb7131b2153caab43321686b6840aa4fe2b72824352c80e1ff7e89'}
+REVIEWED={'docs/oep-core.ja.md':'6e101013743de0ac51fc335b69f2e986c8d64b3fe2d6b87bf52e136efe0bdfbc',
+          'docs/oep-transports.ja.md':'285902e18c6efde66f9c7d9eccdd8aedb628770614e0b9c5e899e012e7577e89'}
 QUICK_MS=1000  # core_quick_op_max_ms
 
 

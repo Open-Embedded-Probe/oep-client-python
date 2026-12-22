@@ -1,13 +1,15 @@
 """Check the rule-by-rule trace (docs/trace/<doc>.json) against oep-spec and the test suite.
 
-docs/trace/<doc>.json: {"spec_commit": "...", "units": {"<doc>:<section>:<n>": {"text": "<the unit's first 40 characters>",
+docs/trace/<doc>.json: {"sha256": "<the document's>", "units": {"<doc>:<section>:<n>": {"text": "<the unit's first 40 characters>",
 "verify": [pytest node ids], "mutants": [pytest node ids], "note": "..."} | {"text": ..., "excluded": "<why>"}}}
 
 Every unit tools/spec_units.py lists must be there with the same text; a unit not excluded needs a verify test; every
-node id named must be collected and pass.
+node id named must be collected and pass. A table without a problem gets the document's sha256: tests/test_trace_table.py
+compares it with the synced spec's, so a sync that changes a document fails there until this ran on it again.
 
     python tools/check_trace.py <oep-spec checkout> [doc ...]
 """
+import hashlib
 import json
 import subprocess
 import sys
@@ -65,6 +67,12 @@ def main() -> int:
         print(f"{doc:13s} {n:4d} units, {excluded:3d} excluded, {mutated:3d} with a mutant")
     for p in problems:
         print("PROBLEM", p)
+    if not problems:
+        for doc in docs:
+            path = ROOT / "docs" / "trace" / f"{doc}.json"
+            table = {"sha256": hashlib.sha256((spec / DOCS[doc]).read_bytes()).hexdigest(),
+                     "units": json.loads(path.read_text())["units"]}
+            path.write_text(json.dumps(table, ensure_ascii=False, indent=1) + "\n")
     return 1 if problems else 0
 
 

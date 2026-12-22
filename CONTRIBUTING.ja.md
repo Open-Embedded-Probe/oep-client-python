@@ -20,9 +20,15 @@ OEP_HW_BOARDS=<board id> OEP_HW_NOFLASH=1 uv run pytest tests/hw -m hw   # 実�
 checkout から `OEP_SPEC_DIR=<checkout> tools/sync_registry.sh` で写します（`OEP_SPEC_REF` で HEAD 以外の commit を選べます。commit と
 ファイルの hash は `tests/vectors/SPEC_COMMIT` / `SPEC_SHA256` に残ります）。
 
+## 適合の試験
+
+このリポジトリの適合の試験は、OEP v1 への適合の基準です（[SPEC からの適合検査](docs/conformance-checks.ja.md)）。仕様を取り込んだら、
+検査器の固定と[規則ごとの対応表](docs/trace/README.ja.md)を見直し、`tools/check_trace.py <checkout>` を通します。仕様の規則が変わったら、
+試験と表の行も直します。
+
 ## 文書
 
-文書は日本語（`.ja.md`）と英語（`.md`）を同じ変更で直します。oep-spec の凍結（`v1.0.0`）までは日本語が正です。文書は今の状態だけを
+文書は日本語（`.ja.md`）と英語（`.md`）を同じ変更で直します。文書は今の状態だけを
 書き、変更の履歴は CHANGELOG.md に書きます。
 
 ## リリース

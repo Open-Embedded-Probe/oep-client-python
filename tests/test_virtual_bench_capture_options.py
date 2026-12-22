@@ -80,6 +80,23 @@ def test_the_glitch_filter_hides_short_pulses_from_the_data_and_the_trigger():
     assert detail(lc, base() + twice) == m.MALFORMED
 
 
+# ---- §3.8: input hysteresis --------------------------------------------------------------------------------------
+def test_input_hysteresis_is_off_unsent_and_said_in_every_answer():
+    """§3.8: unsent, a probe whose states hold off has it off; the answer always says what is used; a state not among the
+    declared ones is refused with the tag; a probe without the declaration refuses the row and says nothing."""
+    ep, hst, lc, clock = logic(2)
+    used = lambda **options: lc.configure(rate=1000, samples=8, options=options).used["hysteresis_used"]
+    assert not used() and not used(input_hysteresis=0) and used(input_hysteresis=1)
+    row = lambda v: base() + m.tlv(T["input_hysteresis"], bytes([v]), critical=True)
+    assert refused(lc, row(2)) == T["input_hysteresis"] | c.CRITICAL
+    options = ep.captures[lc.fn].options
+    options.hysteresis = 0b10                                # on alone: used unsent, off refused
+    assert used() and refused(lc, row(0)) == T["input_hysteresis"] | c.CRITICAL
+    options.hysteresis = 0                                   # not declared
+    assert "hysteresis_used" not in lc.configure(rate=1000, samples=8).used
+    assert refused(lc, row(1)) == T["input_hysteresis"] | c.CRITICAL
+
+
 # ---- §3.8: external clock and format 3 ---------------------------------------------------------------------------
 def test_the_clock_line_is_no_channel_and_samples_count_its_edges():
     ep, hst, lc, clock = logic(4)
@@ -105,6 +122,17 @@ def test_a_qualifier_keeps_the_edges_its_line_allows():
     edges = [e for e in range(64) if e >> 1 & 1][:16]
     assert [t for t, _ in rows] == [(e + 1) * 100_000 for e in edges]
     assert [s for _, s in rows] == [e & 0b1111 for e in edges]   # w 4 (3 channels); the qualifier's bit always 1
+
+
+def test_a_stream_in_format_3_gives_no_data_rate():
+    """§3.3 data_rate: format 3's volume is the signal's, so its streaming answer has none; the same clock in format 0
+    gives the rate asked for (the fastest clock that may come) times w bits."""
+    ep, hst, lc, clock = logic(4)
+    options = {"clock": (0, EDGE["rising"], None, 0)}
+    timed = lc.configure(rate=8000, mode=c.STREAMING, data_format=FMT["state_timed"], options=options, query=True)
+    assert (timed.format, timed.data_rate) == (FMT["state_timed"], None)
+    plain = lc.configure(rate=8000, mode=c.STREAMING, options=options, query=True)
+    assert plain.data_rate == 8000 * plain.width // 8
 
 
 @pytest.mark.parametrize("edge, phase", [("rising", 100_000), ("falling", 50_000), ("both", 50_000)])

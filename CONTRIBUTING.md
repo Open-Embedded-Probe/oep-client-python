@@ -21,10 +21,15 @@ oep-spec's test vectors (`tests/vectors/*.json`; `tests/test_spec_vectors.py` ma
 are copied from a named oep-spec checkout with `OEP_SPEC_DIR=<checkout> tools/sync_registry.sh` (`OEP_SPEC_REF` chooses a commit other
 than HEAD; the commit and the file hashes stay in `tests/vectors/SPEC_COMMIT` / `SPEC_SHA256`).
 
+## Conformance tests
+
+The conformance tests of this repository are the criterion of conformance to OEP v1 ([Conformance checks from the SPEC](docs/conformance-checks.md)).
+After taking in the spec, review the checkers' pins and [the rule-by-rule map](docs/trace/README.md), and run `tools/check_trace.py <checkout>` until
+it passes. When a rule of the spec changes, its tests and rows of the map change with it.
+
 ## Documents
 
-Documents are changed in Japanese (`.ja.md`) and English (`.md`) in the same change. Until oep-spec's freeze (`v1.0.0`) the Japanese is
-authoritative. Documents describe the current state only; the history of changes goes in CHANGELOG.md.
+Documents are changed in Japanese (`.ja.md`) and English (`.md`) in the same change. Documents describe the current state only; the history of changes goes in CHANGELOG.md.
 
 ## Releases
 

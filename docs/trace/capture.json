@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "60880057bbeaae9d9841036fe124b414ce7c6a92815830f53a47c58142b1875b",
  "units": {
   "capture:0:1": {
    "text": "| `oep.fixture.logic` | 1 | ロジック（1 トラック）",
@@ -48,7 +48,7 @@
    "text": "- **形式によらないもの**: 区画、position（その形式のバイト列での",
    "verify": [
     "tests/test_virtual_bench_capture_format_2.py::test_a_trigger_is_judged_on_the_original_samples",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
    ],
    "mutants": [],
    "note": ""
@@ -65,21 +65,12 @@
   "capture:1:5": {
    "text": "- **確かさ**: 形式とチャネルの運び方ごとに、可逆（値と時刻が確か）か要約",
    "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch: a pulse inside an interval (level the same, the change bit 1) and an odd count]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch across contiguous segments: the change at the boundary is counted in the next segment's interval 0]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch after a gap: the segment's first sample is compared with nothing]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[sample drops a pulse shorter than D; any_high and any_low keep their level]",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction",
     "tests/test_virtual_bench_capture_format_2.py::test_the_shared_vectors_are_made_and_read_back[packed 10 bit, no frame]",
     "tests/test_virtual_bench_capture_format_2.py::test_the_shared_vectors_are_made_and_read_back[minmax and sum together, D 16, a partial interval]",
     "tests/test_virtual_bench_capture_format_2.py::test_one_shot_blocks_hold_each_channels_part_in_the_layouts_order"
@@ -88,12 +79,15 @@
    "note": ""
   },
   "capture:1:6": {
-   "text": "- **最悪の帯域**は configure の応答から start の前に計算",
+   "text": "- **データの速さ**は configure の応答から start の前に計",
    "verify": [
-    "tests/test_capture_blocks.py::test_worst_bytes_matches_the_spec_example"
+    "tests/test_capture_blocks.py::test_block_bytes_fixed_by_the_setting",
+    "tests/test_virtual_bench_capture_formats.py::test_streaming_answer_gives_the_data_rate",
+    "tests/test_virtual_bench_capture_format_2.py::test_streaming_answer_gives_the_data_rate_of_the_analog_formats",
+    "tests/test_virtual_bench_capture_options.py::test_a_stream_in_format_3_gives_no_data_rate"
    ],
    "mutants": [],
-   "note": ""
+   "note": "the volume of formats 0, 1, 2, 4 is the setting's"
   },
   "capture:1.1:1": {
    "text": "| `w` | 1〜128 の整数 | 1 サンプルのビット数。probe が選",
@@ -237,7 +231,7 @@
     "tests/test_trace_capture.py::test_repeat_segments_take_the_samples_asked_and_end_padded"
    ],
    "mutants": [],
-   "note": "segment length ceil(N*w/8) (pack_samples and Config.bytes); review3: the last byte past N*w ignored (dirty pad), and a repeat w 3 segment of 10 samples ends padded in 4 bytes"
+   "note": "segment length ceil(N*w/8) (pack_samples and Config.bytes); the last byte past N*w ignored (dirty pad), and a repeat w 3 segment of 10 samples ends padded in 4 bytes"
   },
   "capture:1.1:9": {
    "text": "5. w が 8 の倍数のとき、サンプルは `w/8` バイトの little ",
@@ -247,7 +241,7 @@
     "tests/test_trace_capture.py::test_logic_three_bit_samples_through_the_bench"
    ],
    "mutants": [],
-   "note": "w 16: a sample is the 2-byte little-endian integer; review3: w not a multiple of 8 crosses bytes (w 3 sample 2)"
+   "note": "w 16: a sample is the 2-byte little-endian integer; w not a multiple of 8 crosses bytes (w 3 sample 2)"
   },
   "capture:1.1:10": {
    "text": "| 1 ビットずつ詰める probe、1 本 | 1 | [0] | サンプル ",
@@ -480,244 +474,173 @@
    "note": "the example's s/o/b read the value whatever the other bits hold"
   },
   "capture:1.3:1": {
+   "text": "| 0 | raw | 1 | — | 全サンプル（下の raw の部分） |",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
+   ],
+   "mutants": [],
+   "note": "raw: every sample"
+  },
+  "capture:1.3:2": {
+   "text": "| 1 | sample | 2 以上 | 1 | 元のサンプル k·D の値（",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[sample drops a pulse shorter than D; any_high and any_low keep their level]",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
+   ],
+   "mutants": [],
+   "note": "sample: the interval's first"
+  },
+  "capture:1.3:3": {
+   "text": "| 2 | any_high | 2 以上 | 1 | 区間に 1 のサンプルが",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[sample drops a pulse shorter than D; any_high and any_low keep their level]",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
+   ],
+   "mutants": [],
+   "note": "any_high: OR"
+  },
+  "capture:1.3:4": {
+   "text": "| 3 | any_low | 2 以上 | 1 | 区間に 0 のサンプルが ",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[sample drops a pulse shorter than D; any_high and any_low keep their level]",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
+   ],
+   "mutants": [],
+   "note": "any_low: AND"
+  },
+  "capture:1.3:5": {
+   "text": "| 4 | change_latch | 2 以上 | 2 | ビット 0: 区",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch: a pulse inside an interval (level the same, the change bit 1) and an odd count]",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
+   ],
+   "mutants": [],
+   "note": "change_latch: the last sample, and whether any changed"
+  },
+  "capture:1.3:6": {
+   "text": "- 5 以上は予約。OEP が足す（たとえば区間の変化の数）。足す運び方も、1 ",
+   "verify": [
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_contract"
+   ],
+   "mutants": [],
+   "note": "a kind past the defined ones is unsupported"
+  },
+  "capture:1.3:7": {
+   "text": "- **change_latch の「前のサンプル」**: 区間の最初のサンプル",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch across contiguous segments: the change at the boundary is counted in the next segment's interval 0]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch after a gap: the segment's first sample is compared with nothing]",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_repeat_change_latch_follows_the_segment_before"
+   ],
+   "mutants": [],
+   "note": "compared with the sample before where contiguous, else with nothing"
+  },
+  "capture:1.3:8": {
+   "text": "- **change_latch のビットの関係**: 前の区間のビット 0（ブ",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch: a pulse inside an interval (level the same, the change bit 1) and an odd count]",
+    "tests/test_capture_blocks.py::test_a_change_latch_start_that_does_not_follow_is_broken"
+   ],
+   "mutants": [],
+   "note": "levels and change bit agree; a start that does not follow is broken"
+  },
+  "capture:1.3:9": {
+   "text": "- **ブロック**: 区画のデータはブロックの並び。ブロックは元のサンプル L",
+   "verify": [
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_repeat_change_latch_follows_the_segment_before",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_streaming_blocks_per_segment_and_a_short_end",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_contract"
+   ],
+   "mutants": [],
+   "note": "L a multiple of 8 and of every D, within block_max; the grid from each segment's sample 0; a short last block"
+  },
+  "capture:1.3:10": {
    "text": "| 部分 | 長さ | 中身 |",
    "excluded": "a table's heading row: the rows below carry its rules"
   },
-  "capture:1.3:2": {
-   "text": "| fallback | ceil(E / 8) byte | ビット e が ",
-   "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:3": {
-   "text": "| start_level | ceil(E / 8) byte | ビット e",
-   "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:4": {
-   "text": "| n | u32 | 出来事の数 |",
-   "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:5": {
-   "text": "| raw の部分 | ceil(r · w_b / 8) byte | サンプ",
-   "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:6": {
-   "text": "| 出来事 | n × 4 byte | tick(u16)、ch(u8: e)",
-   "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:7": {
-   "text": "- 形式 1 の応答の layout は w = R、C = R、pos = 0",
-   "verify": [
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_with_every_channel_events_has_w_and_c_0",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:8": {
-   "text": "- **start_level**: 直前のサンプルが同じ世代にあり、隙間なく続",
-   "verify": [
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_repeat_start_level_follows_the_segment_before",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:9": {
-   "text": "- **刻み**: チャネル e の刻み t はブロックの元のサンプル `[t ",
-   "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:1.3:10": {
-   "text": "- **出来事**: その刻みの中で、レベルが 1 回以上変わったときだけ 1 ",
-   "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
   "capture:1.3:11": {
-   "text": "- **fallback**: そのチャネルの、このブロックの出来事が L / ",
+   "text": "| raw の部分 | ceil(r · w / 8) byte | raw の",
    "verify": [
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback",
-    "tests/test_virtual_bench_capture_formats.py::test_logic_waves_quiet_and_uart_lines_carry_few_events"
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_capture_blocks.py::test_raw_part_at_the_layouts_w"
    ],
    "mutants": [],
-   "note": ""
+   "note": "the raw part at the layout's w"
   },
   "capture:1.3:12": {
-   "text": "- **確かさ**: D = 1 のチャネルは可逆。D > 1 のチャネルは、変",
+   "text": "| 縮約の部分 | ceil(R / 8) byte | 先頭に **start",
    "verify": [
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and events mixed: a raw channel and a D 4 events channel-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 1 events past L / 8 bytes: fallback required-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[D 2 events past L / 8 bytes: fallback for D > 1-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level across contiguous segments: the change at the boundary is counted in the next segment-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[start_level after a gap is the segment's first sample: no change counted at the boundary-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a partial last block (r 8) and a partial last tick (D 16)-True]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-False]",
-    "tests/test_capture_blocks.py::test_logic_blocks_read_back[a count saturates at 127 (D 256)-True]",
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch: a pulse inside an interval (level the same, the change bit 1) and an odd count]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch across contiguous segments: the change at the boundary is counted in the next segment's interval 0]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch after a gap: the segment's first sample is compared with nothing]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[sample drops a pulse shorter than D; any_high and any_low keep their level]",
+    "tests/test_capture_blocks.py::test_segment_columns_random"
    ],
    "mutants": [],
-   "note": ""
+   "note": "start bits, then the reduced channels in role order, packed"
   },
   "capture:1.3:13": {
-   "text": "- **最悪の帯域**（byte / ブロック）: `2·ceil(E/8) +",
+   "text": "- ブロックの中のチャネル c の区間の数は `ceil(r / D_c)`（完",
    "verify": [
-    "tests/test_capture_blocks.py::test_worst_bytes_matches_the_spec_example"
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[raw and the four reductions, a partial last block (r 8) and a partial last interval (D 16)]",
+    "tests/test_capture_blocks.py::test_segment_columns_random",
+    "tests/test_capture_blocks.py::test_block_bytes_fixed_by_the_setting"
    ],
    "mutants": [],
-   "note": ""
+   "note": "a partial last interval has its value"
   },
   "capture:1.3:14": {
-   "text": "- **遅れ**: probe は出来事の数 n を先頭に置くので、1 ブロック",
+   "text": "- 形式 1 の応答の layout は raw のチャネルだけ: C = ra",
    "verify": [
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_streaming_blocks_per_segment_and_a_short_end"
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_with_every_channel_reduced_has_w_and_c_0"
    ],
    "mutants": [],
-   "note": ""
+   "note": "layout of the raw channels only; all reduced: w = C = 0"
   },
   "capture:1.3:15": {
-   "text": "- 出来事をソフトで作る probe は、32 bit の語で比べて変化の無い語",
-   "excluded": "advice for a probe that makes its events in software (an ESP32-P4's way to keep up); no rule on the wire"
+   "text": "- **帯域は決まっている**: 完全なブロックはどれも `B = ceil(L",
+   "verify": [
+    "tests/test_capture_blocks.py::test_block_bytes_fixed_by_the_setting",
+    "tests/test_virtual_bench_capture_formats.py::test_streaming_answer_gives_the_data_rate",
+    "tests/test_virtual_bench_capture_format_2.py::test_streaming_answer_gives_the_data_rate_of_the_analog_formats",
+    "tests/test_virtual_bench_capture_options.py::test_a_stream_in_format_3_gives_no_data_rate",
+    "tests/test_virtual_bench_capture_formats.py::test_logic_waves_quiet_and_uart_lines_reduced"
+   ],
+   "mutants": [],
+   "note": "a full block's bytes and the data rate are fixed whatever the signal"
+  },
+  "capture:1.3:16": {
+   "text": "- **確かさ**: raw は可逆。sample は区間の先頭の 1 サンプル",
+   "verify": [
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[change_latch: a pulse inside an interval (level the same, the change bit 1) and an odd count]",
+    "tests/test_capture_blocks.py::test_logic_blocks_read_back[sample drops a pulse shorter than D; any_high and any_low keep their level]"
+   ],
+   "mutants": [],
+   "note": "what each carriage tells for certain"
+  },
+  "capture:1.3:17": {
+   "text": "- **遅れ**: probe はブロックごとに送ってよいので、streamin",
+   "verify": [
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_streaming_blocks_per_segment_and_a_short_end",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
+   ],
+   "mutants": [],
+   "note": "block_max bounds L"
   },
   "capture:1.4:1": {
    "text": "| 運び方 | チャネルの部分の中身（ビットで詰める、§1 のビットの定義） |",
@@ -772,10 +695,13 @@
    "note": ""
   },
   "capture:1.4:7": {
-   "text": "- **最悪の帯域**は固定の大きさ: 各チャネルの部分の byte 数の和（例",
+   "text": "- **帯域**は決まっている: 各チャネルの部分の byte 数の和（例: 1",
    "verify": [
     "tests/test_virtual_bench_capture_format_2.py::test_one_shot_blocks_hold_each_channels_part_in_the_layouts_order",
-    "tests/test_virtual_bench_capture_format_2.py::test_repeat_and_streaming_begin_their_blocks_at_each_segments_sample_0"
+    "tests/test_virtual_bench_capture_format_2.py::test_repeat_and_streaming_begin_their_blocks_at_each_segments_sample_0",
+    "tests/test_virtual_bench_capture_formats.py::test_streaming_answer_gives_the_data_rate",
+    "tests/test_virtual_bench_capture_format_2.py::test_streaming_answer_gives_the_data_rate_of_the_analog_formats",
+    "tests/test_virtual_bench_capture_options.py::test_a_stream_in_format_3_gives_no_data_rate"
    ],
    "mutants": [],
    "note": ""
@@ -796,7 +722,7 @@
     "tests/test_trace_capture.py::test_an_analog_pin_and_a_wire_connection_refuse_each_other"
    ],
    "mutants": [],
-   "note": "analog and logic / gpio on one pin refused unavailable whichever comes second, also in one request; review3: analog plan vs a debug attach on one pin, refused whichever comes second"
+   "note": "analog and logic / gpio on one pin refused unavailable whichever comes second, also in one request; analog plan vs a debug attach on one pin, refused whichever comes second"
   },
   "capture:1.4:10": {
    "text": "- **plan を取ってもピンの電気的な状態は変わらない**（core §8）",
@@ -814,7 +740,7 @@
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[pin_output-ONE-SHOT]",
     "tests/test_conformance_analog.py::test_semantic_faults_are_detected[pin_output-RAW]"
    ],
-   "note": "plan and configure change no pin; logic never; the analog pad leaves idle at start; review2: the pin as before the plan through analog plan/configure/completion, a pull idle kept by logic"
+   "note": "plan and configure change no pin; logic never; the analog pad leaves idle at start; the pin as before the plan through analog plan/configure/completion, a pull idle kept by logic"
   },
   "capture:1.4:11": {
    "text": "- アナログの取得が止まるとpadを空きの状態へ戻す（stop、完了、state",
@@ -947,7 +873,7 @@
     "tests/test_trace_capture.py::test_an_error_end_still_sends_the_rest_before_write_pos"
    ],
    "mutants": [],
-   "note": "after stop the rest goes regardless of min_bytes/max_delay; coverage() tells reached vs complete; error: write_pos rule; review3: an error end sends the batched rest up to write_pos"
+   "note": "after stop the rest goes regardless of min_bytes/max_delay; coverage() tells reached vs complete; error: write_pos rule; an error end sends the batched rest up to write_pos"
   },
   "capture:2.1:10": {
    "text": "3. ストリーミングでは区画の出来事を送らない（stopped は送る）。",
@@ -993,7 +919,7 @@
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[no_gap-REPEAT]",
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[no_resume-RELEASE]"
    ],
-   "note": "repeat: readable until released, state 5 when full, resumes with flags bit0; review3: a kept segment reads until released, then gap"
+   "note": "repeat: readable until released, state 5 when full, resumes with flags bit0; a kept segment reads until released, then gap"
   },
   "capture:2.2:3": {
    "text": "| ストリーミング | probe の都合の区切り（DMA の 1 回ぶんなど）",
@@ -1082,7 +1008,7 @@
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[no_gap-REPEAT]",
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[no_short-SHORT-STOP]"
    ],
-   "note": "flags bit0 gap, bit1 short, bit2 slipped; review5: bit1 only for a segment stop ended (an early-trigger segment is short without it)"
+   "note": "flags bit0 gap, bit1 short, bit2 slipped; bit1 only for a segment stop ended (an early-trigger segment is short without it)"
   },
   "capture:2.2:11": {
    "text": "| generation | この区画の世代（冒頭の非再利用の規則） |",
@@ -1170,7 +1096,7 @@
    "mutants": [
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[discard_committed-ERROR]"
    ],
-   "note": "only whole settled bytes go early (w 3: 3-byte steps); after an error the host drops from write_pos; review2: committed segments and bytes unchanged by a later error (lifetime test); review3: repeat segments end with their padding byte"
+   "note": "only whole settled bytes go early (w 3: 3-byte steps); after an error the host drops from write_pos; committed segments and bytes unchanged by a later error (lifetime test); repeat segments end with their padding byte"
   },
   "capture:2.2:18": {
    "text": "- flags bit2 は、probe が自分で遅れを見つけられるときに立てる",
@@ -1239,7 +1165,7 @@
    "mutants": [
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[old_start_shape-ONE-SHOT]"
    ],
-   "note": "start: its op number, lock (session 0 -> session_required) or lock-free, its answer form, in describe's ops; review5: the client takes the generation of a completed-failed start"
+   "note": "start: its op number, lock (session 0 -> session_required) or lock-free, its answer form, in describe's ops; the client takes the generation of a completed-failed start"
   },
   "capture:3.2:3": {
    "text": "| 0x12 | stop | — | — | 必要 | 必須 |",
@@ -1433,7 +1359,7 @@
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[generation_zero-GEN-EXHAUST]",
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[wrap_to_one-GEN-EXHAUST]"
    ],
-   "note": "read/release name the generation, another is cause 6 (before release's no-op); 0 before start; review3: release / read naming 0 before the first start; another cause 6"
+   "note": "read/release name the generation, another is cause 6 (before release's no-op); 0 before start; release / read naming 0 before the first start; another cause 6"
   },
   "capture:3.2:17": {
    "text": "- readの要求位置が使い回された/押し出された場合、次の読める位置へ進めてg",
@@ -1470,7 +1396,7 @@
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[no_resume-RELEASE]",
     "tests/test_conformance_capture_serial.py::test_actual_capture_faults[unsigned_release]"
    ],
-   "note": "release repeat only, inclusive by core §2.6, unfinished kept, resumes 5 -> 3 with bit0, no stopped; review2: an unfinished serial is not freed, streaming release changes nothing; review5: the models free only in states 3 and 5"
+   "note": "release repeat only, inclusive by core §2.6, unfinished kept, resumes 5 -> 3 with bit0, no stopped; an unfinished serial is not freed, streaming release changes nothing; the models free only in states 3 and 5"
   },
   "capture:3.2:19": {
    "text": "- read が実際に返す量は probe が決める（max 以下で、応答が m",
@@ -1566,7 +1492,7 @@
     "tests/test_trace_capture.py::test_state_table_stop_force_release[0-True]"
    ],
    "mutants": [],
-   "note": "state 0's row: configure, start, stop, force, release and the automatic column; review2: stop in state 0 asserted to change nothing (snapshot)"
+   "note": "state 0's row: configure, start, stop, force, release and the automatic column; stop in state 0 asserted to change nothing (snapshot)"
   },
   "capture:3.2:22": {
    "text": "| 1 設定済み | → 1 | → 2（トリガあり）/ 3。世代 +1、区画は",
@@ -1581,7 +1507,7 @@
     "tests/test_capture_rules.py::test_model_release_in_state_1_or_6_does_nothing[stop-AnalogModel]"
    ],
    "mutants": [],
-   "note": "state 1's row: configure, start, stop, force, release and the automatic column; review2: start from a stopped repeat (state 1 with segments) clears them, gen+1, 3 / 2 with a trigger; stop in 1 changes nothing; review5: the logic/analog models' release in state 1 does nothing"
+   "note": "state 1's row: configure, start, stop, force, release and the automatic column; start from a stopped repeat (state 1 with segments) clears them, gen+1, 3 / 2 with a trigger; stop in 1 changes nothing; the logic/analog models' release in state 1 does nothing"
   },
   "capture:3.2:23": {
    "text": "| 2 トリガ待ち | unavailable 6 | unavailable ",
@@ -1596,7 +1522,7 @@
     "tests/test_trace_capture.py::test_the_trigger_takes_state_2_to_3[True]"
    ],
    "mutants": [],
-   "note": "state 2's row: configure, start, stop, force, release and the automatic column; review2: the automatic error asserted to come from state 2; review3: the trigger takes 2 to 3 (triggered), not done yet"
+   "note": "state 2's row: configure, start, stop, force, release and the automatic column; the automatic error asserted to come from state 2; the trigger takes 2 to 3 (triggered), not done yet"
   },
   "capture:3.2:24": {
    "text": "| 3 取得中 | unavailable 6 | unavailable 6 ",
@@ -1624,7 +1550,7 @@
     "tests/test_trace_capture.py::test_state_table_stop_force_release[4-True]"
    ],
    "mutants": [],
-   "note": "state 4's row: configure, start, stop, force, release and the automatic column; review2: stop in state 4 asserted to change nothing (snapshot, data kept)"
+   "note": "state 4's row: configure, start, stop, force, release and the automatic column; stop in state 4 asserted to change nothing (snapshot, data kept)"
   },
   "capture:3.2:26": {
    "text": "| 5 止まっている | unavailable 6 | unavailable",
@@ -1654,7 +1580,7 @@
     "tests/test_capture_rules.py::test_model_release_in_state_1_or_6_does_nothing[error-AnalogModel]"
    ],
    "mutants": [],
-   "note": "state 6's row: configure, start, stop, force, release and the automatic column; review5: the logic/analog models' release in state 6 does nothing"
+   "note": "state 6's row: configure, start, stop, force, release and the automatic column; the logic/analog models' release in state 6 does nothing"
   },
   "capture:3.3:1": {
    "text": "| 0x01 | mode | u8: 1 ワンショット、2 リピート、3 スト",
@@ -2059,7 +1985,7 @@
    "mutants": [
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[lone_pretrigger-CONTRACT]"
    ],
-   "note": "pretrigger only with a non-0 trigger, default 0; review2: omitted with a trigger it is 0 (trigger_index 0, whole segment)"
+   "note": "pretrigger only with a non-0 trigger, default 0; omitted with a trigger it is 0 (trigger_index 0, whole segment)"
   },
   "capture:3.3:7": {
    "text": "| 0x07 | frontend | role(u8)、frontend(u8",
@@ -2129,7 +2055,7 @@
   "capture:3.3:11": {
    "text": "| 0x0B | block_max | u32: ブロックの長さ L の上限（",
    "verify": [
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction",
     "tests/test_virtual_bench_capture_format_2.py::test_what_it_cannot_do_is_refused_with_the_tag_as_received"
    ],
    "mutants": [],
@@ -2222,7 +2148,7 @@
     "tests/test_conformance_logic.py::test_side_effect_faults_detected[mode3_accepted-CONTRACT]",
     "tests/test_conformance_analog.py::test_semantic_faults_are_detected[mode3_accepted-RAW-TAGS]"
    ],
-   "note": "the contract's malformed / unsupported (tag as received) / cause 6 cases, configure and query, nothing changed; review3: mode 2 pretrigger vs samples; mode 3 bounded by max_pretrigger only; type 0 sent as 0, 0"
+   "note": "the contract's malformed / unsupported (tag as received) / cause 6 cases, configure and query, nothing changed; mode 2 pretrigger vs samples; mode 3 bounded by max_pretrigger only; type 0 sent as 0, 0"
   },
   "capture:3.3:13": {
    "text": "- **critical の bit**: 「送るか」の欄が critical ",
@@ -2315,7 +2241,7 @@
     "tests/test_virtual_bench_capture_trigger_source.py::test_refusals"
    ],
    "mutants": [],
-   "note": "types 1-2 logic, 3-4 analog, others unsupported; edge values 0/1/2; review3: analog cross up / down on the o/b value"
+   "note": "types 1-2 logic, 3-4 analog, others unsupported; edge values 0/1/2; analog cross up / down on the o/b value"
   },
   "capture:3.3:18": {
    "text": "- **アーム**: trigger_opts の arm 1（既定）では、pr",
@@ -2368,7 +2294,7 @@
     "tests/test_capture_rules.py::test_an_early_trigger_segment_is_short_without_bit1[2]"
    ],
    "mutants": [],
-   "note": "samples include the pretrigger; early trigger short with smaller index; force's index and triggered; immediate no triggered; review5: the early-trigger short segment carries no flags bit1 (stop only)"
+   "note": "samples include the pretrigger; early trigger short with smaller index; force's index and triggered; immediate no triggered; the early-trigger short segment carries no flags bit1 (stop only)"
   },
   "capture:3.3:23": {
    "text": "- **rate**: 宣言したrate_rangeの中で、その役割/モード/設",
@@ -2384,9 +2310,13 @@
     "tests/test_virtual_bench_capture_rates.py::test_upper_lower_and_equal_distance_rates[750-None]"
    ],
    "mutants": [],
-   "note": "nearest kept rate, out of range unsupported (rate), analog's lower top rounded into; review3: no rate in range kept for 4 roles -> unsupported (rate), exact path fixed; equal distance either"
+   "note": "nearest kept rate, out of range unsupported (rate), analog's lower top rounded into; no rate in range kept for 4 roles -> unsupported (rate); equal distance either"
   },
   "capture:3.3:24": {
+   "text": "- **取り込める**とは、probe の取り込みの回路と、データをメモリへ移す",
+   "excluded": "what a probe's capture circuit and memory path keep is hardware; the virtual bench has neither (its rates: capture §3.3 rate)"
+  },
+  "capture:3.3:25": {
    "text": "- probe が持てる量を超える samples は、その上限に切り下げ、応答",
    "verify": [
     "tests/test_trace_capture.py::test_samples_and_segments_are_rounded_down_to_what_it_holds",
@@ -2394,9 +2324,9 @@
     "tests/test_trace_capture.py::test_repeat_segments_take_the_samples_asked_and_end_padded"
    ],
    "mutants": [],
-   "note": "samples past max_samples rounded down, actual_samples says; review3: rounding for capacity only (repeat w 3 keeps 10 samples; bench fixed)"
+   "note": "samples past max_samples rounded down, actual_samples says; rounding for capacity only (repeat w 3 keeps 10 samples)"
   },
-  "capture:3.3:25": {
+  "capture:3.3:26": {
    "text": "- mode 2のsegmentsも、実際のsamplesと役割数で持てる上限へ",
    "verify": [
     "tests/test_trace_capture.py::test_samples_and_segments_are_rounded_down_to_what_it_holds",
@@ -2408,7 +2338,7 @@
    ],
    "note": "mode 2 segments rounded down to the ring, left out >= 1, rounding is no refusal"
   },
-  "capture:3.3:26": {
+  "capture:3.3:27": {
    "text": "| 0x01 | actual_rate | num(u32)、den(u32)",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2423,7 +2353,7 @@
    ],
    "note": "actual_rate num/den >= 1 always"
   },
-  "capture:3.3:27": {
+  "capture:3.3:28": {
    "text": "| 0x02 | layout | ロジック: w(u8)、C(u8)、pos[",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2439,7 +2369,7 @@
    ],
    "note": "layout logic w C pos[C] / analog s o b C order[C]"
   },
-  "capture:3.3:28": {
+  "capture:3.3:29": {
    "text": "| 0x03 | actual_samples | u32 | 両方 |",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2455,7 +2385,7 @@
    ],
    "note": "actual_samples in modes 1/2 only"
   },
-  "capture:3.3:29": {
+  "capture:3.3:30": {
    "text": "| 0x04 | actual_segments | u32 | 両方 |",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2470,7 +2400,7 @@
    ],
    "note": "actual_segments in mode 2 only"
   },
-  "capture:3.3:30": {
+  "capture:3.3:31": {
    "text": "| 0x05 | scale | role(u8)、zero(i32、値)、sc",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2488,7 +2418,7 @@
    ],
    "note": "scale role zero(i32) scale_nv(i32) per planned role"
   },
-  "capture:3.3:31": {
+  "capture:3.3:32": {
    "text": "| 0x06 | skew | role(u8)、skew_ns(u32)。チャ",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2503,7 +2433,7 @@
    ],
    "note": "skew role u32 per channel, 0 left out"
   },
-  "capture:3.3:32": {
+  "capture:3.3:33": {
    "text": "| 0x07 | frontend_used | role(u8)、fronte",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2519,7 +2449,7 @@
    ],
    "note": "frontend_used role frontend per channel"
   },
-  "capture:3.3:33": {
+  "capture:3.3:34": {
    "text": "| 0x08 | reference | source(u8、enum `ref",
    "verify": [
     "tests/test_trace_capture.py::test_configure_answer_rows[1-False]",
@@ -2533,24 +2463,24 @@
    "mutants": [],
    "note": "reference source(enum) mv how(enum)"
   },
-  "capture:3.3:34": {
+  "capture:3.3:35": {
    "text": "| 0x09 | format | u8: 使うデータの形式（§1）。0 以外で",
    "verify": [
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback"
-   ],
-   "mutants": [],
-   "note": ""
-  },
-  "capture:3.3:35": {
-   "text": "| 0x0A | block | L(u32)。形式 1 / 2 のブロックの元",
-   "verify": [
-    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_events_and_a_required_fallback",
-    "tests/test_virtual_bench_capture_format_2.py::test_one_shot_blocks_hold_each_channels_part_in_the_layouts_order"
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction"
    ],
    "mutants": [],
    "note": ""
   },
   "capture:3.3:36": {
+   "text": "| 0x0A | block | L(u32)。形式 1 / 2 のブロックの元",
+   "verify": [
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_one_shot_raw_and_every_reduction",
+    "tests/test_virtual_bench_capture_format_2.py::test_one_shot_blocks_hold_each_channels_part_in_the_layouts_order"
+   ],
+   "mutants": [],
+   "note": ""
+  },
+  "capture:3.3:37": {
    "text": "| 0x14 | stream_buffer | u32: ストリーミングで、送",
    "verify": [
     "tests/test_virtual_bench_capture_formats.py::test_streaming_answer_says_its_stream_buffer"
@@ -2558,7 +2488,7 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.3:37": {
+  "capture:3.3:38": {
    "text": "| 0x15 | judge_latency_ns | u32: このトラックが",
    "verify": [
     "tests/test_capture_blocks.py::test_configure_answer_judge_latency"
@@ -2566,7 +2496,18 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.3:38": {
+  "capture:3.3:39": {
+   "text": "| 0x16 | data_rate | u32: ストリーミングで、この設定の",
+   "verify": [
+    "tests/test_virtual_bench_capture_formats.py::test_streaming_answer_gives_the_data_rate",
+    "tests/test_virtual_bench_capture_format_2.py::test_streaming_answer_gives_the_data_rate_of_the_analog_formats",
+    "tests/test_virtual_bench_capture_options.py::test_a_stream_in_format_3_gives_no_data_rate",
+    "tests/test_capture_generation_rules.py::test_the_answer_rows_follow_the_mode"
+   ],
+   "mutants": [],
+   "note": "mode 3 only, §1's formulas rounded up, none in format 3"
+  },
+  "capture:3.3:40": {
    "text": "- **stream_buffer**（任意、mode 3 でだけ返す）: pr",
    "verify": [
     "tests/test_virtual_bench_capture_formats.py::test_streaming_answer_says_its_stream_buffer"
@@ -2574,7 +2515,7 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.3:39": {
+  "capture:3.3:41": {
    "text": "- **judge_latency_ns**（任意。§4.4 の出来事の元を持つ",
    "verify": [
     "tests/test_capture_blocks.py::test_configure_answer_judge_latency"
@@ -2751,7 +2692,8 @@
   "capture:3.5:9": {
    "text": "| 0x46 | carriage | kinds(u8: kind のビット集",
    "verify": [
-    "tests/test_virtual_bench_capture_format_2.py::test_what_it_cannot_do_is_refused_with_the_tag_as_received"
+    "tests/test_virtual_bench_capture_format_2.py::test_what_it_cannot_do_is_refused_with_the_tag_as_received",
+    "tests/test_virtual_bench_capture_formats.py::test_format_1_contract"
    ],
    "mutants": [],
    "note": ""
@@ -2781,7 +2723,7 @@
    "mutants": [
     "tests/test_conformance_capture_metadata.py::test_mode_row_defects[15-rows2]"
    ],
-   "note": "only the offered modes declared; another mode unsupported (mode); review2: max_segments 0 outside mode 2 (describe_declarations)"
+   "note": "only the offered modes declared; another mode unsupported (mode); max_segments 0 outside mode 2 (describe_declarations)"
   },
   "capture:3.5:12": {
    "text": "- **宣言は目安、configure の応答が正。** 宣言に出ていない組み合",
@@ -2860,7 +2802,7 @@
    "mutants": [
     "tests/test_conformance_analog.py::test_semantic_faults_are_detected[truncate_factory-CALIBRATION-FIT]"
    ],
-   "note": "factory rows per frontend, reverse-DNS scheme, raw_len + raw as read; review3: the client reads a frontend-independent factory row (0xFF)"
+   "note": "factory rows per frontend, reverse-DNS scheme, raw_len + raw as read; the client reads a frontend-independent factory row (0xFF)"
   },
   "capture:3.7:2": {
    "text": "| 0x02 | vrefint | raw(u32)、ns(u64)、nomi",
@@ -2919,6 +2861,33 @@
    "note": ""
   },
   "capture:3.8:5": {
+   "text": "| describe | 0x4E | input_hysteresis | s",
+   "verify": [
+    "tests/test_virtual_bench_capture_options.py::test_input_hysteresis_is_off_unsent_and_said_in_every_answer",
+    "tests/test_acquire.py::test_input_hysteresis_on_the_logic_lines"
+   ],
+   "mutants": [],
+   "note": "states declared; off unsent; said in every answer; a state not declared unsupported (the input stage itself is the pin's)"
+  },
+  "capture:3.8:6": {
+   "text": "| configure | 0x0C | input_hysteresis | ",
+   "verify": [
+    "tests/test_virtual_bench_capture_options.py::test_input_hysteresis_is_off_unsent_and_said_in_every_answer",
+    "tests/test_acquire.py::test_input_hysteresis_on_the_logic_lines"
+   ],
+   "mutants": [],
+   "note": "states declared; off unsent; said in every answer; a state not declared unsupported (the input stage itself is the pin's)"
+  },
+  "capture:3.8:7": {
+   "text": "| 応答 | 0x11 | hysteresis_used | on(u8) |",
+   "verify": [
+    "tests/test_virtual_bench_capture_options.py::test_input_hysteresis_is_off_unsent_and_said_in_every_answer",
+    "tests/test_acquire.py::test_input_hysteresis_on_the_logic_lines"
+   ],
+   "mutants": [],
+   "note": "states declared; off unsent; said in every answer; a state not declared unsupported (the input stage itself is the pin's)"
+  },
+  "capture:3.8:8": {
    "text": "| configure | 0x0F | clock | role(u8)、ed",
    "verify": [
     "tests/test_virtual_bench_capture_options.py::test_the_clock_line_is_no_channel_and_samples_count_its_edges",
@@ -2927,7 +2896,7 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.8:6": {
+  "capture:3.8:9": {
    "text": "| describe | 0x4C | external_clock | max",
    "verify": [
     "tests/test_virtual_bench_capture_options.py::test_the_clock_line_is_no_channel_and_samples_count_its_edges",
@@ -2936,7 +2905,7 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.8:7": {
+  "capture:3.8:10": {
    "text": "| 応答 | 0x0F | timebase | num(u32)、den(u3",
    "verify": [
     "tests/test_virtual_bench_capture_options.py::test_format_3_times_each_sample_in_timebase_ticks[rising-100000]",
@@ -2947,7 +2916,7 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.8:8": {
+  "capture:3.8:11": {
    "text": "- グリッチフィルタは、取ったデータとトリガの判定の両方に効く（フィルタの後の値",
    "verify": [
     "tests/test_virtual_bench_capture_options.py::test_the_glitch_filter_hides_short_pulses_from_the_data_and_the_trigger"
@@ -2955,7 +2924,16 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.8:9": {
+  "capture:3.8:12": {
+   "text": "- 入力のヒステリシス（input_hysteresis）: トラックの全チャネ",
+   "verify": [
+    "tests/test_virtual_bench_capture_options.py::test_input_hysteresis_is_off_unsent_and_said_in_every_answer",
+    "tests/test_acquire.py::test_input_hysteresis_on_the_logic_lines"
+   ],
+   "mutants": [],
+   "note": "states declared; off unsent; said in every answer; a state not declared unsupported (the input stage itself is the pin's)"
+  },
+  "capture:3.8:13": {
    "text": "- 外部クロック（clock、ステートの取得）: サンプルは clock の役割",
    "verify": [
     "tests/test_virtual_bench_capture_options.py::test_the_clock_line_is_no_channel_and_samples_count_its_edges",
@@ -2964,7 +2942,7 @@
    "mutants": [],
    "note": ""
   },
-  "capture:3.8:10": {
+  "capture:3.8:14": {
    "text": "- **形式 3（時刻つきのステート、ロジック、可逆）**: サンプルごとに d",
    "verify": [
     "tests/test_virtual_bench_capture_options.py::test_format_3_times_each_sample_in_timebase_ticks[rising-100000]",
@@ -3037,7 +3015,7 @@
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[reverse_reply-REVERSE]",
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[legacy_start-START]"
    ],
-   "note": "group start: op number, lock, form; review5: the client takes the group's and tracks' generations of a completed-failed start"
+   "note": "group start: op number, lock, form; the client takes the group's and tracks' generations of a completed-failed start"
   },
   "capture:4.1:3": {
    "text": "| 0x12 | stop | [TLV] | — | 必要 | 必須 |",
@@ -3122,7 +3100,7 @@
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[mutate_bind_refusal-BIND-MODE]",
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[steal_track-BIND-OTHER]"
    ],
-   "note": "bind: configured immediate tracks of one mode in 1/4/6; same list no-op; refusals before changes; review2: a track in state 0 or 5 is cause 6, nothing bound; review3: a track bound in another group is cause 4 with its fn"
+   "note": "bind: configured immediate tracks of one mode in 1/4/6; same list no-op; refusals before changes; a track in state 0 or 5 is cause 6, nothing bound; a track bound in another group is cause 4 with its fn"
   },
   "capture:4.1:9": {
    "text": "- n=0は束ねを解く。取得中の組（state 3）ではunavailable ",
@@ -3136,7 +3114,7 @@
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[allow_track_op-TRACK-LOCK]",
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[allow_plan_op-PLAN-LOCK]"
    ],
-   "note": "n=0 unbinds, cause 6 while capturing, no-op unbound; bound track ops cause 4, reads usable; review2: the session end unbinds"
+   "note": "n=0 unbinds, cause 6 while capturing, no-op unbound; bound track ops cause 4, reads usable; the session end unbinds"
   },
   "capture:4.1:10": {
    "text": "- bindは、同じ経路のstart成功応答（18+6×n byte）がfram",
@@ -3147,7 +3125,7 @@
    "mutants": [
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[ignore_frame-BIND-FRAME]"
    ],
-   "note": "bind refuses (unsupported 0x00) when 18+6n does not fit; review5: the bench compares the 18+6n-byte start answer message with max_frame (not max_frame - 5)"
+   "note": "bind refuses (unsupported 0x00) when 18+6n does not fit; the bench compares the 18+6n-byte start answer message with max_frame (not max_frame - 5)"
   },
   "capture:4.1:11": {
    "text": "- 組の fn は、trig_in / trig_out（§4.4）を使うときだ",
@@ -3170,7 +3148,7 @@
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[start_while_active-START-ACTIVE]",
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[partial_start-START-ATOMIC]"
    ],
-   "note": "start only bound with tracks 1/4/6, else cause 6 with nothing changed; review2: generation exhausted (group or track) cause 2, streaming track unsubscribed cause 6, nothing changed"
+   "note": "start only bound with tracks 1/4/6, else cause 6 with nothing changed; generation exhausted (group or track) cause 2, streaming track unsubscribed cause 6, nothing changed"
   },
   "capture:4.1:13": {
    "text": "- 初期化/取得の失敗でtrackがstate 6になれば組も6とし、ほかのtr",
@@ -3184,7 +3162,7 @@
    "mutants": [
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[error_peer_runs-ERROR-ADC]"
    ],
-   "note": "a track's error makes the group 6 and stops the others; failed start's fixed form and states; review2: a finished track keeps its data, a capturing one gets stopped reason 1 and a short segment; review3: a failed group start makes the group 6; review5: the client takes the generations of a failed group start"
+   "note": "a track's error makes the group 6 and stops the others; failed start's fixed form and states; a finished track keeps its data, a capturing one gets stopped reason 1 and a short segment; a failed group start makes the group 6; the client takes the generations of a failed group start"
   },
   "capture:4.1:14": {
    "text": "- stopは全trackへ適用し、短い区画とpadは各trackの規則に従う。",
@@ -3199,7 +3177,7 @@
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[stop_one_track-STOP]",
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[no_short-STOP]"
    ],
-   "note": "stop every track with short segments; unbound stop no-op, start cause 6; review3: the analog pad back to idle after the group stop"
+   "note": "stop every track with short segments; unbound stop no-op, start cause 6; the analog pad back to idle after the group stop"
   },
   "capture:4.1:15": {
    "text": "- statusのstate: 束ねなし0、どれかが6なら6、開始後に全部4なら",
@@ -3214,7 +3192,7 @@
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[paused_group-REPEAT]",
     "tests/test_conformance_capture_group.py::test_semantic_group_faults_are_detected[reset_bind_generation-REBIND-GEN]"
    ],
-   "note": "status state 0/6/4/3/1 from the tracks; group generation survives rebinding; review2: all 4 before a group start is 1, all paused is 3, bind keeps track generations"
+   "note": "status state 0/6/4/3/1 from the tracks; group generation survives rebinding; all 4 before a group start is 1, all paused is 3, bind keeps track generations"
   },
   "capture:4.4:1": {
    "text": "| 0x01 | trigger_source | stages(u8: 1 以",

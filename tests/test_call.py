@@ -2,6 +2,7 @@
 reading an answer by the fields, call() by name and by number (lock_free, a refusal, a failed answer with code and
 message, the NotOffered errors). The host's requests are a stand-in here; tests/hw drives a probe."""
 
+import re
 import struct
 
 import pytest
@@ -145,6 +146,32 @@ def test_call_through_the_virtual_endpoint():
     assert sorted(f.signature() for f in forms.values()) == ["read() -> value: u32", "write(value: u32)"]
     c.call(hst, vb.STAND_IN, "write", value=1234)
     assert c.call(hst, vb.STAND_IN, "read")["value"] == 1234
+
+
+def test_a_probes_op_names_and_fields_follow_the_grammar():
+    """§7.4 the op's name and form: op_name for an offered op, flags bit0 / bit1 only, names 1-24 of a-z 0-9 - _ and
+    unique in the fn; op_field for an op with form, a defined part and type (a list of types 1-9), unique in its part;
+    so no value is longer than 2 + 24 and 4 + 24 bytes."""
+    from oep_client import endpoint, virtual_bench as vb
+    ep = endpoint.Endpoint(vb.with_stand_in(vb.esp32_v003()), lambda: 0)
+    hst = h.Host(ep.handle)
+    hst.open(3000)
+    fn = core.find(hst, vb.STAND_IN)
+    rows = core.describe(hst, fn)
+    offered = catalog.decode_description(b"".join(catalog.tlv(t, v) for t, v in rows)).op_forms
+    names, fields, forms = [], [], set()
+    good = re.compile(r"[a-z0-9_-]{1,24}")
+    for tag, v in rows:
+        if tag == NAME:
+            assert len(v) <= 2 + 24 and v[1] & ~(F["form"] | F["lock_free"]) == 0 and good.fullmatch(v[2:].decode())
+            assert core.offers(hst, fn, v[0])
+            names.append(v[2:])
+            forms |= {v[0]} if v[1] & F["form"] else set()
+        elif tag == FIELD:
+            assert len(v) <= 4 + 24 and v[0] in forms and v[1] in P.values() and good.fullmatch(v[3:].decode())
+            assert v[2] in {x for x in T.values() if x != T["list"]} or v[2] & ~T["list"] in range(T["u8"], T["bool"] + 1)
+            fields.append((v[0], v[1], v[3:]))
+    assert names and fields and len(set(names)) == len(names) == len(offered) and len(set(fields)) == len(fields)
 
 
 # ---- call_wait: a job and its status op (oep::SimpleInterface::job / addWorker) ----------------------------------------

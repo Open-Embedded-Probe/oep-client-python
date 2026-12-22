@@ -145,7 +145,7 @@ def checker_sources_sha256():
             for name in CHECKER_SOURCES}
 
 
-REVIEWED_CORE_SHA256 = '7789bcf324dbf0e9f7dc319759b8353fd6c8732efb4107cf894e49fef967df22'   # oep-spec docs/oep-core.ja.md
+REVIEWED_CORE_SHA256 = '6e101013743de0ac51fc335b69f2e986c8d64b3fe2d6b87bf52e136efe0bdfbc'   # oep-spec docs/oep-core.ja.md
 
 
 def require_reviewed_contract(registry, spec=None):

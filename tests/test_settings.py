@@ -452,6 +452,32 @@ def test_a_save_by_name_survives_moved_fns():
     assert saved[(("oep.target.console", 0), "passthrough.{}.wire", port)] == ("oep.wire.rvswd", 0)
 
 
+# ---- the sets of USB transports (transports §3.1) ----------------------------------------------------------------
+
+def test_usb_transports_offers_named_sets_and_waits_for_the_restart(monkeypatch):
+    """transports §3.1: usb.transports is the core's enum without a key, taking effect at a restart; only the sets offered
+    can be chosen; a set is named by its transports' short names (a count after a kind there twice or more), holds
+    vendor bulk or HID, and nothing but the USB device's OEP transports."""
+    monkeypatch.setattr(virtual_bench, "CORE_ITEMS", virtual_bench.CORE_ITEMS + virtual_bench.USB_ITEMS)
+    ep, hst, st = open_bench(virtual_bench.p4_x035)
+    (item,) = [i for i in st.catalog().items[0] if i.name == "usb.transports"]
+    assert (item.form, item.key_kind) == ("enum", "none")
+    assert item.flags & reg.CORE.enum["setting_flag"]["restart"]
+    names = set(item.choices.values())
+    for name in names:
+        parts = name.split("-")
+        assert all(re.fullmatch(r"bulk|hid|cdc([2-9]|[1-9][0-9]+)?", part) for part in parts), name
+        assert {"bulk", "hid"} & set(parts) and len({part.rstrip("0123456789") for part in parts}) == len(parts), name
+    before = [v for t, v in core.describe(hst, 0) if t == reg.CORE.tlv["describe"]["transport"]]
+    assert "usb.transports" not in {n for c, n, v in st.show()}              # no value: the probe's default set
+    chosen = sorted(names)[0]
+    st.set_named(CORE, {"usb.transports": chosen})
+    assert (CORE, "usb.transports", chosen) in st.show()
+    assert [v for t, v in core.describe(hst, 0) if t == reg.CORE.tlv["describe"]["transport"]] == before
+    with pytest.raises(h.Unsupported):                                       # a set it does not offer
+        st.set([(0, ep.setting_number("usb.transports"), 0, bytes([max(item.choices) + 1]))])
+
+
 # ---- the network (transports §7) ------------------------------------------------------------------------------------
 
 def test_wifi_off_without_entries_dhcp_without_ipv4():

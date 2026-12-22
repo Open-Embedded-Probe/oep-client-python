@@ -3,7 +3,8 @@
 [日本語](guide.ja.md)
 
 How to use OEP probes from Python: connect to a probe, assign its pins, drive a target with the fixtures, capture waveforms,
-and write and debug a target. Every example also runs on the virtual bench, with no hardware ([Virtual bench](virtual-bench.md)).
+and write and debug a target. The examples also run on the virtual bench, with no hardware
+([Virtual bench](virtual-bench.md)), except those for the memo and for an interface a sketch adds.
 Each module in detail is in [Modules](reference.md), and the `oep` commands in [The `oep` commands](cli.md).
 
 ## Installing

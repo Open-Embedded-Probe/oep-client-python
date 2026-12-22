@@ -1,6 +1,7 @@
 """Capture §1.4 data format 2 (analog blocks): oep-spec's shared vectors, and through the virtual bench and the client,
 end to end."""
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -133,6 +134,20 @@ def test_repeat_and_streaming_begin_their_blocks_at_each_segments_sample_0():
             assert_part(blocks, role, lambda i, role=role, first=first: analog_value(role, first + i))
         first += samples
     assert first == int(1507 * cfg.rate / 1000)            # all 1.507 s of it, the last block short
+
+
+def test_streaming_answer_gives_the_data_rate_of_the_analog_formats():
+    """§3.3 data_rate for the analog track: format 0 is 16 bits a value (§1.2), format 2 a block's bytes over its L
+    samples (§1.4), rounded up."""
+    ep, hst, track, clock = analog([0, 1])
+    cfg = track.configure(rate=10_001, mode=c.STREAMING, query=True)
+    assert cfg.data_rate == math.ceil(cfg.rate * 2 * 2)
+    carriage = {0: (BOTH, 8)}
+    cfg = track.configure(rate=10_001, mode=c.STREAMING, data_format=ANALOG_BLOCKS, carriage=carriage, block_max=256,
+                          query=True)
+    per_block = cb.analog_block_bytes(cfg.block, [0, 1], carriage, 12)
+    assert cfg.data_rate == math.ceil(cfg.rate * per_block / cfg.block)
+    assert track.configure(rate=10_000, samples=100).data_rate is None
 
 
 @pytest.mark.parametrize("tail, why", [

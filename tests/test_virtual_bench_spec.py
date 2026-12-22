@@ -168,7 +168,7 @@ def test_core_describe_has_no_removed_tags(profile):
     """core §7.5: reserved (0x44), profile (0x45), resets_on_open (0x47) and discoverable
     (0x4A) are gone - the registry names none of them and no virtual bench profile describes them (implementation went
     from the common tags, whose 0x07 is now ops). 0x44 and 0x45 are channel_name and netif now (core §7.5: numbers
-    removed before the freeze may be used again)."""
+    removed before 1.0.0 may be used again)."""
     gone = {0x47, 0x4A}
     tags = reg.CORE.tlv["describe"]
     assert not {"implementation", "reserved", "profile", "resets_on_open", "discoverable"} & set(tags)

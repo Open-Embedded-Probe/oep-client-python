@@ -7,8 +7,8 @@ Open Embedded Probe の host 側の Python ライブラリと `oep` の命令で
 CH32 の flash コントローラ、RAM ローダー、RP2350 の boot ROM、Cortex-M の debug レジスタなどはここに置きます。プローブは線と
 DMI / DP・AP の転送しか知りません。
 
-**実装する仕様: `tests/vectors/SPEC_COMMIT` にある oep-spec の commit**（oep-spec versioning §2 / §6: 凍結の前は revision 1 だけでは
-形が決まらないので、実装は自分が実装する仕様の commit を名乗る）。OEP そのものは
+**実装する仕様: OEP v1、`tests/vectors/SPEC_COMMIT` にある oep-spec の commit**（版の決まりは oep-spec の
+[版と変更](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.ja.md)）。OEP そのものは
 [oep-spec](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/README.ja.md) にあります。変更の履歴は [CHANGELOG.md](CHANGELOG.md) にあります。
 
 ## インストール

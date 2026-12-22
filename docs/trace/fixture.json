@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "1d8cf6cc718ab3ce714a4232076388e57ae02d1e57b3ae7a91e6aeb7ca8bd47e",
  "units": {
   "fixture:0:1": {
    "text": "| `oep.fixture.gpio` | 1 | ピンを駆動し、読む | 1",
@@ -602,10 +602,11 @@
    "text": "| 0x10 | configure | address(u8、7 ビット)、[",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_op_rows[configure]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]",
     "tests/test_fixture_link_settings_rules.py::test_the_target_models_refuse_a_later_critical_copy_of_an_unknown_tag[i2c]",
-    "tests/test_fixture_link_settings_rules.py::test_the_target_checkers_require_a_later_critical_copy_refused[i2c]"
+    "tests/test_fixture_link_settings_rules.py::test_the_target_checkers_require_a_later_critical_copy_refused[i2c]",
+    "tests/test_virtual_bench_targets.py::test_i2c_nack_from"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[SESSION]"
@@ -616,8 +617,8 @@
    "text": "| 0x11 | read_rx | — | pending(u8)、count",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_op_rows[read_rx]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[SESSION]"
@@ -628,8 +629,8 @@
    "text": "| 0x12 | preload_tx | count(u16)、data | ",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_op_rows[preload_tx]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[SESSION]"
@@ -640,8 +641,8 @@
    "text": "| 0x13 | status | — | state(u8)、queued(u",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_op_rows[status]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[SESSION]"
@@ -652,8 +653,8 @@
    "text": "| 0x14 | stretch | stretch_us(u32) | — |",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_op_rows[stretch]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[SESSION]"
@@ -665,8 +666,8 @@
    "verify": [
     "tests/test_virtual_bench_targets.py::test_i2c_plan_roles_and_channels",
     "tests/test_trace_fixture.py::test_i2c_running_assignment_change_is_6_and_release_or_replace_starts_afresh",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[PLAN-SHAPE]",
@@ -680,8 +681,8 @@
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_drives_open_drain_only_with_its_pullups_as_declared[False]",
     "tests/test_trace_fixture.py::test_i2c_drives_open_drain_only_with_its_pullups_as_declared[True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_side_effect_faults_detected[push_high-PULLUPS]"
@@ -694,7 +695,7 @@
     "tests/test_trace_fixture.py::test_i2c_drives_open_drain_only_with_its_pullups_as_declared[False]",
     "tests/test_trace_fixture.py::test_i2c_drives_open_drain_only_with_its_pullups_as_declared[True]",
     "tests/test_virtual_bench_rules_core.py::test_p2_3_i2c_target_open_drain_and_declared_pullups",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-False-True]",
     "tests/test_conformance_i2c.py::test_features_may_be_absent",
     "tests/test_conformance_fixture_metadata.py::test_optional_metadata_absent[12-5]"
    ],
@@ -708,8 +709,8 @@
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_state_0_acks_nothing_and_leaves_the_lines_idle",
     "tests/test_virtual_bench_targets.py::test_i2c_refusals_before_configure_and_in_order",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[STATE0]"
@@ -723,8 +724,8 @@
     "tests/test_virtual_bench_targets.py::test_i2c_refusals_before_configure_and_in_order",
     "tests/test_virtual_bench_rules_ops_lines.py::test_t5_i2c_target_refuses_the_reserved_addresses[0-11]",
     "tests/test_virtual_bench_rules_ops_lines.py::test_t5_i2c_target_refuses_the_reserved_addresses[128-3]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]",
     "tests/test_fixture_link_settings_rules.py::test_fixture_checkers_accept_more_tlvs_in_refusals[i2c]"
    ],
    "mutants": [
@@ -737,8 +738,8 @@
    "text": "- configureの成功はstate 1となってから返す。初期化に失敗したら",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_failed_configure_goes_back_to_state_0_keeping_the_stretch",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[CONFIGURE-FAIL]"
@@ -749,8 +750,8 @@
    "text": "- **書き込み**: controller の書き込みは 1 回のトランザクシ",
    "verify": [
     "tests/test_virtual_bench_targets.py::test_i2c_writes_are_frames_cut_at_max_length_and_overflow",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_side_effect_faults_detected[empty_counted-EMPTY]",
@@ -761,13 +762,23 @@
    "note": "one write = one frame, ACK each byte, cut at max_length with errors + 1, address-only write counts nothing"
   },
   "fixture:3:13": {
+   "text": "- **nack_from**（configure の TLV、u16、crit",
+   "verify": [
+    "tests/test_virtual_bench_targets.py::test_i2c_nack_from",
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-False-True]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
+   ],
+   "mutants": [],
+   "note": "from the n-th data byte of each write NACKed, the frame keeps every byte; not declared: unsupported"
+  },
+  "fixture:3:14": {
    "text": "- read_rx は、いちばん古いフレームを取り出して返す（無ければ coun",
    "verify": [
     "tests/test_virtual_bench_targets.py::test_i2c_writes_are_frames_cut_at_max_length_and_overflow",
     "tests/test_virtual_bench_targets.py::test_i2c_refusals_before_configure_and_in_order",
     "tests/test_trace_fixture.py::test_i2c_counts_stop_at_their_limits_and_go_with_configure_or_release",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_side_effect_faults_detected[rx_lifo-READ-FIFO]",
@@ -776,13 +787,13 @@
    ],
    "note": "read_rx oldest first, count 0 when empty, state 0 unavailable 6, pending stops at 255, a full queue drops the new frame (errors + 1 once a write)"
   },
-  "fixture:3:14": {
+  "fixture:3:15": {
    "text": "- **読み出し**: controller の読み出しには、preload_t",
    "verify": [
     "tests/test_virtual_bench_targets.py::test_i2c_preload_slots_answer_reads",
     "tests/test_virtual_bench_targets.py::test_i2c_refusals_before_configure_and_in_order",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_side_effect_faults_detected[tx_lifo-PRELOAD]",
@@ -791,26 +802,26 @@
    ],
    "note": "reads answered from slots in order, 0xFF past / without; count 1..max_length; queue_depth slots then unavailable 2; state 0 unavailable 6"
   },
-  "fixture:3:15": {
+  "fixture:3:16": {
    "text": "- preload_tx の success は、置いたデータがその後に始まる ",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_preload_is_ready_for_the_next_read_once_answered",
     "tests/test_virtual_bench_targets.py::test_i2c_preload_slots_answer_reads",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[PRELOAD]"
    ],
    "note": "a read after preload_tx's success is answered from it"
   },
-  "fixture:3:16": {
+  "fixture:3:17": {
    "text": "- status: state 0 未設定、1 動いている。queued は積ん",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_counts_stop_at_their_limits_and_go_with_configure_or_release",
     "tests/test_virtual_bench_targets.py::test_i2c_preload_slots_answer_reads",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_bad_wire_results_detected[COUNTS]",
@@ -818,24 +829,25 @@
    ],
    "note": "status fields; queued stops at 255; rx_frames/errors saturate and go to 0 on configure / release"
   },
-  "fixture:3:17": {
+  "fixture:3:18": {
    "text": "- stretch は、受けたデータの byte ごとに、8 bit 目の後、A",
    "verify": [
     "tests/test_virtual_bench_targets.py::test_i2c_stretch_and_plan_release",
-    "tests/test_conformance_i2c.py::test_i2c_contract[True-True]",
-    "tests/test_conformance_i2c.py::test_i2c_contract[False-False]"
+    "tests/test_conformance_i2c.py::test_i2c_contract[True-True-False]",
+    "tests/test_conformance_i2c.py::test_i2c_contract[False-False-True]"
    ],
    "mutants": [
     "tests/test_conformance_i2c.py::test_side_effect_faults_detected[stretch_address-STRETCH]"
    ],
    "note": "stretch in any state, kept by configure, > max_stretch_us unsupported; checker: data bytes and read address only, never the write address"
   },
-  "fixture:3:18": {
+  "fixture:3:19": {
    "text": "- describe: ops、role_channels、max_length",
    "verify": [
     "tests/test_trace_fixture.py::test_i2c_describe_declares_its_limits",
     "tests/test_virtual_bench_targets.py::test_i2c_declarations",
-    "tests/test_conformance_i2c.py::test_metadata"
+    "tests/test_conformance_i2c.py::test_metadata",
+    "tests/test_virtual_bench_targets.py::test_i2c_nack_from"
    ],
    "mutants": [
     "tests/test_conformance_fixture_metadata.py::test_fixture_metadata_defects_detected[12-65-None]",
@@ -844,7 +856,7 @@
    ],
    "note": "describe: ops, role_channels, max_length, max_clock_hz, features bit2, queue_depth 0x40 u8, max_stretch_us 0x41 >= 1 with stretch"
   },
-  "fixture:3:19": {
+  "fixture:3:20": {
    "text": "- max_lengthは、preload_txの要求（見出し10 + coun",
    "verify": [
     "tests/test_trace_fixture.py::test_target_max_length_fits_the_frame[esp32_v003_64]",
@@ -864,7 +876,8 @@
     "tests/test_conformance_spi.py::test_spi_contract[True]",
     "tests/test_conformance_spi.py::test_spi_contract[False]",
     "tests/test_fixture_link_settings_rules.py::test_the_target_models_refuse_a_later_critical_copy_of_an_unknown_tag[spi]",
-    "tests/test_fixture_link_settings_rules.py::test_the_target_checkers_require_a_later_critical_copy_refused[spi]"
+    "tests/test_fixture_link_settings_rules.py::test_the_target_checkers_require_a_later_critical_copy_refused[spi]",
+    "tests/test_virtual_bench_targets.py::test_spi_sck_filter"
    ],
    "mutants": [
     "tests/test_conformance_spi.py::test_wire_faults_detected[SESSION]"
@@ -958,6 +971,14 @@
    "note": "configure renews; no plan unavailable 6; mode > 3 / bit_order > 1 malformed; LSB without bit0 and an undeclared mode unsupported 0x00, nothing changed"
   },
   "fixture:4:8": {
+   "text": "- **sck_filter**（configure の TLV、u8、crit",
+   "verify": [
+    "tests/test_virtual_bench_targets.py::test_spi_sck_filter"
+   ],
+   "mutants": [],
+   "note": "1 on, 0 or absent off, 2 or more malformed, not declared unsupported; the filtering itself is the pin's"
+  },
+  "fixture:4:9": {
    "text": "- configureの成功はstate 1となってから返す。初期化に失敗したら",
    "verify": [
     "tests/test_trace_fixture.py::test_spi_failed_configure_goes_back_to_state_0_and_the_idle_lines",
@@ -969,7 +990,7 @@
    ],
    "note": "failure: state 0, fields 0, queue and arm gone, lines idle, completed failed no fixed part; state-0 transfers not counted"
   },
-  "fixture:4:9": {
+  "fixture:4:10": {
    "text": "- state 0（未設定）への arm は rejected unavaila",
    "verify": [
     "tests/test_trace_fixture.py::test_spi_arm_in_state_0_is_6_and_changes_nothing",
@@ -984,7 +1005,7 @@
    ],
    "note": "arm in state 0 unavailable 6, nothing armed"
   },
-  "fixture:4:10": {
+  "fixture:4:11": {
    "text": "- arm は次の 1 回の転送を待つ: length は受ける最大 byte（",
    "verify": [
     "tests/test_virtual_bench_targets.py::test_spi_refusals_in_order",
@@ -1001,7 +1022,7 @@
    ],
    "note": "length 0 malformed / > max_length unsupported, count > length malformed, one arm at a time, unarmed transfer counts and errors, MISO 0 outside tx, 0-bit CS no transfer"
   },
-  "fixture:4:11": {
+  "fixture:4:12": {
    "text": "- arm の success は、次の転送に tx を出せる状態になってから返",
    "verify": [
     "tests/test_trace_fixture.py::test_spi_arm_that_cannot_get_miso_ready_fails_and_arms_nothing",
@@ -1013,7 +1034,7 @@
    ],
    "note": "arm success = tx goes out on the next transfer; cannot get ready: completed failed, nothing armed"
   },
-  "fixture:4:12": {
+  "fixture:4:13": {
    "text": "- **state 1の間、probe は CS が有効な間だけ MISO を駆",
    "verify": [
     "tests/test_virtual_bench_rules_core.py::test_p2_2_spi_target_drives_miso_only_while_cs_is_active",
@@ -1028,7 +1049,7 @@
    ],
    "note": "state 1: MISO driven only while CS active, SCK/MOSI/CS inputs; state 0 idle"
   },
-  "fixture:4:13": {
+  "fixture:4:14": {
    "text": "- 転送が CS で終わると、MOSI のバイトと、実際に来たビット数（bits",
    "verify": [
     "tests/test_virtual_bench_targets.py::test_spi_armed_consumed_unarmed_and_overflow",
@@ -1049,7 +1070,7 @@
    ],
    "note": "MOSI bytes and bits queued (bits saturate), packing per bit order with missing bits 0, length cut + error, full queue drop + error, oldest first, empty read zeros without ns"
   },
-  "fixture:4:14": {
+  "fixture:4:15": {
    "text": "- status: state 0 未設定、1 動いている。armed は転送を",
    "verify": [
     "tests/test_trace_fixture.py::test_spi_counts_stop_at_their_limits_and_go_with_configure_or_release",
@@ -1063,14 +1084,15 @@
    ],
    "note": "status fields; queued stops at 255; transactions/errors saturate and go to 0 on configure / release"
   },
-  "fixture:4:15": {
+  "fixture:4:16": {
    "text": "- describe: ops、role_channels、max_length",
    "verify": [
     "tests/test_trace_fixture.py::test_spi_describe_declares_modes_and_cs_setup[p4_x035-0]",
     "tests/test_trace_fixture.py::test_spi_describe_declares_modes_and_cs_setup[esp32_v003-4000]",
     "tests/test_conformance_spi.py::test_metadata",
     "tests/test_conformance_fixture_metadata.py::test_spi_modes_any_nonempty_subset_passes[\\x01]",
-    "tests/test_conformance_fixture_metadata.py::test_spi_modes_any_nonempty_subset_passes[\\x0f]"
+    "tests/test_conformance_fixture_metadata.py::test_spi_modes_any_nonempty_subset_passes[\\x0f]",
+    "tests/test_virtual_bench_targets.py::test_spi_sck_filter"
    ],
    "mutants": [
     "tests/test_conformance_fixture_metadata.py::test_fixture_metadata_defects_detected[13-64-None]",
@@ -1079,9 +1101,9 @@
     "tests/test_conformance_fixture_metadata.py::test_spi_modes_are_required_one_byte_1_to_15[\\x00]",
     "tests/test_conformance_fixture_metadata.py::test_spi_modes_are_required_one_byte_1_to_15[\\x10]"
    ],
-   "note": "describe: ops, role_channels/channel_group, max_length, max_clock_hz, features bit0, queue_depth 0x40, modes 0x41 (required, u8, 1..15: the metadata checker requires it, review4), cs_setup_ns 0x43"
+   "note": "describe: ops, role_channels/channel_group, max_length, max_clock_hz, features bit0, queue_depth 0x40, modes 0x41 (required, u8, 1..15: the metadata checker requires it), cs_setup_ns 0x43"
   },
-  "fixture:4:16": {
+  "fixture:4:17": {
    "text": "- max_lengthは、最大長のarm要求（見出し10 + length 2",
    "verify": [
     "tests/test_trace_fixture.py::test_target_max_length_fits_the_frame[esp32_v003_64]",
@@ -1094,7 +1116,7 @@
    ],
    "note": "14 + max_length fits max_frame on every profile; the checker's exact boundary"
   },
-  "fixture:4:17": {
+  "fixture:4:18": {
    "text": "- **cs_setup_ns**（describe の tag 0x42、u3",
    "verify": [
     "tests/test_trace_fixture.py::test_spi_describe_declares_modes_and_cs_setup[esp32_v003-4000]",
@@ -1450,10 +1472,11 @@
   "fixture:7:6": {
    "text": "- plan で取った channel は、最初の set までそれまでの状態を",
    "verify": [
-    "tests/test_trace_fixture_drive.py::test_pwm_set_status_and_stop"
+    "tests/test_trace_fixture_drive.py::test_pwm_set_status_and_stop",
+    "tests/test_trace_fixture_drive.py::test_pwm_stops_when_the_session_ends"
    ],
    "mutants": [],
-   "note": ""
+   "note": "as it was until the first set; plan release and the session's end stop the output and idle the channel"
   },
   "fixture:7:7": {
    "text": "- status は、plan に有る role ごとに今の出力を返す（まだ s",

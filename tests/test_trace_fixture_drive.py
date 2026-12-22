@@ -328,6 +328,16 @@ def test_pwm_set_status_and_stop():
     assert ep.pin_state(OUT) == "idle hi-z" and pwm.status() == []
 
 
+def test_pwm_stops_when_the_session_ends():
+    """fixture §7: the plan is the session's, so its end stops the output and the channel is idle again (core §8, §9)."""
+    ep, hst, pwm, cnt = outputs()
+    core.plan_apply(hst, pwm.assignments(OUT))
+    pwm.set([(0, 1000, 32768)])
+    assert ep.pin_state(OUT) == "pwm"
+    hst.end()
+    assert ep.pin_state(OUT) == "idle hi-z"
+
+
 def test_pwm_set_refusals_change_nothing():
     ep, hst, pwm, cnt = outputs()
     core.plan_apply(hst, pwm.assignments(OUT))

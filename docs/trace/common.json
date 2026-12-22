@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "6be73881b5530605edb9b2e813db0ed286a971507f77649f3d5a5ac9c8984a25",
  "units": {
   "common:1.1:1": {
    "text": "- ストリームの各バイトに位置（u64、一周しない）を振る。資源として番号を持つ",
@@ -227,7 +227,7 @@
     "tests/test_conformance_stream.py::test_stream_mutants_fail[serial_gap]",
     "tests/test_conformance_stream.py::test_stream_mutants_fail[sort_wrap]"
    ],
-   "note": "per-stream u32 serial that wraps; marks at one position read without loss or repeat; review6: the stream checker holds newest kept - oldest kept under 2^30 (core §2.6), not from next_serial"
+   "note": "per-stream u32 serial that wraps; marks at one position read without loss or repeat; the stream checker holds newest kept - oldest kept under 2^30 (core §2.6), not from next_serial"
   },
   "common:1.3:7": {
    "text": "- `time_ns` は probe の時計（起動からの ns、u64、cor",
@@ -486,7 +486,7 @@
    "mutants": [
     "tests/test_conformance_outcomes.py::test_outcome_mutants_fail[reexecute]"
    ],
-   "note": "a failed write is not run again by a new corr (RiscvDm.held re-runs a failed try only when it stopped before any of its writes, review4); the probe answers a repeat from its table"
+   "note": "a failed write is not run again by a new corr (RiscvDm.held re-runs a failed try only when it stopped before any of its writes); the probe answers a repeat from its table"
   },
   "common:3:10": {
    "text": "- 成功の形に done / status が無い op（scan、attach",

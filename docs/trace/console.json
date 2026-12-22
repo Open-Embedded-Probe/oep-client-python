@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "0dc38a4d4850b38c2e5e0ab04d959894d4ad1eb27faf4c3902778ba52e8466ef",
  "units": {
   "console:pre:1": {
    "text": "| `oep.target.console` | 1 | target のコンソ",
@@ -282,7 +282,7 @@
    "note": "only a fn with marks records marks (none: no marks / mark ops, from 3 unsupported); dmseq sync and de-duplication always"
   },
   "console:2:6": {
-   "text": "| 0x40 | reset | 1 ndmreset。契機は debug §4",
+   "text": "| 0x40 | reset | 1 ndmreset（reset の op の",
    "verify": [
     "tests/test_trace_console.py::test_a_reset_op_marks_reset_detail_1_once_and_no_restart_for_it",
     "tests/test_conformance_reset.py::test_optional_reset_contracts_pass"
@@ -316,7 +316,7 @@
     "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-D-NEW]",
     "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-D-DUP]"
    ],
-   "note": "lost 0x01 with detail 0x40: the target's TO"
+   "note": "lost 0x01 with detail 0x40: the target dropped output (dmseq's D)"
   },
   "console:2:9": {
    "text": "- 未同期からの初回同期ではrestartマークを付けない。",
@@ -342,7 +342,7 @@
    "note": "synced, a new non-duplicate SYN frame: restart detail 2"
   },
   "console:2:11": {
-   "text": "- 有効なtargetフレームでTOが1ならlost（kind 0x01、det",
+   "text": "- 有効なtargetフレームでDが1ならlost（kind 0x01、deta",
    "verify": [
     "tests/test_conformance_dmseq.py::test_logical_probe_dmseq_contracts_pass"
    ],
@@ -351,7 +351,7 @@
     "tests/test_conformance_dmseq.py::test_event_checker_detects_missing_mark[1-64-D-DUP]",
     "tests/test_conformance_dmseq.py::test_dmseq_checker_detects_independent_faults[d_resync-DUP-D]"
    ],
-   "note": "a valid target frame with TO 1: lost detail 0x40, also when its payload is a duplicate"
+   "note": "a valid target frame with D 1: lost detail 0x40, before its payload, also when that is a duplicate"
   },
   "console:2:12": {
    "text": "- targetフレームのCRCが不一致ならlost（kind 0x01、det",
@@ -374,7 +374,7 @@
    "note": "marks for a frame seen again may be merged; no count per poll required"
   },
   "console:2:14": {
-   "text": "- 無効なフレームの SYN/TO から restart/resync や lo",
+   "text": "- 無効なフレームの SYN/D から restart/resync や los",
    "verify": [
     "tests/test_conformance_dmseq.py::test_logical_probe_dmseq_contracts_pass"
    ],
@@ -382,7 +382,7 @@
     "tests/test_conformance_dmseq.py::test_invalid_flags_do_not_trigger_resync_or_to[CRC-FLAGS]",
     "tests/test_conformance_dmseq.py::test_invalid_flags_do_not_trigger_resync_or_to[INVALID-FLAGS]"
    ],
-   "note": "an invalid frame's SYN / TO never gives restart / resync or lost / TO; CRC lost/framing apart"
+   "note": "an invalid frame's SYN / D never gives restart / resync or lost / D; CRC lost/framing apart"
   },
   "console:2:15": {
    "text": "- **送りの列**: writeを提供するfnは、`dmdata`/`dmse",

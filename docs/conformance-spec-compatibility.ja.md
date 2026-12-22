@@ -3,13 +3,15 @@
 [English](conformance-spec-compatibility.md)
 
 検査が要求する契約と、選択したSPECの契約は揃っている必要がある。
-凍結前の仕様はprotocol revisionが同じ1でも変わるので、検査はレビューした本文に固定する。
+仕様の本文はprotocol revisionが同じでも変わる（文言の修正、任意の追加）ので、検査はレビューした本文に固定する。
 
 各検査器は、レビューした本文のSHA-256をコードに持つ（`REVIEWED_CORE_SHA256`、`REVIEWED`など）。
 異なる本文のSPEC checkoutでは、機器を開く前に止まる。core本文のSHAは実行結果のSPEC情報にも記録する。
 `tools/sync_registry.sh`はSPECの本文のSHAを`tests/spec/DOCS_SHA256`へ書き、
 `tests/test_conformance_reviewed_pins.py`は検査器の固定がそれと一致することを確かめる。
 仕様を取り込むときは、検査の中身をレビューしてから固定を上げる。固定だけを上げて通すことはしない。
+[規則ごとの対応表](trace/README.ja.md)も同じく本文のSHA-256を持ち、`tools/check_trace.py`が取り込んだ本文で通るまで
+`tests/test_trace_table.py`が失敗する。
 手書きregistryによるunit testは、選んだ検査条件の確認であり、任意のSPECへの適合を証明しない。
 
 検査は、コア、全拡張の共通契約、標準インターフェース固有の順に積む。

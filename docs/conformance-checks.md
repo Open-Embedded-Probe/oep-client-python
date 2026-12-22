@@ -4,6 +4,20 @@
 
 The checkers read the given SPEC checkout and do not build expected values from the implementation's registry. The checkers are pinned to the body text they reviewed ([Conformance checks and SPEC versions](conformance-spec-compatibility.md)).
 
+## The criterion of OEP v1 conformance
+
+The conformance tests of this repository are the criterion of conformance to OEP v1 ([oep-spec's versioning §6](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.md)).
+"Conforms to OEP 1.0.0" means matching the commit of the spec that version 1.0.0 of this package follows, and its tests. The spec keeps changing, and compatibility is not guaranteed.
+
+- [The rule-by-rule map](trace/README.md) ties each rule of the spec to the tests that check it, or to the reason it cannot be tested.
+- Expected values come from the clauses of the spec, not from the behavior of this client or the virtual bench.
+- When a rule of the spec changes, its tests and the map change with it.
+- Where a document and a test disagree, the test is right and the document is corrected. For a rule without a test in the map, the document is right.
+
+The checkers are tested on the virtual bench, and the same checkers are applied to hardware through the entry points below.
+
+## Stages of the checks
+
 Check results are split into the following 3 stages.
 
 | Stage | Application to all implementations | Contracts checked |

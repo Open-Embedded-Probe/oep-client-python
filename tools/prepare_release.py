@@ -22,6 +22,8 @@ def update_pyproject(version: str) -> None:
     )
     if not re.search(r'(?m)^version = "[^"]+"$', text):
         raise RuntimeError("Failed to update version in pyproject.toml")
+    if re.fullmatch(r"[1-9]\d*\.\d+\.\d+", version):   # a formal release: no longer a beta
+        updated = updated.replace('"Development Status :: 4 - Beta"', '"Development Status :: 5 - Production/Stable"')
     PYPROJECT.write_text(updated, encoding="utf-8")
 
 

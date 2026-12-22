@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "5ccd90e54bde29e06f851705a191c06201ab621cda115e71701328523fadf461",
  "units": {
   "restart:pre:1": {
    "text": "| `oep.probe.restart` | 1 | probe 自身を起動し",

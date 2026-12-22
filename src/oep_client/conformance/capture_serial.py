@@ -17,8 +17,8 @@ def refused_stale(reply):
     return reply[3:5]==b'\0\4' and refusal_carries('unavailable',reply[5:],b'\1\1\0\6')
 from .host_deadline import reviewed_identity as core_identity
 
-REVIEWED={'interfaces/oep-if-capture.ja.md':'9d4e7c28467f00871e9be4a46903d385ae1179dc4dbd6ff9b3b2d449167394d5',
-          'interfaces/oep-if-common.ja.md':'25fed0b1b8b7f246a8b71d02cea810249803b1c3c1e9c3df466c04f38687f70c'}
+REVIEWED={'interfaces/oep-if-capture.ja.md':'60880057bbeaae9d9841036fe124b414ce7c6a92815830f53a47c58142b1875b',
+          'interfaces/oep-if-common.ja.md':'6be73881b5530605edb9b2e813db0ed286a971507f77649f3d5a5ac9c8984a25'}
 
 def reviewed_identity(path):
     identity=core_identity(path)

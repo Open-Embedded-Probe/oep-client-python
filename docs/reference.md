@@ -3,7 +3,7 @@
 [日本語](reference.ja.md)
 
 The modules in this table are the public API. Import them directly (`from oep_client import riscv`). Anything not in the table, and names starting with `_`, may
-change. Compatibility between probe and client is checked by the SPEC version implemented, protocol/interface revision, the needed declared features and integration tests. The firmware and client versions are each recorded, and compatibility is not judged by the same version number alone. Until v1 is frozen, the wire can change, so the corresponding SPEC and the combinations confirmed are stated explicitly.
+change. Compatibility between probe and client is checked by the SPEC version implemented, protocol/interface revision, the needed declared features and integration tests. The firmware and client versions are each recorded, and compatibility is not judged by the same version number alone.
 
 | Module | Content |
 |---|---|

@@ -51,7 +51,7 @@ import struct
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from . import message as m, registry as reg
+from . import capture_blocks, message as m, registry as reg
 
 CAP, ANA, GRP = reg.FIXTURE_LOGIC, reg.FIXTURE_ANALOG, reg.FIXTURE_CAPTURE_GROUP
 OP = CAP.op
@@ -688,6 +688,9 @@ class VirtualCapture:
             out += tlv(LOGIC_A["hysteresis_used"], bytes([s["input_hysteresis"]]))
         if s["mode"] == MODE["streaming"]:                         # what it holds unsent: the bench's own (§3.3)
             out += tlv(ANSWER["stream_buffer"], struct.pack("<I", STREAM_BUFFER_BYTES))
+            rate = self._data_rate(s)
+            if rate is not None:                                   # every format whose volume the setting fixes (§3.3)
+                out += tlv(ANSWER["data_rate"], struct.pack("<I", min(rate, 0xFFFFFFFF)))
         if s["mode"] != MODE["streaming"]:                         # the rows of §3.3: actual_samples in modes 1 / 2,
             out += tlv(ANSWER["actual_samples"], struct.pack("<I", s["samples"]))
         if s["mode"] == MODE["repeat"]:                            # actual_segments in mode 2 only
@@ -705,6 +708,21 @@ class VirtualCapture:
                     out += tlv(ANSWER["frontend_used"], bytes([k, s["frontends"][k]]))
                 out += tlv(ANSWER["reference"], struct.pack("<BIB", ANA.enum["reference_source"]["internal"], 1100, 0))
         return out
+
+    def _data_rate(self, s: dict) -> int | None:
+        """data_rate (§3.3): the stream's bytes a second, rounded up (§1's formulas; under an external clock the rate is
+        the fastest clock that may come); None in format 3, whose volume is the signal's."""
+        if s["format"] == FORMAT["state_timed"]:
+            return None
+        block = s["block"]
+        if s["format"] == FORMAT["logic_blocks"]:
+            reduced = {k: v for k, v in s["carriages"].items() if v[0] != CARRIAGE["raw"]}
+            per = Fraction(capture_blocks.block_bytes(s["width"], reduced, block, s["width"]), block)
+        elif s["format"] == FORMAT["analog_blocks"]:
+            per = Fraction(capture_blocks.analog_block_bytes(block, list(s["roles"]), s["carriages"], BITS), block)
+        else:                                                      # formats 0 and 4: the same volume (§1)
+            per = Fraction(16 * s["channels"] if self.analog else s["width"], 8)
+        return math.ceil(s["rate"] * per)
 
     def _scale_nv(self, frontend: int, b: int) -> int:
         lo, hi = self.frontends[frontend]

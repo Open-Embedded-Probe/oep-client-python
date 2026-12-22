@@ -1,5 +1,5 @@
 {
- "spec_commit": "3b6dbbc",
+ "sha256": "0f2c7af49c8cf7090c1405ffacc90043c227683810602f38903ea4148e4e85f4",
  "units": {
   "link:pre:1": {
    "text": "| `oep.probe.link` | 1 | 経路を試し（線の試験）、セッシ",
@@ -292,7 +292,7 @@
     "tests/test_conformance_port_speed.py::test_semantic_faults[verify_early-VERIFY]",
     "tests/test_conformance_port_speed.py::test_semantic_faults[state_after_verify_stale-VERIFY]"
    ],
-   "note": "a try not committed within verify_ms goes back; a commit frame arriving after it (no tick between) is refused cause 6 and the port goes back after that answer (review 4)"
+   "note": "a try not committed within verify_ms goes back; a commit frame arriving after it (no tick between) is refused cause 6 and the port goes back after that answer"
   },
   "link:3:10": {
    "text": "2. 決めた後、その口に正常なフレームが `port_speed_idle_ms",
@@ -348,7 +348,7 @@
     "tests/test_conformance_port_speed.py::test_semantic_faults[idle_return_cancelled-PENDING-IDLE-OTHER]",
     "tests/test_conformance_port_speed.py::test_semantic_faults[pending_return_missing-PENDING-VERIFY]"
    ],
-   "note": "timers paused while executing; a return waits for frame boundaries and starts no new notification frame meanwhile; while the session that raised the port remains, any good request frame (a session-less port_state / source too: the timer is not the lease) cancels an idle return - an invalid frame does not (review 4: bench, model and checker had required the owner's own frame); verify/session returns never; a late commit is refused cause 6 and the return follows its answer"
+   "note": "timers paused while executing; a return waits for frame boundaries and starts no new notification frame meanwhile; while the session that raised the port remains, any good request frame (a session-less port_state / source too: the timer is not the lease) cancels an idle return - an invalid frame does not ; verify/session returns never; a late commit is refused cause 6 and the return follows its answer"
   },
   "link:3:13": {
    "text": "- 試しと決めるの間、セッションの資源とロックは変わらない。通知の欠落は通常のs",
