@@ -382,16 +382,19 @@ class SerialLink:
         for msg in messages:                       # max_frame binds the host too: 64 until a confirm answer (transports §3)
             if len(msg) > self.max_frame:
                 raise ValueError(f"a {len(msg)}-byte message is over max_frame {self.max_frame}")
-        if self.framing == "length":
-            self.frames.send_many(messages)
-            self.tx_len = max((len(msg) + 2 for msg in messages), default=0)
-        else:
-            frames = [cobs.frame(msg) for msg in messages]
-            data = b"".join(frames)
-            self.stream.write(data)
-            self._moved(len(data))
-            self.tx_len = max((len(f) for f in frames), default=0)
-        self.last_tx = self.last_write = time.monotonic()
+        try:
+            if self.framing == "length":
+                self.frames.send_many(messages)
+                self.tx_len = max((len(msg) + 2 for msg in messages), default=0)
+            else:
+                frames = [cobs.frame(msg) for msg in messages]
+                data = b"".join(frames)
+                self.stream.write(data)
+                self._moved(len(data))
+                self.tx_len = max((len(f) for f in frames), default=0)
+        finally:                                   # a write that failed part way left half a frame there too
+            self.last_write = time.monotonic()
+        self.last_tx = self.last_write
 
     def transfer_s(self) -> float:
         """core §4.4's transfer time of one answer on this port: (L + max_frame x (1 + notify_pending_max_frames)) x 10

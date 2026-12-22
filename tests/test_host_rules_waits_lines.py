@@ -218,6 +218,25 @@ def test_a_resync_waits_250_ms_after_the_hosts_last_write():
     assert time.monotonic() - t0 >= 0.25
 
 
+def test_a_write_that_failed_part_way_counts_for_the_resyncs_wait():
+    """transports §5: half a frame may be at the probe after it; the wait counts from when the write ended, not began."""
+    stream = Stream(lambda req: [result(m.Request.unpack(req).corr, CONFIRM_V1)])
+    lk = make_link(stream)
+    whole = stream.write
+
+    def fails(data):
+        time.sleep(0.05)
+        raise OSError("the port took half of it")
+
+    stream.write = fails
+    began = time.monotonic()
+    with pytest.raises(OSError):
+        lk._write([m.Request(1, 0, m.OP_KEEPALIVE).pack()])
+    stream.write = whole
+    lk.resync()
+    assert time.monotonic() - began >= 0.05 + link.RESYNC_WAIT_S
+
+
 # ---- the line search's step (c) ------------------------------------------------------------------------------
 
 def test_find_line_reads_every_label():
