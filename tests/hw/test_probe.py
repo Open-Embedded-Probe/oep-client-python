@@ -1398,8 +1398,46 @@ def test_spi_controller(run: record.Run):
         st = c.status()
         rec["status"] = dataclasses.asdict(st)
         assert st.state == 1 and st.transfers == 2, f"status {st}"
+        if run.board.kind != "virtual" and _listed(hst, capture.LogicCapture.NAME):
+            _spi_controller_clock(hst, c, roles, asked, rec)
     finally:
         core.plan_release(hst, [c.fn])
+
+
+def _spi_controller_clock(hst, c, roles: dict, asked: int, rec: dict) -> None:
+    """The SCK on the line, by the probe's own logic capture of SCK and CS: configure's answer is the frequency really
+    used (fixture §6). The median period is judged: an interrupt may stretch one."""
+    cap = capture.LogicCapture(hst)
+    lines = [roles[c.ROLE_SCK], roles[c.ROLE_CS]]
+    allowed = record.declared(hst, cap.fn)["role_channels"]
+    if any(role in allowed and ch not in allowed[role] for role, ch in enumerate(lines)):
+        rec["clock_measured"] = "the logic capture does not take these channels"
+        return
+    core.plan_apply(hst, [(cap.fn, role, ch) for role, ch in enumerate(lines)])
+    try:
+        measured = rec["clock_measured"] = {}
+        for hz in sorted({asked, asked // 4}):
+            used = c.configure(0, c.MSB_FIRST, hz)
+            falling = 1                                               # the edge trigger's value (capture §4.2)
+            try:
+                cfg = cap.configure(rate=used * 32, samples=32 * 80, trigger=(capture.EDGE, 1, falling))
+            except h.Unsupported as e:
+                measured[hz] = f"the logic capture refused (tag {e.tag})"
+                continue
+            cap.start()
+            time.sleep(0.02)
+            c.transfer([fixture.SpiItem(bytes(8), 0, 1000, 1000)])
+            seg = cap.wait(timeout=5)[0]
+            sck = cap.channel(cap.read_segment(seg), 0, seg.samples)
+            rises = [i for i in range(1, len(sck)) if sck[i] and not sck[i - 1]]
+            assert len(rises) == 64, f"{len(rises)} SCK pulses for 8 bytes"
+            periods = sorted(b - a for a, b in zip(rises, rises[1:]))
+            median = periods[len(periods) // 2]
+            measured[hz] = {"used": used, "median_hz": round(float(cfg.rate) / median)}
+            whole = float(cfg.rate) / used                            # a period in samples: the median is within one
+            assert abs(median - whole) <= 1 + whole * 0.02, f"SCK {measured[hz]} for {hz} asked"
+    finally:
+        core.plan_release(hst, [cap.fn])
 
 
 # ---- 9. the target's console -------------------------------------------------------------------------------------------------
