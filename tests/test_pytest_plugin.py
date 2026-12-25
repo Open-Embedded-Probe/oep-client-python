@@ -180,6 +180,12 @@ def recording(b, **kw):
     return h
 brokers.connect = recording
 
+def pytest_addoption(parser):
+    try:
+        parser.addoption("--port")
+    except ValueError:
+        pass   # pytest-embedded is installed: its own
+
 @pytest.fixture
 def held():
     return list(events)
