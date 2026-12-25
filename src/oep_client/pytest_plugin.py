@@ -19,7 +19,10 @@
 - **The UART** (`oep_uart`): `oep_uart.open(baud)` -> a channel with expect / expect_exact / write (pexpect, like the
   Dut), an oep.fixture.uart planned onto the port's lines labelled `<port>.rx` / `<port>.tx` (host guide §5.3).
 
-A broker that serves the probe is joined (oep_client.brokers, host guide §7).
+A broker that serves the probe is joined (oep_client.brokers, host guide §7). When a peer is on the DUT's probe, the
+broker the DUT's upload started is kept up for the module by one connection to it: it would end a few seconds after the
+upload, and what came first then - the DUT's monitor or a peer's upload or console, which takes the probe directly for as
+long as it runs - would shut the other out.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ PROBE_KEY = "probe:"
 MEMO_ENV = "OEP_PORT_MEMO_"
 OWNER_INI = "oep_memo_owner"
 WAIT_INI = "oep_broker_wait"
+UPLOAD_FIXTURE = "arduino_cli_upload"      # pytest-embedded-arduino-cli's, once a module: the DUT is written when it is set up
 LEASE_MS = 60000
 KEEPALIVE_S = 20.0
 EXPECT_TIMEOUT_S = 30.0            # pytest-embedded's Dut default
@@ -233,6 +237,39 @@ def pytest_arduino_cli_upload(config, role, port, profile, fqbn, sketch_dir, bui
     from . import rp2040_swd
     rp2040_swd.flash(_bare(port), str(elf), log=lambda msg: None)
     return True
+
+
+# ---- the broker between the DUT and its peers --------------------------------------------------------------------
+
+def _peer_on_probe(test_path: Path, unit: str) -> bool:
+    """A peer sketch beside the test (peer_<name>) has its port on the probe `unit`, in any profile."""
+    names = [d.name.removeprefix("peer_") for d in test_path.parent.glob("peer_*") if d.is_dir()]
+    for name in names:
+        base = f"TEST_SERIAL_PORT_PEER_{_up(name)}"
+        for key, value in os.environ.items():
+            if (key == base or key.startswith(base + "_")) and (oep_parts(value) or ("",))[0] == unit:
+                return True
+    return False
+
+
+def _hold_broker(request: pytest.FixtureRequest) -> None:
+    """A connection to the broker of the DUT's probe, until `request`'s fixture ends, when a peer is on that probe too."""
+    parts = oep_parts(request.config.getoption("port", None) or "")
+    if not parts or not _peer_on_probe(Path(request.path), parts[0]):
+        return
+    from . import brokers
+    b = brokers.find(parts[0])
+    h = brokers.connect(b) if b else None
+    if h is not None:
+        request.addfinalizer(h.link.close)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_fixture_setup(fixturedef, request):
+    result = yield
+    if fixturedef.argname == UPLOAD_FIXTURE:
+        _hold_broker(request)
+    return result
 
 
 # ---- the session and the UART -----------------------------------------------------------------------------------

@@ -9,6 +9,12 @@
   重なると locked で失敗していた。broker は、ファイルを置く前と消した後にもプローブを持っている。locked か使用中で断られたら、2 秒の間、
   broker、プローブの順に探し直すようにした。断られたときに経路を開いたまま残さないようにし、broker の答えは `link.open_host` と同じだけ待つ
   （シリアルの口の速度を上げている途中のことがある）。
+- (EN) pytest: when a peer is on the DUT's probe, the broker the DUT's upload started is kept up for the module. On a slow computer it could end
+  before the DUT's monitor started; a peer's upload or console then took the probe directly, and the monitor and `oep_host` were locked out.
+- (JA) pytest: 対向が DUT と同じプローブにあるとき、DUT の書き込みで起動した broker を、モジュールの間つないだままにする。PC が遅いと、DUT の
+  モニターが起動する前に broker が終わることがあり、対向の書き込みやコンソールがプローブを直接握って、モニターと `oep_host` が入れなくなっていた。
+- (EN) Fix: a program that ended without closing a link over HID could abort at its exit ("double free").
+- (JA) 修正: HID の経路を閉じずにプログラムが終わると、終了時に異常終了することがあった（"double free"）。
 - (EN) The specification copied is oep-spec 2480d52: the conformance tests of this repository are the criterion of conformance, and "conforms to
   OEP 1.0.0" names the specification version 1.0.0 of this package follows. The specification keeps changing and promises no compatibility.
   One rule is new: riscv-dm's reset to run (mode 0) resets the target once (debug §4.3). The numbers are the same (REGISTRY_HASH changes

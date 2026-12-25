@@ -147,3 +147,63 @@ def test_oep_host_waits_for_the_broker_only_behind_a_platform_monitor(monkeypatc
     wrapped = Request("arduinomonitor://wrapped")
     next(run(wrapped))
     assert waited == [("30eda0e31108", 7.0)] and "dut" in wrapped.asked
+
+
+@pytest.mark.parametrize("peer_unit, held", [("same", True), ("30eda0e31451", False)])
+def test_the_broker_is_held_for_the_module_when_a_peer_is_on_the_duts_probe(tmp_path, peer_unit, held):
+    """A pytest run of its own: after the upload fixture the plugin connects to the broker (the virtual probe stands in,
+    through OEP_BROKER), and lets it go when the module ends."""
+    import os
+    import subprocess
+    import sys
+    from oep_client import brokers, core, link
+    proc = subprocess.Popen([sys.executable, "-m", "oep_client.virtual_bench_serve", "--tcp", "0", "--framing", "length",
+                             "--profile", "esp32-v003"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE)
+    try:
+        _, port = proc.stdout.readline().decode().split()
+        h = link.open_host(f"tcp://127.0.0.1:{port}", keep_session=False)
+        unit = core.unit_id(h)
+        h.link.close()
+        (tmp_path / "peer_pico").mkdir()
+        (tmp_path / "pytest.ini").write_text("[pytest]\n")
+        (tmp_path / "conftest.py").write_text("""
+import pytest
+from oep_client import brokers
+events = []
+connect = brokers.connect
+def recording(b, **kw):
+    h = connect(b, **kw)
+    close = h.link.close
+    h.link.close = lambda: (events.append("closed"), close())
+    events.append("connected")
+    return h
+brokers.connect = recording
+
+@pytest.fixture
+def held():
+    return list(events)
+
+@pytest.fixture(scope="module", autouse=True)
+def arduino_cli_upload():
+    events.append("uploaded")
+    yield
+
+def pytest_sessionfinish():
+    print("EVENTS", *events)
+""")
+        for name in ("a", "b"):
+            (tmp_path / f"test_{name}.py").write_text("def test_1(held): pass\ndef test_2(held): print('IN', *held)\n")
+        env = {**os.environ, brokers.ENV: f"127.0.0.1:{port}",
+               "TEST_SERIAL_PORT_PEER_PICO_RP2040": f"oep://{unit if peer_unit == 'same' else peer_unit}/pico"}
+        out = subprocess.run([sys.executable, "-m", "pytest", "-s", "-q", "-p", "no:xdist", "-p", "no:cacheprovider",
+                              "--port", f"oep://{unit}/dut", str(tmp_path)], env=env, cwd=tmp_path, capture_output=True,
+                             text=True, timeout=120)
+        assert out.returncode == 0, out.stdout + out.stderr
+        once = ["uploaded", "connected", "closed"] if held else ["uploaded"]
+        lines = [line.lstrip(".").split() for line in out.stdout.splitlines()]
+        assert ["EVENTS", *once, *once] in lines, out.stdout
+        assert ["IN", *(once[:2])] in lines, out.stdout                # held while the first module's tests run
+    finally:
+        proc.stdin.close()
+        proc.wait(5)

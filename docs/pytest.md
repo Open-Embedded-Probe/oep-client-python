@@ -95,3 +95,8 @@ def test_uart(dut, oep_uart):
 When a broker (OEP host guide §7) handles the same probe, the plugin gets a share of its lock (`oep_client.brokers`).
 When the DUT's console goes through the platform's own monitor (when pytest-embedded-arduino-cli wraps the port), that monitor holds the probe and
 publishes the broker a little later. `oep_host` waits for it up to `oep_broker_wait` seconds in the ini (default 10).
+
+When the DUT and a peer (`peer_<name>`) are on the same probe, the plugin stays connected to the broker that the DUT's upload started until the
+module ends. A broker ends a few seconds after its last tool leaves. Without this connection, on a slow computer it can end before the DUT's
+monitor starts, and a peer's upload or console then holds the probe directly and shuts the monitor out. The peer's port is read from the
+environment variable `TEST_SERIAL_PORT_PEER_<NAME>` (also with `_<PROFILE>`).

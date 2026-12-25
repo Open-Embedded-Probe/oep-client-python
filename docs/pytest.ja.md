@@ -95,3 +95,7 @@ def test_uart(dut, oep_uart):
 同じプローブを broker（OEP の host ガイド §7）が受け持っているときは、そのロックを分けてもらいます（`oep_client.brokers`）。
 DUT のコンソールが platform 自前のモニタを通るとき（pytest-embedded-arduino-cli がポートを包むとき）は、そのモニタがプローブを持ち、
 少し遅れて broker を公開します。`oep_host` は、それを ini の `oep_broker_wait` 秒（既定 10）まで待ちます。
+
+DUT と対向（`peer_<名前>`）が同じプローブにあるときは、DUT の書き込みで起動した broker に、プラグインがモジュールの終わりまでつないだままにします。
+broker は使う道具がいなくなると数秒で終わるので、つながないと、PC が遅いときに DUT のモニタが起動する前に終わり、対向の書き込みやコンソールが
+プローブを直接握ってモニタが入れなくなることがあります。対向のポートは環境変数 `TEST_SERIAL_PORT_PEER_<名前>`（`_<プロファイル>` 付きも）で見ます。

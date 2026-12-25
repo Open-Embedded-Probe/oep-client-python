@@ -15,6 +15,7 @@ Backends, same shape as UsbBulkStream (read with a timeout, in_waiting, write, r
 
 from __future__ import annotations
 
+import atexit
 import errno
 import os
 import sys
@@ -134,6 +135,7 @@ class HidReportStream:
         self._closed = False
         self._reader = threading.Thread(target=self._drain, daemon=True)
         self._reader.start()
+        atexit.register(self.close)                      # a read under way while hidapi ends aborts the process
 
     def _drain(self) -> None:
         track, synced = FrameTrack(), False              # just opened: read from the first report with a first
@@ -202,6 +204,10 @@ class HidReportStream:
             self._buffer.clear()
 
     def close(self) -> None:
+        """The reading ends, then the device is closed. Safe to call twice (atexit)."""
+        atexit.unregister(self.close)
+        if self._closed:
+            return
         self._closed = True
         self._reader.join(timeout=0.5)
         self.backend.close()

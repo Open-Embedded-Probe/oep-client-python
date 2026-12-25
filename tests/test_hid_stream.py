@@ -184,3 +184,24 @@ def test_open_usb_host_falls_back_from_vendor_to_hid(monkeypatch):
         link.open_usb_host()
     assert tried == ["vendor", "hid"]
     assert "vendor: LIBUSB_ERROR_ACCESS" in str(e.value) and "hid: stop here" in str(e.value)
+
+
+def test_a_stream_left_open_is_closed_at_exit_once_its_reading_ended():
+    """A read under way while hidapi ends would abort the process: the exit ends the reading, then closes the device."""
+    import subprocess
+    import sys
+    code = """
+import time
+from oep_client import hid_stream
+class Backend:
+    reading = False
+    def read_report(self, timeout):
+        self.reading = True; time.sleep(0.05); self.reading = False
+        return b""
+    def close(self):
+        print("closed", "while reading" if self.reading else "after the reading")
+s = hid_stream.HidReportStream(Backend(), 511, 511)
+time.sleep(0.02)
+"""
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=30)
+    assert (out.returncode, out.stdout.split("\n")[0]) == (0, "closed after the reading"), out
