@@ -35,7 +35,7 @@ from oep_client.virtual_core import Completed, Reject
     ('missing_ack','OK-RUN'),('release_haltreq','OK-HALT-AT-RESET'),('dm_no_retry','DM-RECOVER-RUN'),
     ('dm_before_release','DM-RECOVER-HALT-AT-RESET'),('dm_over_budget','DM-LINE-RUN'),
     ('connection_lost','DM-RECOVER-HALT-AT-RESET'),('reset_pin','OK-RUN'),
-    ('ndmreset_left','OK-RUN'),('hartsel_left','OK-HALT-AT-RESET'),('haltreq_left','OK-HALT-AT-RESET'),
+    ('reset_twice','OK-RUN'),('ndmreset_left','OK-RUN'),('hartsel_left','OK-HALT-AT-RESET'),('haltreq_left','OK-HALT-AT-RESET'),
     ('mark_detail','CONSOLE-RUN'),('missing_mark','CONSOLE-HALT-AT-RESET'),
     ('sync_retained','CONSOLE-RUN'),('pending_retained','CONSOLE-HALT-AT-RESET'),
     ('buffer_lost','CONSOLE-HALT-AT-RESET'),('other_connection','CONSOLE-RUN'),
@@ -79,6 +79,7 @@ def test_reset_checker_detects_independent_faults(fault,case):
             elif fault=='dm_over_budget':e.access[:]=[row[:3]+(1000,) if row[0]=='reset-dm-read' else row for row in e.access]
             elif fault=='connection_lost':e.close_connection(parent)
             elif fault=='reset_pin':e.touch.append(('reset-pin',parent))
+            elif fault=='reset_twice':e.access[:]=[again for row in e.access for again in ([row,row] if row[0].startswith('ndmreset') else [row])]
             elif fault=='ndmreset_left':target['registers'][0x10]|=2
             elif fault=='hartsel_left':target['registers'][0x10]|=1<<6
             elif fault=='haltreq_left':target['haltreq']=True

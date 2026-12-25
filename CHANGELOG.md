@@ -1,11 +1,13 @@
 # Changelog / 変更履歴
 
 ## Unreleased
-- (EN) The specification copied is oep-spec d859c8f: the conformance tests of this repository are the criterion of conformance, and "conforms to
+- (EN) The specification copied is oep-spec 2480d52: the conformance tests of this repository are the criterion of conformance, and "conforms to
   OEP 1.0.0" names the specification version 1.0.0 of this package follows. The specification keeps changing and promises no compatibility.
-  The rules and the numbers are the same (REGISTRY_HASH changes with the registry's comments).
-- (JA) 写した仕様を oep-spec d859c8f にした。このリポジトリの適合の試験を適合の基準とし、「OEP 1.0.0 に準拠」は、このパッケージの 1.0.0 が
-  対応する仕様を指す。仕様は変わっていき、互換性は保証しない。規則と番号は同じ（registry のコメントが変わり、REGISTRY_HASH が変わる）。
+  One rule is new: riscv-dm's reset to run (mode 0) resets the target once (debug §4.3). The numbers are the same (REGISTRY_HASH changes
+  with the registry's comments).
+- (JA) 写した仕様を oep-spec 2480d52 にした。このリポジトリの適合の試験を適合の基準とし、「OEP 1.0.0 に準拠」は、このパッケージの 1.0.0 が
+  対応する仕様を指す。仕様は変わっていき、互換性は保証しない。新しい規則は 1 つで、riscv-dm の reset の「走らせる」（mode 0）は
+  target を 1 回だけリセットする（debug §4.3）。番号は同じ（registry のコメントが変わり、REGISTRY_HASH が変わる）。
 - (EN) The rule-by-rule map (docs/trace) is of the current specification, with tests added for the rules that had none (padding in data, names and
   forms of ops, input hysteresis, the sets of USB transports, PWM at a session's end). tests/test_trace_table.py fails when a specification
   with changed documents is taken in and the map is not checked again.

@@ -1,5 +1,5 @@
 {
- "sha256": "f2fe9896d573f63de3a9adc61724bae3a44d81e8899a5fc2d6c806bc1250225c",
+ "sha256": "d73fa2df057b5fc449642760a6121e0f44c8916c822b92d1a097011f2ab83d08",
  "units": {
   "debug:pre:1": {
    "text": "| `oep.wire.rvswd` | 1 | 2 線の RVSWD で RI",
@@ -1836,11 +1836,21 @@
    "excluded": "a CH32 chip's own reset (PFIC) and its peripherals: on the target, not in the virtual bench"
   },
   "debug:4.3:10": {
+   "text": "- **mode 0 のリセットは 1 回**: probe は、システムリセッ",
+   "verify": [
+    "tests/test_conformance_reset.py::test_optional_reset_contracts_pass"
+   ],
+   "mutants": [
+    "tests/test_conformance_reset.py::test_reset_checker_detects_independent_faults[reset_twice-OK-RUN]"
+   ],
+   "note": "mode 0: one reset"
+  },
+  "debug:4.3:11": {
    "text": "- システムリセットの後、hart を止めるまでの間に、target のイメージ",
    "excluded": "a CH32 chip's own reset: how far the target's image runs is the target's"
   },
-  "debug:4.3:11": {
-   "text": "- probe がシステムリセットのために RAM を使うときは、使った分を、h",
+  "debug:4.3:12": {
+   "text": "- probe がシステムリセットのために RAM を使うときは、使った分を、m",
    "excluded": "RAM a probe uses for a CH32's system reset: the virtual bench uses none"
   },
   "debug:4.4:1": {

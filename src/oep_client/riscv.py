@@ -888,13 +888,16 @@ class RiscvDm(Interface, BlockLength):
     def reset(self) -> tuple[int, int]:
         """The target's system reset (peripherals too, oep-if-debug §4.3) and let it run (success: the probe saw it running, flags bit0). The reset op never
         drives a reset line (debug §4.3): a line moves only through attach's reset TLV (`Wire.attach_under_reset`) or
-        a fixture. The hart runs after it, so DATA0 this host's abstract commands changed is written back first
+        a fixture. The target is reset once: a bootloader that looks for a double tap hands over to the application. The
+        hart runs after it, so DATA0 this host's abstract commands changed is written back first
         (`restore_data`, debug §4: before the hart runs). -> (flags, pc)"""
         self.restore_data()
         return self._reset(self.RESET_RUN)
 
     def reset_halt(self) -> int:
-        """Reset and stop before the first instruction (haltreq held through the reset). -> dpc"""
+        """Reset and stop before the first instruction (haltreq held through the reset). It may reset the target twice in
+        a row, which a bootloader that looks for a double tap takes as one: `reset` starts an application through it.
+        -> dpc"""
         return self._reset(self.RESET_HALT)[1]
 
     def step(self) -> tuple[bool, int, int]:
