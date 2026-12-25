@@ -173,4 +173,5 @@ hst.link.close()
 
 When a broker (OEP host guide §7) handles the same probe, `rp2040_swd` and the IDE server get a share of its lock
 (`oep_client.brokers`: the environment variable `OEP_BROKER`, the user's `oep/brokers/<unit_id>.json`, the sharing extension `oep.probe.share`). Without a
-broker, they open the probe directly.
+broker, they open the probe directly. When another program holds the probe, it may be a broker that is starting or leaving: they look for the
+broker again for 2 seconds before they fail.

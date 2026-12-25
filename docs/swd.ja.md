@@ -173,4 +173,5 @@ hst.link.close()
 
 同じプローブを broker（OEP の host ガイド §7）が受け持っているときは、`rp2040_swd` と IDE のサーバーはそのロックを分けてもらいます
 （`oep_client.brokers`: 環境変数 `OEP_BROKER`、利用者の `oep/brokers/<unit_id>.json`、相乗りの拡張 `oep.probe.share`）。broker が
-いなければ、プローブを直接開きます。
+いなければ、プローブを直接開きます。ほかのプログラムが使っていて開けないときは、起動中か終了中の broker かもしれないので、2 秒の間だけ
+broker を探し直してからエラーにします。

@@ -6,7 +6,7 @@ a `kind`; `tcp` is transports §1's TCP form) and the sharing extensions it take
 1. the environment variable `OEP_BROKER` (`<host>:<port>`), for a broker on another machine or a test;
 2. the file: each endpoint of a kind it knows, checking that fn 0's describe names the file's unit_id (a dead broker's
    port may now be another probe's broker);
-3. the probe itself.
+3. the probe itself; refused there as locked or in use, the three again for a moment (open_host).
 
 The tool joins with the sharing extension `oep.probe.share` (critical): sessions and resources are the client's, the
 broker holds the probe's lock and lease. A tool never deletes a broker's files: only the broker holding
@@ -23,12 +23,15 @@ import os
 import stat
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 SHARE = "oep.probe.share"             # host guide §7.1
 ENV = "OEP_BROKER"                    # host guide §7.2: <host>:<port>, before the file
 LEASE_MS = 60000
+JOIN_WAIT_S = 2.0                     # open_host: how long a refused open looks for a broker that is starting or leaving
+JOIN_POLL_S = 0.1
 
 
 def directory() -> Path:
@@ -126,24 +129,42 @@ def connect(broker: Broker, *, timeout: float = 3.0):
 
 def open_host(unit_id: str, owner: str, *, lease_ms: int = LEASE_MS, direct: str | None = None, environ=None):
     """An opened Host on the probe: sharing the broker's lock when one serves it (host guide §7.2), else the probe
-    itself (`direct`, default oep://<unit_id>). A broker that does not take oep.probe.share is used without it."""
+    itself (`direct`, default oep://<unit_id>). A broker that does not take oep.probe.share is used without it.
+
+    A probe that is locked or held open by another program is tried again, broker first, for JOIN_WAIT_S: a broker
+    takes the probe before it publishes its file, and removes the file before it lets the probe go, so in between
+    there is a holder and no broker to be found. What refused it last is raised then."""
+    from . import host as oh, link
+    deadline = None
+    while True:
+        try:
+            return _open_once(unit_id, owner, lease_ms, direct, environ)
+        except (oh.Locked, link.PortBusy, FileNotFoundError):     # FileNotFoundError: no way in, a claimed USB device too
+            now = time.monotonic()
+            deadline = now + JOIN_WAIT_S if deadline is None else deadline
+            if now >= deadline:
+                raise
+        time.sleep(JOIN_POLL_S)
+
+
+def _open_once(unit_id: str, owner: str, lease_ms: int, direct: str | None, environ):
+    """open_host, one try. The link is closed when the open is refused."""
     from . import host as oh, link, message as m
     broker = find(unit_id, environ=environ)
-    h = connect(broker) if broker else None
-    if h is not None:
-        try:
-            if SHARE in broker.share:
-                try:
-                    h.open(lease_ms, owner=owner, extensions=[SHARE])
-                    return h
-                except oh.Unsupported as e:
-                    if e.tag != m.TAG_NAMED_EXTENSION | m.TAG_CRITICAL:
-                        raise
-            h.open(lease_ms, owner=owner)
-            return h
-        except Exception:
-            h.link.close()
-            raise
-    h = link.open_host(direct or f"oep://{unit_id}")
-    h.open(lease_ms, owner=owner)
-    return h
+    h = connect(broker, timeout=link.TCP_TIMEOUT) if broker else None
+    share = h is not None and SHARE in broker.share
+    if h is None:
+        h = link.open_host(direct or f"oep://{unit_id}")
+    try:
+        if share:
+            try:
+                h.open(lease_ms, owner=owner, extensions=[SHARE])
+                return h
+            except oh.Unsupported as e:
+                if e.tag != m.TAG_NAMED_EXTENSION | m.TAG_CRITICAL:
+                    raise
+        h.open(lease_ms, owner=owner)
+        return h
+    except Exception:
+        h.link.close()
+        raise

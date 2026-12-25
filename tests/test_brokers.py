@@ -1,6 +1,7 @@
 """oep_client.brokers: finding a broker by the user's file or OEP_BROKER and joining it (OEP host guide §7.1, §7.2)."""
 import json
 import os
+import struct
 import subprocess
 import sys
 
@@ -116,6 +117,96 @@ def test_open_host_goes_through_the_broker_and_asks_to_share(tcp_probe, monkeypa
         assert e.value.tag == m.TAG_NAMED_EXTENSION | m.TAG_CRITICAL
     finally:
         h.link.close()
+
+
+class _Fake:
+    """A Host stand-in: `refuse` is raised by its open; `closed` counts its link's closes."""
+
+    def __init__(self, refuse=None):
+        self.refuse, self.closed, self.opened, self.link = refuse, 0, [], self
+
+    def open(self, lease_ms, owner=None, extensions=()):
+        self.opened.append(tuple(extensions))
+        if self.refuse is not None:
+            raise self.refuse
+
+    def close(self):
+        self.closed += 1
+
+
+def _locked(remaining_ms=9998, owner=b"another tool"):
+    from oep_client import host as oh, message as m
+    return oh.Locked(m.Result(1, m.REJECTED, m.LOCKED, struct.pack("<I", remaining_ms) + m.tlv(oh.OWNER, owner)))
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """brokers' time, moved by its own sleeps."""
+    class Clock:
+        now = 100.0
+
+        def monotonic(self):
+            return self.now
+
+        def sleep(self, s):
+            self.now += s
+    c = Clock()
+    monkeypatch.setattr(brokers, "time", c)
+    return c
+
+
+@pytest.mark.parametrize("refusal", ["locked", "port busy", "usb claimed"])
+def test_open_host_joins_a_broker_that_took_the_probe_before_its_file_was_there(monkeypatch, clock, refusal):
+    """A starting broker holds the probe first and publishes itself after: the refused open looks for it again."""
+    unit, up_at = "30eda0e31108", clock.now + 0.5
+    broker = brokers.Broker(unit, [{"kind": "tcp", "address": "127.0.0.1:1"}], [brokers.SHARE])
+    shared, direct = _Fake(), []
+
+    def open_direct(target):
+        if refusal == "port busy":
+            raise link.PortBusy("/dev/ttyUSB0 is open in another program")
+        if refusal == "usb claimed":
+            raise FileNotFoundError("no way in: vendor: USBErrorBusy")
+        direct.append(_Fake(_locked()))
+        return direct[-1]
+
+    monkeypatch.setattr(brokers, "find", lambda u, environ=None: broker if clock.now >= up_at else None)
+    monkeypatch.setattr(brokers, "connect", lambda b, timeout=None: shared)
+    monkeypatch.setattr(link, "open_host", open_direct)
+    assert brokers.open_host(unit, "me") is shared
+    assert shared.opened == [(brokers.SHARE,)] and shared.closed == 0
+    assert [h.closed for h in direct] == [1] * len(direct)              # no refused link is left open
+
+
+def test_open_host_takes_the_probe_a_leaving_broker_lets_go(monkeypatch, clock):
+    """A leaving broker removes its file first and ends its session after."""
+    free_at = clock.now + 0.3
+    hosts = []
+    monkeypatch.setattr(brokers, "find", lambda u, environ=None: None)
+    monkeypatch.setattr(link, "open_host",
+                        lambda target: hosts.append(_Fake(None if clock.now >= free_at else _locked())) or hosts[-1])
+    assert brokers.open_host("30eda0e31108", "me") is hosts[-1]
+    assert [h.closed for h in hosts] == [1] * (len(hosts) - 1) + [0]
+
+
+def test_open_host_names_the_holder_that_is_no_broker(monkeypatch, clock):
+    from oep_client import host as oh
+    start = clock.now
+    monkeypatch.setattr(brokers, "find", lambda u, environ=None: None)
+    monkeypatch.setattr(link, "open_host", lambda target: _Fake(_locked()))
+    with pytest.raises(oh.Locked, match="another tool"):
+        brokers.open_host("30eda0e31108", "me")
+    assert brokers.JOIN_WAIT_S <= clock.now - start < brokers.JOIN_WAIT_S + 2 * brokers.JOIN_POLL_S
+
+
+def test_open_host_does_not_repeat_other_failures(monkeypatch, clock):
+    tried = []
+    monkeypatch.setattr(brokers, "find", lambda u, environ=None: None)
+    monkeypatch.setattr(link, "open_host", lambda target: tried.append(target) or (_ for _ in ()).throw(
+        link.UnitIdMismatch("another probe")))
+    with pytest.raises(link.UnitIdMismatch):
+        brokers.open_host("30eda0e31108", "me")
+    assert len(tried) == 1
 
 
 def test_open_host_without_a_broker_is_unchanged(monkeypatch):

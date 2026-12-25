@@ -1,6 +1,14 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) Fix: `brokers.open_host` (the `oep_host` fixture, RP2040 / RP2350 writing over SWD and the IDE server) failed as locked when a broker was
+  just starting or leaving: it holds the probe before its file is there and after it is gone. An open refused as locked or in use now looks for
+  the broker, then the probe, again for 2 seconds. A refused open no longer leaves its link open, and a broker is waited for as long as
+  `link.open_host` waits (it may be raising a serial port's speed).
+- (JA) 修正: `brokers.open_host`（`oep_host` の fixture、SWD での RP2040 / RP2350 への書き込み、IDE のサーバー）が、broker の起動中か終了中に
+  重なると locked で失敗していた。broker は、ファイルを置く前と消した後にもプローブを持っている。locked か使用中で断られたら、2 秒の間、
+  broker、プローブの順に探し直すようにした。断られたときに経路を開いたまま残さないようにし、broker の答えは `link.open_host` と同じだけ待つ
+  （シリアルの口の速度を上げている途中のことがある）。
 - (EN) The specification copied is oep-spec 2480d52: the conformance tests of this repository are the criterion of conformance, and "conforms to
   OEP 1.0.0" names the specification version 1.0.0 of this package follows. The specification keeps changing and promises no compatibility.
   One rule is new: riscv-dm's reset to run (mode 0) resets the target once (debug §4.3). The numbers are the same (REGISTRY_HASH changes
