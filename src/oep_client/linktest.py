@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 
 from . import cobs, core, message as m
-from .link import FramingLost, _link_answer_good, _link_request
+from .link import FramingLost, _link_answer_size, _link_request
 
 LINK_SOURCE, LINK_SINK, PORT_SPEED = core.LINK_SOURCE, core.LINK_SINK, core.LINK_PORT_SPEED
 PATTERNS = ("in", "out", "duplex")
@@ -35,13 +35,15 @@ class Cell:
     rate: int
     pattern: str
     inflight: int
-    size: int
+    size: int                    # the data bytes asked for in a frame
+    source_size: int = 0         # the data bytes a source answer carried ("in", "duplex"): less than `size` where the
+    #                              probe's answers are shorter (oep-if-link §2)
     frames: int = 0
     ok: int = 0
     broken: int = 0
     lost: int = 0
     seconds: float = 0.0
-    kb_s: float = 0.0
+    kb_s: float = 0.0            # of the data the good frames carried
     error: str = ""
 
     @property
@@ -51,8 +53,9 @@ class Cell:
     def text(self) -> str:
         if self.error:
             return f"{self.rate:>8} {self.pattern:<6} x{self.inflight} {self.size:>4} B  {self.error}"
+        short = f"  (the probe's answers carry {self.source_size} B)" if 0 < self.source_size < self.size else ""
         return (f"{self.rate:>8} {self.pattern:<6} x{self.inflight} {self.size:>4} B  {self.kb_s:7.1f} KB/s  "
-                f"ok {self.ok:>5}  broken {self.broken:>4}  lost {self.lost:>4}  ({self.error_rate * 100:5.2f} %)")
+                f"ok {self.ok:>5}  broken {self.broken:>4}  lost {self.lost:>4}  ({self.error_rate * 100:5.2f} %){short}")
 
 
 @dataclass
@@ -94,7 +97,7 @@ def run(hst, pattern: str, inflight: int, size: int, *, frames: int = 300, secon
         lk.fallback = False
     limits = hst.limits or hst.confirm()
     window = limits["window"]
-    t0 = time.perf_counter()
+    moved, t0 = 0, time.perf_counter()
     try:
         while (cell.frames < frames) if seconds is None else (time.perf_counter() - t0 < seconds):
             batch = inflight * 2 if seconds is not None else min(inflight * 2, frames - cell.frames)
@@ -108,10 +111,14 @@ def run(hst, pattern: str, inflight: int, size: int, *, frames: int = 300, secon
             except (cobs.CorruptFrame, TimeoutError, FramingLost):
                 pass
             for kind, raw in zip(kinds, replies):
-                if _link_answer_good(kind, raw, data):
-                    cell.ok += 1
-                else:
+                carried = _link_answer_size(kind, raw, data, limits["max_frame"])
+                if carried is None:
                     cell.broken += 1
+                    continue
+                cell.ok += 1
+                moved += carried
+                if kind == "in":
+                    cell.source_size = carried
             cell.lost += len(msgs) - len(replies)
             cell.frames += len(msgs)
             if len(replies) < len(msgs):
@@ -123,7 +130,7 @@ def run(hst, pattern: str, inflight: int, size: int, *, frames: int = 300, secon
         if saved[2] is not None:
             lk.fallback = saved[2]
     cell.seconds = time.perf_counter() - t0
-    cell.kb_s = cell.ok * size / cell.seconds / 1000 if cell.seconds else 0.0
+    cell.kb_s = moved / cell.seconds / 1000 if cell.seconds else 0.0
     return cell
 
 
@@ -146,7 +153,7 @@ def matrix(hst, *, rates: list[int | None] = (None,), patterns: list[str] = PATT
     timeout = default_timeout(hst) if timeout is None else timeout
     lk = hst.link
     limits = hst.limits or hst.confirm()
-    most = core.link_size(limits["max_frame"])                      # max_frame - 7 (oep-if-link §2)
+    most = core.link_size(limits["max_frame"])                      # max_frame - 7, the most (oep-if-link §2)
     sizes = list(sizes or [most])
     base = getattr(lk, "base_baud", None) or getattr(lk, "baud", None)
     if any(r for r in rates) and not any(kind == 1 for _, kind, _ in core.transports(hst)):
@@ -170,7 +177,7 @@ def matrix(hst, *, rates: list[int | None] = (None,), patterns: list[str] = PATT
                     if n > limits["max_inflight"]:
                         continue
                     for size in sizes:
-                        if size > most:                         # more than one source answer carries
+                        if size > most:                         # more than a source answer can carry
                             result.cells.append(Cell(result.rate, pattern, n, size,
                                                      error=f"over what one source answer carries ({limits['max_frame']} - 7)"))
                             continue

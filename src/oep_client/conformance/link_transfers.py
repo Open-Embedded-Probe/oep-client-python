@@ -8,7 +8,7 @@ from .registered_ops import RegisteredOpsChecks
 class LinkTransferChecks:
     cases=('SOURCE','SINK','TLV','MALFORMED','SESSION','REPLAY','PORT-ABSENT')
 
-    def __init__(self,checks,adapter):self.c,self.a=checks,adapter;self.observations=[]
+    def __init__(self,checks,adapter):self.c,self.a=checks,adapter;self.observations=[];self.most={}
     @staticmethod
     def field(tag,value):return bytes((tag,))+len(value).to_bytes(2,'little')+value
     def request(self,name,payload=b'',sid=0):
@@ -17,10 +17,24 @@ class LinkTransferChecks:
         after=self.a.state()
         self.observations.append(dict(action=action,request_hex=request.hex(),before=before,after=after))
         require(after==before,action+' changed protected state')
+    def answer_room(self):
+        """What a source answer carries on the current route (link §2): asked with the largest length once a route, within
+        57 (a 64 byte answer) and max_frame-7; every later answer on the route is held to it."""
+        route=(self.c.confirm_transport,self.c.max_frame)
+        if route not in self.most:
+            before=self.a.state();request=self.request('source',struct.pack('<I',0xffffffff))
+            payload=self.c.success(request)
+            require(len(payload)>=2,'source answer without len')
+            most=int.from_bytes(payload[:2],'little')
+            require(self.least<=most<=self.c.max_frame-7,'source route-bound len outside 57..max_frame-7')
+            self.unchanged('source',request,before)
+            self.most[route]=most
+        return self.most[route]
     def source(self,length,sid=0,tail=b''):
+        room=self.answer_room()
         before=self.a.state();request=self.request('source',struct.pack('<I',length)+tail,sid)
         payload=self.c.success(request)
-        expected=min(length,self.c.max_frame-7)
+        expected=min(length,room)
         require(len(payload)>=2 and int.from_bytes(payload[:2],'little')==expected,'source route-bound len differs')
         require(len(payload)>=2+expected and payload[2:2+expected]==bytes(i&255 for i in range(expected)),'source data length/pattern differs')
         tlvs(payload[2+expected:])
@@ -47,6 +61,7 @@ class LinkTransferChecks:
         spec=next(s for s in self.c.reg['interface'] if s['name']=='oep.probe.link')
         self.codes={row['name']:row['code'] for row in spec['op']}
         require(self.codes==dict(source=16,sink=17,port_speed=18,port_state=19),'selected link operation numbers differ')
+        self.least=self.c.reg['constants']['min_max_frame']-7
         offered=ops(dict(reversed(self.c.describe(self.a.link_fn)))[self.c.reg['describe_common']['ops']])
         require(offered=={16,17},'mandatory-only profile must not advertise port_speed or unadopted ops')
     def fresh(self):
@@ -62,7 +77,8 @@ class LinkTransferChecks:
             require(seed['plans']=={2:[1]} and seed['pins'][1]==4 and seed['ownership']['holder']==sid,
                     'protected live GPIO/plan/ownership seed missing')
             if name=='SOURCE':
-                for length in (0,1,self.c.max_frame-8,self.c.max_frame-7,self.c.max_frame-6,0xffffffff):self.source(length,sid)
+                room=self.answer_room()
+                for length in (0,1,room-1,room,room+1,self.c.max_frame-8,self.c.max_frame-7,self.c.max_frame-6,0xffffffff):self.source(length,sid)
             elif name=='SINK':
                 for count in (0,1,self.c.max_frame-13,self.c.max_frame-12):
                     for data in (b'\0'*count,b'\xff'*count,bytes(i&255 for i in range(count))):self.sink(data,sid)

@@ -65,15 +65,17 @@ def ops_of(name: str, *without: str) -> tuple[bytes, ...]:
 
 class VirtualProbe:
     def __init__(self, label: str, max_frame: int, offered: list[Offered], fill_ops: bool = True,
-                 own_channels=(), core_contract=False):
+                 own_channels=(), core_contract=False, source_most: int | None = None):
         """Every offered fn's describe carries the ops tag (core §7.4): one that gives none gets `default_ops`, first;
         oep.probe.restart carries restart_max_ms (RESTART_MAX_MS when it gives none, oep-if-restart §1) (`fill_ops`
         False: left as given - a probe that does not conform, for tests). A probe offering an interface with plan roles
         and no oep.probe.plan gets one at the next free fn (oep-if-plan: it must list one). fn 0 is the core (no name,
         never listed); every other fn has a name. `own_channels`: the channels the probe uses itself (its own UART,
         USB, strapping pins): never an interface's, never parked, not a settings key (core §8, §13.8) -
-        not declared."""
+        not declared. `source_most`: the most data oep.probe.link's source returns in one answer, for a probe whose
+        answers are shorter than its max_frame (oep-if-link §2; None: a whole frame's)."""
         self.core_contract = core_contract
+        self.source_most = source_most
         self.label = label
         self.max_frame = max_frame
         self.own_channels = tuple(own_channels)

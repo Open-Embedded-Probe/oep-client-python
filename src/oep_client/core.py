@@ -368,7 +368,8 @@ LINK_SINK_OVERHEAD = m.REQUEST_HEADER + 2            # a sink request: its heade
 
 
 def link_size(max_frame: int) -> int:
-    """The most one source answer carries (oep-if-link §2): max_frame - 7, the answer's header and len."""
+    """The most one source answer can carry (oep-if-link §2): max_frame - 7, the answer's header and len. A probe whose
+    answers are shorter than its max_frame returns less: count by the answer's len."""
     return max(1, max_frame - LINK_SOURCE_OVERHEAD)
 
 
@@ -404,8 +405,8 @@ def link_source_data(payload: bytes) -> bytes:
 def link_speed(hst: h.Host, *, size: int | None = None, inflight: int | None = None, seconds: float = 1.0) -> dict:
     """The link's request/response throughput both ways through oep.probe.link source / sink (oep-if-link §2), as a repeat
     read or a write sees it: `inflight` requests of `size` bytes kept going in batches for `seconds` (defaults: one
-    full frame each way - source max_frame - 7, sink max_frame - 12 - and the probe's in-flight limit). -> {"in_mb_s",
-    "out_mb_s", "size", "inflight"} (in = probe to host).
+    full frame each way - source what one answer carries, at most max_frame - 7, sink max_frame - 12 - and the probe's
+    in-flight limit). -> {"in_mb_s", "out_mb_s", "size", "inflight"} (in = probe to host; size: a source answer's bytes).
     LookupError when the probe offers no oep.probe.link."""
     import time
     fn = link_fn(hst)
@@ -415,8 +416,8 @@ def link_speed(hst: h.Host, *, size: int | None = None, inflight: int | None = N
     first = link_source_data(hst.call(fn, LINK_SOURCE, link_source_request(size), locked=False).payload)
     if len(first) > size or any(b != (k & 0xFF) for k, b in enumerate(first[:256])):
         raise h.ProtocolError(f"source answered {len(first)} bytes for the {size} asked (or a wrong pattern)")
-    size = len(first)                                     # what one frame carries (oep-if-link §2)
     sink = min(size, link_sink_size(limits["max_frame"]))
+    size = len(first)                                     # what one answer carries (oep-if-link §2)
     out = {"size": size, "inflight": inflight}
     for key, op, body in (("in_mb_s", LINK_SOURCE, link_source_request(size)),
                           ("out_mb_s", LINK_SINK, link_sink_request(bytes(sink)))):

@@ -68,6 +68,8 @@ A probe that carries OEP over TCP is found with DNS-SD (network settings belong 
   link: it does not find probes from behind WSL 2's default NAT, a VM or a router. In that case name it with `tcp://HOST:PORT`.
 - `oep://UNIT_ID?via=net` opens the probe DNS-SD found with that unit_id and checks describe's unit_id (if different, it closes with UnitIdMismatch).
   After a restart it browses again (the address can change). TCP has no authentication: use it within a trusted network or a tunnel (transports §1).
+- `oep linktest`'s default size fills the transport's max_frame. On a probe whose answers are shorter than that (ESP32-P4), `in` counts what the answers carried
+  and shows that amount at the end of the row (`source_size` in JSON).
 - `oep linktest` waits 3 seconds for a response on TCP (0.3 seconds otherwise): Wi-Fi retransmissions sometimes stall it for 1 to 4 seconds, and the answer still comes.
 
 ## Finding pins (`oep pins`)

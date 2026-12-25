@@ -59,7 +59,7 @@ class LinkRoutesChecks:
             if name=='ROUTE-LIMITS':
                 for route in (0,2,1,0,1,2):
                     self.select(route)
-                    for n in (0,1,self.a.limits[route]-7,0xffffffff):self.transfer.source(n)
+                    for n in (0,1,self.transfer.answer_room(),self.a.limits[route]-7,0xffffffff):self.transfer.source(n)
                     count=self.a.limits[route]-12;self.transfer.sink(bytes(i&255 for i in range(count)))
             elif name=='FREE-CACHE':
                 # Sequential Probe stimulus: SID0 has no replay ledger, even if a
@@ -67,7 +67,7 @@ class LinkRoutesChecks:
                 for route in self.a.routes:
                     self.select(route);before=self.a.state()
                     request=self.c.request(16,struct.pack('<I',0xffffffff),fn=4,corr=60000)
-                    payload=self.c.success(request);n=self.a.limits[route]-7
+                    n=self.transfer.answer_room();payload=self.c.success(request)
                     require(payload[:2+n]==struct.pack('<H',n)+bytes(i&255 for i in range(n)),'SID0 was cached or route bound was reused')
                     tlvs(payload[2+n:])                                        # len data [TLV] (link §1)
                     self.unchanged('free-source',before,route)

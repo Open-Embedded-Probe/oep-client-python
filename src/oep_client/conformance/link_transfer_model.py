@@ -7,6 +7,7 @@ from ..virtual_core import Core, tlv
 
 class LinkTransfers(Gpio):
     functions=(1,2,3,4)
+    source_most=None  # a probe whose answers carry less than max_frame-7 (link §2)
 
     def list_page(self,first,limit):
         names=(b'oep.probe.plan',b'oep.fixture.gpio',b'oep.fixture.gpio',b'oep.probe.link')
@@ -32,19 +33,20 @@ class LinkTransfers(Gpio):
         if op==16:
             requested=struct.unpack('<I',payload)[0]
             count=min(requested,self.frame_limit-7)
+            if self.source_most is not None:count=min(count,self.source_most)
             return struct.pack('<H',count)+bytes(i%256 for i in range(count))
         return b''
 
 
 class LinkTransferModel(GpioModel):
-    def __init__(self,*args,max_frame=256,**kwargs):
+    def __init__(self,*args,max_frame=256,source_most=None,**kwargs):
         if max_frame not in (64,256,1024):raise ValueError('explicit transfer geometry')
-        self.frame_limit=max_frame
+        self.frame_limit=max_frame;self.source_most=source_most
         super().__init__(*args,**kwargs)
         self.ep.probe.max_frame=max_frame
 
     def install(self):
-        self.extension=LinkTransfers();self.extension.frame_limit=self.frame_limit
+        self.extension=LinkTransfers();self.extension.frame_limit=self.frame_limit;self.extension.source_most=self.source_most
         self.ep.current_core=Core(self.ep,self.extension)
 
     def handle(self,request):

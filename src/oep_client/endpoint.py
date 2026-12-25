@@ -2081,12 +2081,14 @@ class Endpoint(FixtureDrive):
     # ---- oep.probe.link (oep-if-link): the link test and port_speed -------------------------------------
     def _link(self, fn: int, op: int, t: Take) -> tuple[int, int, bytes]:
         """source: length(u32) [TLV] -> len(u16) data [TLV], byte k = k & 0xFF, at most max_frame - 7 (the answer's
-        header and len); sink: count(u16) data [TLV] -> empty, a count past the bytes that follow malformed; port_speed
+        header and len) or the probe's source_most; sink: count(u16) data [TLV] -> empty, a count past the bytes that follow malformed; port_speed
         (§3)."""
         if op == _LINK.op["source"]:
             length = t.take("I")
             t.tail()
             n = min(length, self.probe.max_frame - LINK_SOURCE_OVERHEAD)   # oep-if-link §2
+            if self.probe.source_most is not None:
+                n = min(n, self.probe.source_most)
             return self._answer(struct.pack("<H", n) + bytes(k & 0xFF for k in range(n)))
         if op == _LINK.op["sink"]:
             count = t.take("H")

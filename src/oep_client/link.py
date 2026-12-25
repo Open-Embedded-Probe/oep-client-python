@@ -1889,6 +1889,7 @@ def port_state(hst, fn: int) -> tuple[int, int] | None:
     rd.tail()
     return baud, phase
 OP_SOURCE, OP_SINK = reg.PROBE_LINK.op["source"], reg.PROBE_LINK.op["sink"]
+SOURCE_LEAST = reg.MIN_MAX_FRAME - m.RESULT_HEADER - 2   # a source answer carries this much, or all asked (oep-if-link §2)
 SPEED_STEP = reg.PROBE_LINK.enum["port_speed_step"]
 UNIT_ID_TAG = reg.CORE.tlv["describe"]["unit_id"]
 UART_BRIDGE = reg.CORE.enum["transport_kind"]["uart_bridge"]
@@ -2155,21 +2156,22 @@ def _link_request(kind: str, size: int, data: bytes, max_frame: int | None = Non
     return struct.pack("<H", len(data)) + data
 
 
-def _link_answer_good(kind: str, raw: bytes, data: bytes) -> bool:
-    """A source answer that is completed success with `data` exactly (len(u16) data [TLV]), or a sink answer that is
-    completed success: what a flow counts as good."""
+def _link_answer_size(kind: str, raw: bytes, data: bytes, max_frame: int) -> int | None:
+    """The data bytes a good answer moved, None for an answer that is not good. Good is a source answer (len(u16) data
+    [TLV]) that is completed success with `data`, or with its first len bytes where the probe's answers carry less than
+    was asked (oep-if-link §2: SOURCE_LEAST or more), and a sink answer that is completed success."""
     try:
         r = m.Result.unpack(raw)
         if not r.succeeded:
-            return False
+            return None
         if kind != "in":
-            return True
+            return min(len(data), max(1, max_frame - m.REQUEST_HEADER - 2))    # what _link_request sent
         rd = m.Reader(r.payload)
         got = rd.counted("H")
         rd.tail()
-        return got == data
     except m.ProtocolError:
-        return False
+        return None
+    return len(got) if len(got) >= min(len(data), SOURCE_LEAST) and got == data[:len(got)] else None
 
 
 def _flow_run(hst, lk: SerialLink, flow: str, n: int, size: int, frames: int, rate: int,
@@ -2199,10 +2201,11 @@ def _flow_run(hst, lk: SerialLink, flow: str, n: int, size: int, frames: int, ra
             except LINK_ERRORS:
                 pass
             for kind, raw in zip(kinds, replies):
-                if _link_answer_good(kind, raw, data):
-                    moved += size
-                else:
+                carried = _link_answer_size(kind, raw, data, limits["max_frame"])
+                if carried is None:
                     res.broken += 1
+                else:
+                    moved += carried
             res.lost += len(msgs) - len(replies)
             res.frames += len(msgs)
             if len(replies) < len(msgs) and not lk.confirm_tries(CONFIRM_TRIES, CONFIRM_WAIT_S):
@@ -2454,7 +2457,7 @@ def _raise(hst, lk: SerialLink, report: SpeedReport, candidates: list[int], run:
            max_tries: int | None) -> SpeedReport:
     limits = hst.limits or hst.confirm()
     from . import core
-    run.size = core.link_size(limits["max_frame"])                 # what one source answer carries (oep-if-link §2)
+    run.size = core.link_size(limits["max_frame"])                 # the most one source answer carries (oep-if-link §2)
     n_max = run.n_max = lk.inflight_for(limits)
     if run.rec is not None:
         passed, failed = run.rec.lookup(*lk.record_key)

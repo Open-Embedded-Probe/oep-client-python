@@ -1,6 +1,12 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) Fix: `oep linktest` counted every `in` frame as broken at its default size on a probe whose answers are shorter than its max_frame (ESP32-P4). A source
+  answer may now carry less than was asked (specification link §2): the speed is counted by what the answers carried, and the row says how much
+  (`source_size`). `core.link_speed` sends sink frames as long as max_frame allows on such a probe.
+- (JA) 修正: 応答が max_frame より短い probe（ESP32-P4）で、`oep linktest` が既定の大きさの `in` をすべて壊れたものと数えていた。source の応答は頼んだ量より
+  短くてよくなった（仕様の link §2）ので、応答が運んだ量で速さを数え、その量を行に出す（`source_size`）。`core.link_speed` は、そのような probe でも
+  sink を max_frame いっぱいで送る。
 - (EN) Fix: `brokers.open_host` (the `oep_host` fixture, RP2040 / RP2350 writing over SWD and the IDE server) failed as locked when a broker was
   just starting or leaving: it holds the probe before its file is there and after it is gone. An open refused as locked or in use now looks for
   the broker, then the probe, again for 2 seconds. A refused open no longer leaves its link open, and a broker is waited for as long as
@@ -15,13 +21,13 @@
   モニターが起動する前に broker が終わることがあり、対向の書き込みやコンソールがプローブを直接握って、モニターと `oep_host` が入れなくなっていた。
 - (EN) Fix: a program that ended without closing a link over HID could abort at its exit ("double free").
 - (JA) 修正: HID の経路を閉じずにプログラムが終わると、終了時に異常終了することがあった（"double free"）。
-- (EN) The specification copied is oep-spec 2480d52: the conformance tests of this repository are the criterion of conformance, and "conforms to
+- (EN) The specification copied is oep-spec 70be63d: the conformance tests of this repository are the criterion of conformance, and "conforms to
   OEP 1.0.0" names the specification version 1.0.0 of this package follows. The specification keeps changing and promises no compatibility.
-  One rule is new: riscv-dm's reset to run (mode 0) resets the target once (debug §4.3). The numbers are the same (REGISTRY_HASH changes
-  with the registry's comments).
-- (JA) 写した仕様を oep-spec 2480d52 にした。このリポジトリの適合の試験を適合の基準とし、「OEP 1.0.0 に準拠」は、このパッケージの 1.0.0 が
-  対応する仕様を指す。仕様は変わっていき、互換性は保証しない。新しい規則は 1 つで、riscv-dm の reset の「走らせる」（mode 0）は
-  target を 1 回だけリセットする（debug §4.3）。番号は同じ（registry のコメントが変わり、REGISTRY_HASH が変わる）。
+  Two rules changed: riscv-dm's reset to run (mode 0) resets the target once (debug §4.3), and the link test's source answers with what the
+  probe can return in one answer (link §2). The numbers are the same (REGISTRY_HASH changes with the registry's comments).
+- (JA) 写した仕様を oep-spec 70be63d にした。このリポジトリの適合の試験を適合の基準とし、「OEP 1.0.0 に準拠」は、このパッケージの 1.0.0 が
+  対応する仕様を指す。仕様は変わっていき、互換性は保証しない。変わった規則は 2 つで、riscv-dm の reset の「走らせる」（mode 0）は
+  target を 1 回だけリセットし（debug §4.3）、リンク試験の source は probe が 1 つの応答で返せる量まで答える（link §2）。番号は同じ（registry のコメントが変わり、REGISTRY_HASH が変わる）。
 - (EN) The rule-by-rule map (docs/trace) is of the current specification, with tests added for the rules that had none (padding in data, names and
   forms of ops, input hysteresis, the sets of USB transports, PWM at a session's end). tests/test_trace_table.py fails when a specification
   with changed documents is taken in and the map is not checked again.

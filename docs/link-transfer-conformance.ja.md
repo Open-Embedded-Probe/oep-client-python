@@ -40,8 +40,9 @@ assert common["status"] == specific["status"] == "passed"
 
 ## 検査項目
 
-sourceはlength 0/1、max_frame−8/−7/−6、u32最大を要求する。
-応答lenはmin(length,max_frame−7)、byte kはk&255、応答全体は経路max_frame以内。
+sourceは最初にu32最大を要求し、答えのlenをその経路の1応答で返せる量とする。57以上、max_frame−7以下でなければ不合格。
+続けてlength 0/1、その量の−1/0/+1、max_frame−8/−7/−6、u32最大を要求する。
+応答lenはいつもmin(length,その量)、byte kはk&255、応答全体は経路max_frame以内。
 1024構成では255から0へのpatternの繰返しも確認する。
 sourceの固定値の後ろと、sinkのcount byteの後ろだけが応答/要求TLVの境界である。
 

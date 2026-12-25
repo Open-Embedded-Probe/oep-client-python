@@ -18,6 +18,7 @@ OPERATIONS={name:[(code,op_name) for op_name,code in ops(name).items()] for name
 def setup():
     reg=copy.deepcopy(REG);reg['interface']=[copy.deepcopy(iface(name)) for name in OPERATIONS]   # each as the SPEC defines it
     reg['describe_common'].update({k:SPEC['describe_common'][k] for k in ('role_channels','max_clock_hz','max_length','min_clock_hz','features','channel_group')})
+    reg.setdefault('constants',{})['min_max_frame']=SPEC['constants']['min_max_frame']
     model=RegisteredOpsModel(lambda:0,boot_id=17)
     return model,Checks(model.handle,reg,'virtual-resource-1')
 

@@ -46,6 +46,45 @@ def test_matrix_runs_at_the_speed_in_force_and_at_a_rate(pty_probe):
     pty_probe.confirm()
 
 
+def short_answers(source_most):
+    """A host on a virtual probe whose source answers carry `source_most` bytes, less than its max_frame - 7."""
+    from test_port_speed import in_process
+    ep, hst, lk = in_process()
+    ep.probe.source_most = source_most
+    return hst
+
+
+def test_a_probe_whose_answers_are_shorter_than_max_frame_is_counted_by_what_they_carry():
+    """oep-if-link §2: len may be less than asked where the probe's answers are shorter (the P4's); the frames are good, the
+    data counted is what came, and a sink frame is as long as max_frame allows."""
+    hst = short_answers(200)
+    cell, = [c for r in linktest.matrix(hst, patterns=["in"], frames=20) for c in r.cells]
+    assert cell.size == core.link_size(hst.limits["max_frame"]) > 200 == cell.source_size
+    assert (cell.ok, cell.broken, cell.lost) == (20, 0, 0)
+    assert cell.kb_s * 1000 * cell.seconds == pytest.approx(20 * 200) and "answers carry 200 B" in cell.text()
+    cell = linktest.run(hst, "duplex", 1, cell.size, frames=20)
+    assert cell.ok == 20 and cell.source_size == 200
+    assert cell.kb_s * 1000 * cell.seconds == pytest.approx(10 * 200 + 10 * core.link_sink_size(hst.limits["max_frame"]))
+    cell = linktest.run(hst, "in", 1, 100, frames=4)
+    assert cell.ok == 4 and cell.source_size == 100 and "answers carry" not in cell.text()
+
+
+def test_source_answers_shorter_than_every_probe_gives_are_broken():
+    hst = short_answers(link.SOURCE_LEAST - 1)
+    cell = linktest.run(hst, "in", 1, 200, frames=4)
+    assert (cell.ok, cell.broken) == (0, 4)
+
+
+def test_link_speed_sends_whole_sink_frames_to_a_probe_with_short_answers():
+    hst = short_answers(200)
+    sent = []
+    calls = hst.pipeline_calls
+    hst.pipeline_calls = lambda items, **kw: (sent.extend(items), calls(items, **kw))[1]
+    got = core.link_speed(hst, seconds=0.01)
+    assert got["size"] == 200 and got["in_mb_s"] > 0 and got["out_mb_s"] > 0
+    assert {len(body) - 2 for _, op, body in sent if op == core.LINK_SINK} == {core.link_sink_size(hst.limits["max_frame"])}
+
+
 def test_cli_linktest_prints_cells(pty):
     from oep_client.__main__ import main
     import io, contextlib

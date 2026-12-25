@@ -7,9 +7,9 @@ from oep_client.conformance.link_transfer_model import LinkTransferModel
 from test_conformance_registered_ops import setup as registered_setup
 
 
-def setup(frame=256):
+def setup(frame=256,source_most=None):
     _,c=registered_setup()
-    model=LinkTransferModel(lambda:0,boot_id=17,max_frame=frame)
+    model=LinkTransferModel(lambda:0,boot_id=17,max_frame=frame,source_most=source_most)
     return model,Checks(model.handle,c.reg,'virtual-resource-1')
 
 
@@ -19,6 +19,22 @@ def test_link_transfer_profiles(frame):
     assert r['status']=='passed',[(x['id'],x.get('error')) for x in r['checks'] if x['status']!='passed']
     assert len(r['checks'])==10 and not r['full_conformance']
     assert all(len(bytes.fromhex(x['request_hex']))<=frame for x in c.trace)
+
+
+@pytest.mark.parametrize('frame,most',[(256,57),(1024,57),(1024,600)])
+def test_answers_shorter_than_max_frame_conform(frame,most):
+    """link §2: what one source answer carries may be less than max_frame-7, never less than 57; a sink request still
+    fills max_frame."""
+    model,c=setup(frame,most);r=LinkTransferChecks(c,SampleLinkTransferAdapter(model)).run()
+    assert r['status']=='passed',[(x['id'],x.get('error')) for x in r['checks'] if x['status']!='passed']
+    assert max(len(bytes.fromhex(x['request_hex'])) for x in c.trace)==frame
+
+
+@pytest.mark.parametrize('frame,most',[(256,56),(1024,16),(1024,0)])
+def test_answers_shorter_than_a_64_byte_one_do_not_conform(frame,most):
+    model,c=setup(frame,most);r=LinkTransferChecks(c,SampleLinkTransferAdapter(model)).run()
+    row=next(x for x in r['checks'] if x['id']=='OEP-LINK-TRANSFER-SOURCE')
+    assert row['status']=='failed' and 'outside 57' in row['error'],row
 
 
 @pytest.mark.parametrize('frame',[64,256,1024])
@@ -43,7 +59,7 @@ def test_wrong_wire_results_are_detected(frame,case):
 
 
 @pytest.mark.parametrize('defect,case',[
-    ('source_plus_one','SOURCE'),('pattern_shift','SOURCE'),('pattern_no_wrap','SOURCE'),
+    ('source_plus_one','SOURCE'),('source_len_varies','SOURCE'),('pattern_shift','SOURCE'),('pattern_no_wrap','SOURCE'),
     ('source_empty_nonzero','SOURCE'),('source_wrong_count','SOURCE'),
     ('sink_nonempty','SINK'),('source_mutates_pin','SOURCE'),('sink_mutates_plan','SINK'),
     ('short_source_accepted','MALFORMED'),('short_sink_accepted','MALFORMED'),
@@ -63,6 +79,9 @@ def test_semantic_wire_and_state_faults(defect,case):
             n=int.from_bytes(reply[5:7],'little')
             if defect=='source_plus_one':
                 n+=1;reply=reply[:5]+n.to_bytes(2,'little')+bytes(i&255 for i in range(n))
+            if defect=='source_len_varies' and n>57:
+                seen['n']=seen.get('n',0)+1;n-=seen['n']%2
+                reply=reply[:5]+n.to_bytes(2,'little')+bytes(i&255 for i in range(n))
             if defect=='pattern_shift':reply=reply[:7]+bytes((v+1)&255 for v in reply[7:])
             if defect=='pattern_no_wrap' and n>256:reply=reply[:7]+bytes(min(i,255) for i in range(n))
             if defect=='source_empty_nonzero' and n==0:reply=reply[:5]+b'\1\0\0'

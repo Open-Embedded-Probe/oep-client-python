@@ -40,8 +40,9 @@ assert common["status"] == specific["status"] == "passed"
 
 ## Check items
 
-source requests length 0/1, max_frame−8/−7/−6 and the u32 maximum.
-The response len is min(length,max_frame−7), byte k is k&255, and the whole response is within the transport's max_frame.
+source first requests the u32 maximum and takes the answer's len as the amount one answer carries on that transport. Below 57 or above max_frame−7 fails.
+It then requests length 0/1, that amount −1/0/+1, max_frame−8/−7/−6 and the u32 maximum.
+The response len is always min(length, that amount), byte k is k&255, and the whole response is within the transport's max_frame.
 In the 1024 configuration, the repetition of the pattern from 255 to 0 is also checked.
 Only after source's fixed value and after sink's count byte are the response/request TLV boundaries.
 

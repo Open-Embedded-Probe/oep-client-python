@@ -68,6 +68,8 @@ TCP で OEP を運ぶ probe は DNS-SD で見つける（ネットワークの�
   中だけ: WSL 2 の既定の NAT、VM、ルーターの向こうからは見つからない。そのときは `tcp://HOST:PORT` で名指す。
 - `oep://UNIT_ID?via=net` はその unit_id で DNS-SD が見つけた probe を開き、describe の unit_id を確かめる（違えば UnitIdMismatch で閉じる）。
   再起動の後は browse し直す（アドレスは変わりうる）。TCP に認証は無い: 信頼するネットワークかトンネルの中で使う（transports §1）。
+- `oep linktest` の大きさの既定は、その経路の max_frame いっぱい。応答がそれより短い probe（ESP32-P4）では、`in` は応答が運んだ量で数え、
+  その量を行の終わりに出す（JSON では `source_size`）。
 - `oep linktest` は TCP では応答を 3 秒待つ（ほかは 0.3 秒）: Wi-Fi の再送でときどき 1〜4 秒止まり、それでも答えは来る。
 
 ## ピンを探す（`oep pins`）
