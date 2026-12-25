@@ -40,6 +40,10 @@ class Mem:
     def read_block(self, a, n):
         return [self.read32(a + 4 * i) for i in range(n)]
 
+    def write_block(self, a, values):
+        for i, v in enumerate(values):
+            self.write32(a + 4 * i, v)
+
     def put(self, a, data):
         data = data + b"\0" * (-len(data) % 4)
         for i in range(0, len(data), 4):
@@ -80,6 +84,47 @@ def test_rtt_up_buffer_need_not_be_word_aligned():
     m.put(0x20002000, b"_0123456789abcdef")
     m.write32(cb + 24 + 12, 5)
     assert r.read() == b"01234"
+
+
+@pytest.mark.parametrize("skew", range(4))
+@pytest.mark.parametrize("size", (16, 21))
+def test_rtt_write_puts_the_line_in_the_ring_and_leaves_every_other_byte(size, skew):
+    """Every offset, free room and length, across the ring's end or not, in a buffer word aligned or not."""
+    base = 0x20003000
+    m, cb = rtt_model(down=base + 8 + skew, size=size)
+    r = rp.Rtt(m, wait=0)
+    before = bytes(range(0x80, 0x80 + 48))
+    for wr in range(size):
+        for rd in range(size):
+            for n in (0, 1, 2, 3, 4, 5, 7, 8, 11, size - 1, size):
+                m.put(base, before)
+                m.write32(cb + 48 + 12, wr)
+                m.write32(cb + 48 + 16, rd)
+                line = bytes(range(1, n + 1))
+                took = min(n, (rd - wr - 1) % size)
+                want = bytearray(before)
+                for i in range(took):
+                    want[8 + skew + (wr + i) % size] = line[i]
+                assert r.write(line) == took
+                assert m.get(base, 48) == want
+                assert m.read32(cb + 48 + 12) == (wr + took) % size and m.read32(cb + 48 + 16) == rd
+
+
+def test_rtt_write_moves_a_line_in_blocks_and_its_offset_last():
+    m, cb = rtt_model(size=1024)
+    r = rp.Rtt(m, wait=0)
+    m.write32(cb + 48 + 12, 1001)                              # not word aligned, and the line passes the ring's end
+    m.write32(cb + 48 + 16, 1000)
+    calls = []
+    for name in ("read32", "read_block", "write32", "write_block"):
+        def spy(a, x=None, name=name, do=getattr(Mem, name)):
+            calls.append((name, a))
+            return do(m, a) if x is None else do(m, a, x)
+        setattr(m, name, spy)
+    assert r.write(b"z" * 600) == 600
+    whole = [c for c in calls if c[0].endswith("block")]
+    assert whole == [("read_block", cb + 48 + 12), ("write_block", 0x20003000 + 1000), ("write_block", 0x20003000)]
+    assert calls[-1] == ("write32", cb + 48 + 12)
 
 
 def test_no_control_block_is_an_error():

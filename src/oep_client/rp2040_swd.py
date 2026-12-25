@@ -227,14 +227,22 @@ class Rtt:
         if not self.down_size:
             return 0
         wr, rd = self.mem.read_block(self.down + 12, 2)
-        room = (rd - wr - 1) % self.down_size
-        data = data[:room]
-        for b in data:
+        data = data[:(rd - wr - 1) % self.down_size]
+        done = 0
+        while done < len(data):                       # up to the ring's end, then from its start
+            n = min(len(data) - done, self.down_size - wr)
             at = self.down_buf + wr
-            word = self.mem.read32(at & ~3)
-            sh = 8 * (at & 3)
-            self.mem.write32(at & ~3, (word & ~(0xFF << sh)) | (b << sh))
-            wr = (wr + 1) % self.down_size
+            first, end = at & ~3, (at + n + 3) & ~3
+            part = bytearray(end - first)
+            # Whole words are written: a word shared with bytes outside the span keeps them (what the target has not
+            # read yet, or what lies beside a buffer that is not word aligned).
+            if at & 3:
+                part[:4] = struct.pack("<I", self.mem.read32(first))
+            if (at + n) & 3:
+                part[-4:] = struct.pack("<I", self.mem.read32(end - 4))
+            part[at - first:at - first + n] = data[done:done + n]
+            self.mem.write_block(first, list(struct.unpack(f"<{len(part) // 4}I", part)))
+            wr, done = (wr + n) % self.down_size, done + n
         self.mem.write32(self.down + 12, wr)
         return len(data)
 

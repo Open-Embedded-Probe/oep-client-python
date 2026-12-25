@@ -40,6 +40,9 @@
 - (EN) Documents reviewed: the wording about versions, links to ArduinoCore-CH32RV's moved documents, and which examples of the user guide run
   on the virtual bench.
 - (JA) 文書を見直した: 版についての書き方、移動した ArduinoCore-CH32RV の文書へのリンク、使い方ガイドのどの例が仮想ベンチで動くか。
+- (EN) RP2040 / RP2350 over SWD: a line sent to the target's RTT goes in block writes instead of one read and one write
+  per byte, so long lines arrive much sooner.
+- (JA) RP2040 / RP2350（SWD）: 相手の RTT に送る行を、1 バイトごとの読み書きではなくブロックでまとめて書くようにした。長い行がずっと早く届く。
 
 ## 0.0.68
 - (EN) The USB stream's process reports `split_waiting_max` beside `split_dropped_frames`: the most data bytes that
