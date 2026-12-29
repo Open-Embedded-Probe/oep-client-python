@@ -1,6 +1,10 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+- (EN) The specification copied is oep-spec a5fd228: read_block / write_block put mcause and mtval back after an exception of their own. The
+  hardware tests' `wire` checks it (`OEP_HW_TARGET_FAULT`: the addresses that raise one).
+- (JA) 写した仕様を oep-spec a5fd228 にした: read_block / write_block は、自分の読み書きの例外で変わった mcause と mtval も戻す。実機試験の
+  `wire` がそれを確かめる（`OEP_HW_TARGET_FAULT`: 例外になる番地）。
 
 ## 1.0.0
 - (EN) Fix: `oep linktest` counted every `in` frame as broken at its default size on a probe whose answers are shorter than its max_frame (ESP32-P4). A source

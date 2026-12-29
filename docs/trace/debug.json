@@ -1,5 +1,5 @@
 {
- "sha256": "d73fa2df057b5fc449642760a6121e0f44c8916c822b92d1a097011f2ab83d08",
+ "sha256": "06c4c41794904e8027065155c5ea44d74eefc3b0f9bc24e7772d410fd5f6ca44",
  "units": {
   "debug:pre:1": {
    "text": "| `oep.wire.rvswd` | 1 | 2 線の RVSWD で RI",
@@ -1370,7 +1370,7 @@
     "tests/test_conformance_blocks.py::test_block_checker_detects_independent_faults[unrelated_gpr_changed-ROUNDTRIP]",
     "tests/test_conformance_blocks.py::test_block_checker_detects_independent_faults[restore_order-ROUNDTRIP]"
    ],
-   "note": "blocks restore GPRs, DATA1, DATA0, abstractauto; program buffer / sysbus not restored"
+   "note": "blocks restore GPRs, DATA1, DATA0, abstractauto; program buffer / sysbus not restored; mcause / mtval after an exception: the hardware tests (tests/hw test_wire), no target here raises one"
   },
   "debug:4:10": {
    "text": "| run | pc、host が指定した GPR、dcsr（ebreakm、p",

@@ -9,7 +9,7 @@ from . import ops, require, tlvs
 REVIEWED_INTERFACES = {  # oep-spec interfaces/
     'oep-if-fixture.ja.md': '1d8cf6cc718ab3ce714a4232076388e57ae02d1e57b3ae7a91e6aeb7ca8bd47e',
     'oep-if-plan.ja.md': '198fcce52024507f8562e8e12aa53e64fbd69c82859d0fd6de967b5f3214c14f',
-    'oep-if-debug.ja.md': 'd73fa2df057b5fc449642760a6121e0f44c8916c822b92d1a097011f2ab83d08',
+    'oep-if-debug.ja.md': '06c4c41794904e8027065155c5ea44d74eefc3b0f9bc24e7772d410fd5f6ca44',
     'oep-if-common.ja.md': '6be73881b5530605edb9b2e813db0ed286a971507f77649f3d5a5ac9c8984a25',
 }
 

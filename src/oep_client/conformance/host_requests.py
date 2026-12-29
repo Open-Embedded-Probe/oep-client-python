@@ -13,7 +13,7 @@ REVIEWED = {
     'interfaces/oep-if-plan.ja.md': '198fcce52024507f8562e8e12aa53e64fbd69c82859d0fd6de967b5f3214c14f',
     'interfaces/oep-if-fixture.ja.md': '1d8cf6cc718ab3ce714a4232076388e57ae02d1e57b3ae7a91e6aeb7ca8bd47e',
     'docs/oep-core.ja.md': '6e101013743de0ac51fc335b69f2e986c8d64b3fe2d6b87bf52e136efe0bdfbc',
-    'interfaces/oep-if-debug.ja.md': 'd73fa2df057b5fc449642760a6121e0f44c8916c822b92d1a097011f2ab83d08',
+    'interfaces/oep-if-debug.ja.md': '06c4c41794904e8027065155c5ea44d74eefc3b0f9bc24e7772d410fd5f6ca44',
     'interfaces/oep-if-capture.ja.md': '60880057bbeaae9d9841036fe124b414ce7c6a92815830f53a47c58142b1875b',
 }
 REVIEWED_REGISTRY_SHA256='6de9d1f6382e83a8058c3f28c30b221cbd4884528ea4efbaf417662660903984'

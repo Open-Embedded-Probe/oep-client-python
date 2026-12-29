@@ -364,6 +364,40 @@ def _idle_clock(wire_name: str, rec: dict) -> str | None:
     return value
 
 
+def _block_exception(dm: riscv.RiscvDm, regs, rec: dict) -> None:
+    """A read_block that meets an exception (OEP_HW_TARGET_FAULT: the addresses tried, default 0x00100000,0xf0000000 -
+    nothing there on a CH32's bus: the first on most, the second on a CH32H417) leaves s0 / s1 / a0 / a1, mcause and
+    mtval as they were (debug §4). mcause / mtval are set to marks first and given their own values back. Recorded: the
+    addresses the target answered (no exception there) and a CSR its module does not read."""
+    addresses = [int(a, 0) for a in os.environ.get("OEP_HW_TARGET_FAULT", "0x00100000,0xf0000000").split(",")]
+    out = rec["block_exception"] = {"answered": [], "faulted": {}}
+    dm.halt()
+    found = {}
+    for name, regno, mark in (("mcause", 0x342, 0x8000000C), ("mtval", 0x343, 0x1234)):
+        try:
+            found[regno] = dm.read_register(regno)
+        except RuntimeError as e:
+            out[name] = str(e)
+            continue
+        dm.write_register(regno, mark)
+    try:
+        watched = (*regs, *found)
+        before = [dm.read_register(r) for r in watched]
+        for address in addresses:
+            try:
+                dm.read_block(address, 1)
+                out["answered"].append(f"{address:#010x}")
+            except riscv.TargetError as e:
+                out["faulted"][f"{address:#010x}"] = str(e)
+        after = [dm.read_register(r) for r in watched]
+        out["before"], out["after"] = [f"{v:#010x}" for v in before], [f"{v:#010x}" for v in after]
+    finally:
+        for regno, value in found.items():
+            dm.write_register(regno, value)
+        dm.resume()
+    assert before == after, f"registers {[hex(r) for r in watched]} changed over a read_block that met an exception: {out}"
+
+
 def test_wire(run: record.Run):
     spec = os.environ.get("OEP_HW_TARGET", "")
     if not spec:
@@ -415,6 +449,8 @@ def test_wire(run: record.Run):
                                 "words_past_block": past.hex(), "dpc": f"{dm.read_register(dm.DPC):#010x}"})
             dm.resume()
             assert len(data) == 32
+        i = loops
+        _block_exception(dm, regs, rec)
     except Exception as e:
         # the state the failure left: DMSTATUS (read twice, raw) and dpc (when the hart is halted), with the loop and the
         # error - which op met what (a cmderr, a link that did not hold, a hart that ran on)
