@@ -1,6 +1,8 @@
 # Changelog / 変更履歴
 
 ## Unreleased
+
+## 1.0.0
 - (EN) Fix: `oep linktest` counted every `in` frame as broken at its default size on a probe whose answers are shorter than its max_frame (ESP32-P4). A source
   answer may now carry less than was asked (specification link §2): the speed is counted by what the answers carried, and the row says how much
   (`source_size`). `core.link_speed` sends sink frames as long as max_frame allows on such a probe.
