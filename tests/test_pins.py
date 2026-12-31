@@ -252,6 +252,12 @@ def test_target_table():
     assert v407.name == "ch32v40x" and v407.wire == "swio" and v407.gpio_ports == "ABCDE" and v407.gpio_pads == 16
     x315 = targets.identify((1, (0x31500000).to_bytes(4, "little")))   # a CH32X315MCU6
     assert x315.name == "ch32x315" and x315.wire == "swio" and x315.gpio_pads == 16 and x315.nrst_pad == "PD2"
+    # The family is known from the ID's top digits: every part of these families, one with no part number recorded too.
+    for top in (0x4150050D, 0x4160050D, 0x4171050D, 0x4170060D, 0x4172050D, 0x417F0F0D):   # CH32H415 / H416 / H417
+        assert targets.identify((1, top.to_bytes(4, "little"))) is h417, hex(top)
+    for top in (0x46760003, 0x46720002, 0x46700000, 0x46750002, 0x46730000, 0x46740001):   # CH32V407 / V467
+        assert targets.identify((1, top.to_bytes(4, "little"))) is v407, hex(top)
+    assert targets.identify((1, (0x007F0800).to_bytes(4, "little"))) is v006               # a CH32M007 of another package
 
     class Word:                                                          # read32 of the option word only
         def __init__(self, w): self.w = w

@@ -129,7 +129,8 @@ def gpio_clock_bit(port: str) -> int:
 
 
 # The families met on the OEP benches. ids: the top 12 bits of the ESIG ID
-# name the series (CH32V003 0x003..., CH32X035 0x035...).
+# name the series (CH32V003 0x003..., CH32X035 0x035...), so a family is known from them alone, whatever the part
+# (ch32-device-data, index/device_ids.csv: no two families share them).
 FAMILIES: tuple[Family, ...] = (
     Family("ch32v00x", "swio", ids=((0xFFF00000, 0x00300000),),
            nrst=v00x_nrst, gpio_ports="ACD", gpio_pads=8, debug_pads=("PD1",), nrst_pad="PD7",
@@ -159,11 +160,12 @@ FAMILIES: tuple[Family, ...] = (
            gpio_ports="ABCD", gpio_pads=16, debug_pads=("PA13", "PA14"),
            notes="the CH32V208 (target_id 0x2080051c, CH32V208WBU6), the CH32V203 (0x20310500, CH32V203C8T6) and the CH32V205 "
                  "(0x20510510, CH32V205RCT6; SDI on PA13 as well)"),
-    Family("ch32v40x", "swio", ids=((0xFFFF0000, 0x46710000),), gpio_ports="ABCDE", gpio_pads=16,
+    Family("ch32v40x", "swio", ids=((0xFFF00000, 0x46700000),), gpio_ports="ABCDE", gpio_pads=16,
            debug_pads=("PA13", "PA14"),
            notes="the CH32V407 (target_id 0x46710011 at DMI 0x7F, CH32V407WEU6; ch32rv's families.csv): answers on one "
                  "wire (SWIO on PA13) after a power-on; NRST is a pin of its own"),
-    Family("ch32h41x", "swio", ids=((0xFFF00000, 0x41700000),), debug_pads=("PB9", "PB8"),
+    Family("ch32h41x", "swio", ids=tuple((0xFFF00000, s << 20) for s in (0x415, 0x416, 0x417)),
+           debug_pads=("PB9", "PB8"),
            notes="the CH32H417 (target_id 0x4170053d, CH32H417QEU6): answers on one wire (SWIO on PB9) after a reset",
            no_map="its VIO18 pads rest at 1.2 V after a reset (absolute maximum VIO18 + 0.3 V): a channel driven high "
                   "at 3.3 V would overstress them (6-2, 2026-11-13)"),
